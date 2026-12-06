@@ -1,0 +1,154 @@
+{{- if .Values.networkPolicies.enabled }}
+{{- $chat := dict "root" . "part" "librechat" -}}
+{{- $errands := dict "root" . "part" "errand-runner" -}}
+{{- $images := dict "root" . "part" "image-mcp" -}}
+{{- $mongo := dict "root" . "part" "mongodb" -}}
+{{- $memory := dict "root" . "part" "memory-mcp" -}}
+# MongoDB runs without a login, so only LibreChat's pod may reach it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $mongo }}
+  labels:
+    {{- include "kevin.labels" $mongo | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $mongo | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $chat | nindent 14 }}
+      ports: [{port: 27017}]
+---
+# Memories: LibreChat calls the tools, the errand runner reads for nudges.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $memory }}
+  labels:
+    {{- include "kevin.labels" $memory | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $memory | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $chat | nindent 14 }}
+      ports: [{port: 9400}]
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $errands | nindent 14 }}
+      ports: [{port: 9400}, {port: 9401}]
+---
+# The tool port is for LibreChat only. The app API is open to the ingress.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $errands }}
+  labels:
+    {{- include "kevin.labels" $errands | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $errands | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $chat | nindent 14 }}
+      ports: [{port: 9500}]
+    - ports: [{port: 9501}]
+---
+# LibreChat's sent-picture helper answers only the picture tool. The chat
+# port stays open for the ingress.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $chat }}
+  labels:
+    {{- include "kevin.labels" $chat | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $chat | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{port: 3080}]
+    {{- if include "kevin.imagesOn" . }}
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $images | nindent 14 }}
+      ports: [{port: 9800}]
+    {{- end }}
+{{- range list "home-guard" "kiwix-mcp" "search-mcp" }}
+{{- $tool := dict "root" $ "part" . }}
+---
+# A tool server: only LibreChat may call it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $tool }}
+  labels:
+    {{- include "kevin.labels" $tool | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $tool | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $chat | nindent 14 }}
+{{- end }}
+{{- if .Values.kiwix.enabled }}
+{{- $kiwixMcp := dict "root" . "part" "kiwix-mcp" }}
+---
+# The Wikipedia tool reaches only DNS and the Kiwix server, nothing outside.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $kiwixMcp }}-egress
+  labels:
+    {{- include "kevin.labels" $kiwixMcp | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $kiwixMcp | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    - ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" (dict "root" . "part" "kiwix") | nindent 14 }}
+      ports: [{port: 8080}]
+{{- end }}
+{{- if include "kevin.imagesOn" . }}
+---
+# The picture tool: LibreChat calls it, and signed video links come in
+# through the ingress on the same port, so the port stays open.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $images }}
+  labels:
+    {{- include "kevin.labels" $images | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $images | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{port: 9300}]
+{{- end }}
+{{- end }}

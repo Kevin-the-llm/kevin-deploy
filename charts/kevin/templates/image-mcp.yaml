@@ -1,0 +1,77 @@
+{{- if include "kevin.imagesOn" . }}
+{{- $part := dict "root" . "part" "image-mcp" -}}
+{{- $chat := dict "root" . "part" "librechat" -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        {{- include "kevin.podSecurity" . | nindent 8 }}
+      containers:
+        - name: image-mcp
+          image: {{ include "kevin.image" $part }}
+          imagePullPolicy: {{ .Values.kevinServer.pullPolicy }}
+          ports: [{containerPort: 9300, name: mcp}]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          env:
+            - {name: MCP_HTTP_HOST, value: "0.0.0.0"}
+            - {name: MCP_HTTP_PORT, value: "9300"}
+            - {name: COMFYUI_URL, value: {{ include "kevin.comfyuiUrl" . | quote }}}
+            - {name: OLLAMA_URL, value: {{ include "kevin.ollamaUrl" . | quote }}}
+            - {name: CHECK_MODEL, value: {{ .Values.chat.model | quote }}}
+            - {name: GPU_SWAP, value: {{ ternary "1" "0" .Values.comfyui.sharesGpuWithOllama | quote }}}
+            - name: PICTURES_URL
+              value: {{ printf "http://%s:9800" (include "kevin.serviceHost" $chat) | quote }}
+            {{- if .Values.ingress.enabled }}
+            - {name: VIDEO_PUBLIC_URL, value: {{ printf "https://%s" .Values.ingress.host | quote }}}
+            {{- end }}
+            - {name: VIDEO_FILE, value: /config/video}
+            {{- include "kevin.trustedSecretEnv" . | nindent 12 }}
+          volumeMounts:
+            - {name: video-list, mountPath: /config, readOnly: true}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            # A clip passes through memory when it is fetched.
+            limits: {memory: 384Mi}
+      volumes:
+        # Who may make videos: the owners. Videos take minutes of GPU time.
+        - name: video-list
+          configMap:
+            name: {{ include "kevin.name" $part }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+data:
+  video: {{ include "kevin.owners" . | quote }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $part | nindent 4 }}
+  ports:
+    - {name: mcp, port: 9300, targetPort: 9300}
+{{- end }}

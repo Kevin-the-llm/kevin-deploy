@@ -1,0 +1,112 @@
+{{- if .Values.kiwix.enabled }}
+{{- $serve := dict "root" . "part" "kiwix" -}}
+{{- $mcp := dict "root" . "part" "kiwix-mcp" -}}
+{{ include "kevin.volumeClaim" (dict "root" . "part" "kiwix" "size" .Values.kiwix.storage) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $serve }}
+  labels:
+    {{- include "kevin.labels" $serve | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $serve | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $serve | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        {{- include "kevin.podSecurity" . | nindent 8 }}
+      containers:
+        - name: kiwix
+          image: {{ .Values.kiwix.image }}
+          # Runs the server on the one file, not the image's start script,
+          # which can download files.
+          command: [/usr/local/bin/kiwix-serve]
+          args:
+            - --port=8080
+            - --blockexternal
+            - {{ printf "/data/%s" .Values.kiwix.zimFile | quote }}
+          ports: [{containerPort: 8080, name: http}]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - {name: library, mountPath: /data, readOnly: true}
+          readinessProbe:
+            httpGet: {path: /, port: 8080}
+            periodSeconds: 15
+          resources:
+            requests: {cpu: 20m, memory: 128Mi}
+            limits: {memory: 1Gi}
+      volumes:
+        - name: library
+          persistentVolumeClaim:
+            claimName: {{ include "kevin.name" $serve }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $serve }}
+  labels:
+    {{- include "kevin.labels" $serve | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $serve | nindent 4 }}
+  ports:
+    - {name: http, port: 8080, targetPort: 8080}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $mcp }}
+  labels:
+    {{- include "kevin.labels" $mcp | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $mcp | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $mcp | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        {{- include "kevin.podSecurity" . | nindent 8 }}
+      containers:
+        - name: kiwix-mcp
+          image: {{ include "kevin.image" $mcp }}
+          imagePullPolicy: {{ .Values.kevinServer.pullPolicy }}
+          ports: [{containerPort: 9600, name: mcp}]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          env:
+            - {name: MCP_HTTP_HOST, value: "0.0.0.0"}
+            - {name: MCP_HTTP_PORT, value: "9600"}
+            - name: KIWIX_URL
+              value: {{ printf "http://%s:8080" (include "kevin.serviceHost" $serve) | quote }}
+            - {name: KIWIX_BOOK, value: {{ .Values.kiwix.zimFile | trimSuffix ".zim" | quote }}}
+          resources:
+            requests: {cpu: 10m, memory: 48Mi}
+            limits: {memory: 192Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $mcp }}
+  labels:
+    {{- include "kevin.labels" $mcp | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $mcp | nindent 4 }}
+  ports:
+    - {name: mcp, port: 9600, targetPort: 9600}
+{{- end }}

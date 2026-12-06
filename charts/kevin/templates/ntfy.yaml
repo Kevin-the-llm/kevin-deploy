@@ -1,0 +1,68 @@
+{{- if .Values.ntfy.enabled }}
+{{- $part := dict "root" . "part" "ntfy" -}}
+{{ include "kevin.volumeClaim" (dict "root" . "part" "ntfy" "size" .Values.ntfy.storage) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}   # one SQLite file
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        {{- include "kevin.podSecurity" . | nindent 8 }}
+      containers:
+        - name: ntfy
+          image: {{ .Values.ntfy.image }}
+          args: [serve]
+          ports: [{containerPort: 8080, name: http}]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          env:
+            - {name: NTFY_LISTEN_HTTP, value: ":8080"}
+            - {name: NTFY_BASE_URL, value: {{ required "ntfy.baseUrl is needed" .Values.ntfy.baseUrl | quote }}}
+            - {name: NTFY_BEHIND_PROXY, value: "true"}
+            # Nobody reads or writes a topic without a login. Each owner's
+            # login reads only that owner's topic (see the README).
+            - {name: NTFY_AUTH_FILE, value: /var/lib/ntfy/user.db}
+            - {name: NTFY_AUTH_DEFAULT_ACCESS, value: deny-all}
+            - {name: NTFY_CACHE_FILE, value: /var/lib/ntfy/cache.db}
+            - {name: NTFY_CACHE_DURATION, value: 72h}
+            - {name: NTFY_ENABLE_SIGNUP, value: "false"}
+            - {name: NTFY_ENABLE_LOGIN, value: "true"}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/ntfy}
+          readinessProbe:
+            httpGet: {path: /v1/health, port: 8080}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 128Mi}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "kevin.name" $part }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $part | nindent 4 }}
+  ports:
+    - {name: http, port: 8080, targetPort: 8080}
+{{- end }}

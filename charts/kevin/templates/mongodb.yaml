@@ -1,0 +1,66 @@
+{{- $part := dict "root" . "part" "mongodb" -}}
+{{ include "kevin.volumeClaim" (dict "root" . "part" "mongodb" "size" .Values.mongodb.storage) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999          # the image's own mongodb user
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: mongodb
+          image: {{ .Values.mongodb.image }}
+          # No login: the network policy lets only LibreChat's pod reach it.
+          args: [mongod, --noauth, --bind_ip_all]
+          ports: [{containerPort: 27017, name: mongodb}]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - {name: data, mountPath: /data/db}
+            - {name: configdb, mountPath: /data/configdb}
+            - {name: tmp, mountPath: /tmp}
+          readinessProbe:
+            tcpSocket: {port: 27017}
+            initialDelaySeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 256Mi}
+            limits: {memory: 2Gi}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "kevin.name" $part }}
+        - name: configdb
+          emptyDir: {sizeLimit: 16Mi}
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $part | nindent 4 }}
+  ports:
+    - {name: mongodb, port: 27017, targetPort: 27017}

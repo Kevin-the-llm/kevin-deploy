@@ -1,0 +1,76 @@
+{{- $part := dict "root" . "part" "memory-mcp" -}}
+{{ include "kevin.volumeClaim" (dict "root" . "part" "memory-mcp" "size" .Values.memory.storage) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}   # one volume, never two writers
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        {{- include "kevin.podSecurity" . | nindent 8 }}
+      containers:
+        - name: memory-mcp
+          image: {{ include "kevin.image" $part }}
+          imagePullPolicy: {{ .Values.kevinServer.pullPolicy }}
+          ports: [{containerPort: 9400, name: mcp}]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          env:
+            - {name: MCP_HTTP_HOST, value: "0.0.0.0"}
+            - {name: MCP_HTTP_PORT, value: "9400"}
+            - {name: MEMORY_DIR, value: /data/memory}
+            {{- include "kevin.trustedSecretEnv" . | nindent 12 }}
+          volumeMounts:
+            - {name: data, mountPath: /data/memory}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 256Mi}
+        # A read-only copy that lists only the household's shared facts, for
+        # the errand runner's nudges. It sits in this pod to share the volume.
+        - name: memory-reader
+          image: {{ include "kevin.image" $part }}
+          imagePullPolicy: {{ .Values.kevinServer.pullPolicy }}
+          ports: [{containerPort: 9401, name: reader}]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          env:
+            - {name: MCP_HTTP_HOST, value: "0.0.0.0"}
+            - {name: MCP_HTTP_PORT, value: "9401"}
+            - {name: MEMORY_DIR, value: /data/memory}
+            - {name: MCP_READER, value: "1"}
+          volumeMounts:
+            - {name: data, mountPath: /data/memory, readOnly: true}
+          resources:
+            requests: {cpu: 10m, memory: 48Mi}
+            limits: {memory: 192Mi}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "kevin.name" $part }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $part | nindent 4 }}
+  ports:
+    - {name: mcp, port: 9400, targetPort: 9400}
+    - {name: reader, port: 9401, targetPort: 9401}

@@ -1,0 +1,92 @@
+{{- if .Values.comfyui.enabled }}
+{{- $part := dict "root" . "part" "comfyui" -}}
+{{ include "kevin.volumeClaim" (dict "root" . "part" "comfyui" "size" .Values.comfyui.storage) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- if .Values.comfyui.gpu.runtimeClassName }}
+      runtimeClassName: {{ .Values.comfyui.gpu.runtimeClassName }}
+      {{- end }}
+      containers:
+        - name: comfyui
+          image: {{ .Values.comfyui.image }}
+          ports: [{containerPort: 8188, name: http}]
+          env:
+            - {name: WANTED_UID, value: "1000"}
+            - {name: WANTED_GID, value: "1000"}
+            - {name: SECURITY_LEVEL, value: "normal"}
+          resources:
+            requests: {cpu: 500m, memory: 4Gi}
+            limits:
+              nvidia.com/gpu: 1
+          volumeMounts:
+            - {name: data, mountPath: /comfy/mnt}
+          readinessProbe:
+            httpGet: {path: /system_stats, port: 8188}
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            # The first start installs ComfyUI and can take many minutes.
+            failureThreshold: 40
+        # Sent photos and edit results must not stay on the GPU box: this
+        # deletes both after an hour.
+        - name: edit-cleaner
+          image: {{ .Values.comfyui.image }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              while true; do
+                cd /comfy/mnt/ComfyUI 2>/dev/null || { sleep 600; continue; }
+                for folder in input/edits temp; do
+                  if [ -d "$folder" ]; then
+                    find "$folder" -type f -mmin +60 -delete
+                  fi
+                done
+                sleep 600
+              done
+          env:
+            - {name: NVIDIA_VISIBLE_DEVICES, value: "void"}
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+            seccompProfile: {type: RuntimeDefault}
+          volumeMounts:
+            - {name: data, mountPath: /comfy/mnt}
+          resources:
+            requests: {cpu: 1m, memory: 8Mi}
+            limits: {memory: 32Mi}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "kevin.name" $part }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $part | nindent 4 }}
+  ports:
+    - {name: http, port: 8188, targetPort: 8188}
+{{- end }}

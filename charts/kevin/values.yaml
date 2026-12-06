@@ -1,0 +1,140 @@
+# Settings for the Kevin chart. Every part that is not Kevin's own is
+# optional: turn it on here, or point Kevin at one you already run.
+
+# The person keys that are "owners": they get errands, nudges and the to-do
+# tools. A key is the part of the email before the @, lowercase, with any run
+# of other characters made one "-". jane.doe@example.com -> jane-doe.
+owners: []
+
+# Your time zone. Reminders, nudges and quiet hours use local time.
+timeZone: UTC
+
+# A Secret you create before installing (see the README). The chart never
+# makes secrets itself, so nothing secret lands in your values files.
+existingSecret: kevin-secrets
+
+# Where the chat and the app reach Kevin from outside the cluster.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  # The chat page, and the signed video links.
+  host: kevin.example.com
+  # The Kevin app's errand, voice and weather API.
+  errandsHost: errands.kevin.example.com
+  # The Secret with the certificate for both hosts. Empty = no TLS.
+  tlsSecret: ""
+
+# The storage class for every volume. Empty = the cluster's default.
+storageClass: ""
+
+kevinServer:
+  registry: ghcr.io/kevin-the-llm
+  # Empty = the chart's appVersion.
+  version: ""
+  pullPolicy: IfNotPresent
+
+# The chat server. Only LibreChat is offered for now.
+chat:
+  type: librechat
+  # The model every chat uses, as Ollama names it.
+  model: gemma4:26b
+  # Tokens Kevin may use per chat. Kept a little under Ollama's context
+  # length so a reply always has room.
+  maxContextTokens: 60000
+  # Kevin's own words about who he is. The chart's default lives in
+  # files/kevin-prompt.txt; put your own text here to replace it.
+  prompt: ""
+  # A second prompt for the Kevin Email app. Empty = Kevin's prompt.
+  mailPrompt: ""
+
+librechat:
+  image: librechat/librechat:v0.8.8@sha256:5b706bcee1ca154a1e2987303aaeca0eb27f97919cccee4bb604226c2f8abf61
+  storage: 5Gi
+  # How long a sent picture is kept before the helper deletes it.
+  keepPictureDays: 30
+  # A login lasts this many days. The Kevin app signs out when it ends.
+  loginDays: 90
+
+mongodb:
+  image: mongo:8.0.20@sha256:098862b1339f031900ca66cf8fef799e616d6324fa41b9a263f2ec899552c1ef
+  storage: 10Gi
+
+errandRunner:
+  storage: 1Gi
+  # Hours of the two planned nudges.
+  nudgeHours: "6,17"
+  # The household's quiet hours: no push between these hours.
+  quietFrom: 22
+  quietTo: 7
+  # Optional: your own F-Droid store's index-v2.json, shown before Google Play.
+  ownStoreIndex: ""
+
+memory:
+  storage: 2Gi
+
+# Ollama runs the chat model. Turn it off to use one you already run.
+ollama:
+  enabled: true
+  image: ollama/ollama:0.40.6@sha256:265409e1d931028a8f7d5a32bcbafddd7bffbc6cc629d77efe9560adf692a5e7
+  # Used when enabled is false, like http://ollama.example:11434
+  externalUrl: ""
+  # The context length every model loads with.
+  contextLength: 65536
+  storage: 100Gi
+  gpu:
+    enabled: true
+    # The RuntimeClass of the NVIDIA container runtime, if your cluster needs one.
+    runtimeClassName: ""
+
+# ComfyUI makes the pictures and videos. With neither ComfyUI nor an
+# external one, Kevin has no picture tools.
+comfyui:
+  enabled: false
+  image: mmartial/comfyui-nvidia-docker:ubuntu24_cuda13.1-20260605@sha256:5c6284dded75cf3bfcf5d7014b3ded1f9b4dea740dcac9e67ca44e9d1075305e
+  # Used when enabled is false, like http://comfyui.example:8188
+  externalUrl: ""
+  storage: 150Gi
+  gpu:
+    runtimeClassName: ""
+  # Ollama's models are unloaded while a picture is made. Leave this on when
+  # ComfyUI and Ollama share one graphics card.
+  sharesGpuWithOllama: true
+
+# Home Assistant: to-dos, Kevin's calendar, and its own house tools.
+homeAssistant:
+  enabled: false
+  # Like http://homeassistant.local:8123
+  url: ""
+  # Kevin's own to-do list and calendar in Home Assistant.
+  todoEntity: todo.assistant
+  calendarEntity: calendar.assistant
+  # Speech-to-text and text-to-speech entities, for the app's voice mode.
+  sttEntity: stt.faster_whisper
+  ttsEntity: tts.piper
+
+# Offline Wikipedia. Put a .zim file in the volume (see the README).
+kiwix:
+  enabled: false
+  image: ghcr.io/kiwix/kiwix-serve:3.8.2@sha256:e478554a9920412eeb5ce1d73f24e4b28445ebed233187cdd03c623c32be46a5
+  zimFile: wikipedia.zim
+  storage: 150Gi
+
+# Push messages to phones, for nudges and finished errands.
+ntfy:
+  enabled: false
+  image: binwiederhier/ntfy:v2.11.0@sha256:4a7d0f0adc6d5d9fc36e64ab55ef676e76e124a2bdd50ce115b6d9c1c7430294
+  # The address phones use, like https://ntfy.kevin.example.com
+  baseUrl: ""
+  storage: 1Gi
+
+# Web search through a private SearXNG.
+webSearch:
+  enabled: false
+  searxngImage: searxng/searxng:2026.7.11-62a1ab7ed@sha256:aaf56bb5ad737d48a8a375778d42eb4ab1757231e6b1eb7980e71d8dd5bdf0de
+  mcpImage: isokoliuk/mcp-searxng:2.6.0@sha256:9389eed474a62bc35aafbf4d819b77ee54ecc25b5a1d1310ad0d45db2a056e0f
+
+# Only the chat server and the errand runner may reach Kevin's tools and the
+# database. Needs a network plugin that enforces NetworkPolicy.
+networkPolicies:
+  enabled: true

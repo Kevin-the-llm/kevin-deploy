@@ -1,0 +1,71 @@
+{{- if .Values.ingress.enabled }}
+{{- $chat := dict "root" . "part" "librechat" -}}
+{{- $errands := dict "root" . "part" "errand-runner" -}}
+{{- $images := dict "root" . "part" "image-mcp" -}}
+{{- $ntfy := dict "root" . "part" "ntfy" -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "kevin.name" $chat }}
+  labels:
+    {{- include "kevin.labels" $chat | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if .Values.ingress.className }}
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  {{- if .Values.ingress.tlsSecret }}
+  tls:
+    - hosts:
+        - {{ .Values.ingress.host }}
+        - {{ .Values.ingress.errandsHost }}
+        {{- if .Values.ntfy.enabled }}
+        - {{ (urlParse .Values.ntfy.baseUrl).host }}
+        {{- end }}
+      secretName: {{ .Values.ingress.tlsSecret }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" $chat }}
+                port: {number: 3080}
+          {{- if include "kevin.imagesOn" . }}
+          # Only the signed video links reach the picture tool from outside.
+          - path: /videos/
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" $images }}
+                port: {number: 9300}
+          {{- end }}
+    # The errand runner's app API has its own host: its /api/ paths would
+    # clash with LibreChat's.
+    - host: {{ .Values.ingress.errandsHost }}
+      http:
+        paths:
+          - path: /api/
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" $errands }}
+                port: {number: 9501}
+    {{- if .Values.ntfy.enabled }}
+    - host: {{ (urlParse .Values.ntfy.baseUrl).host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" $ntfy }}
+                port: {number: 8080}
+    {{- end }}
+{{- end }}

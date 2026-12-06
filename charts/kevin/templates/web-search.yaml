@@ -1,0 +1,125 @@
+{{- if .Values.webSearch.enabled }}
+{{- $searxng := dict "root" . "part" "searxng" -}}
+{{- $mcp := dict "root" . "part" "search-mcp" -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kevin.name" $searxng }}
+  labels:
+    {{- include "kevin.labels" $searxng | nindent 4 }}
+data:
+  # The secret key comes from SEARXNG_SECRET in your Secret, not this file.
+  settings.yml: |
+    use_default_settings: true
+    server:
+      limiter: false
+      image_proxy: true
+    search:
+      # The search tool reads JSON. Without it SearXNG answers 403.
+      formats: [html, json]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $searxng }}
+  labels:
+    {{- include "kevin.labels" $searxng | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $searxng | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $searxng | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: searxng
+          image: {{ .Values.webSearch.searxngImage }}
+          ports: [{containerPort: 8080, name: http}]
+          securityContext: {allowPrivilegeEscalation: false}
+          env:
+            - name: SEARXNG_BASE_URL
+              value: {{ printf "http://%s:8080/" (include "kevin.serviceHost" $searxng) | quote }}
+            - {name: SEARXNG_PORT, value: "8080"}
+            - {name: SEARXNG_BIND_ADDRESS, value: "0.0.0.0"}
+            - name: SEARXNG_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: SEARXNG_SECRET}
+          volumeMounts:
+            - name: settings
+              mountPath: /etc/searxng/settings.yml
+              subPath: settings.yml
+              readOnly: true
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            initialDelaySeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 1Gi}
+      volumes:
+        - name: settings
+          configMap:
+            name: {{ include "kevin.name" $searxng }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $searxng }}
+  labels:
+    {{- include "kevin.labels" $searxng | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $searxng | nindent 4 }}
+  ports:
+    - {name: http, port: 8080, targetPort: 8080}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $mcp }}
+  labels:
+    {{- include "kevin.labels" $mcp | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $mcp | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $mcp | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: search-mcp
+          image: {{ .Values.webSearch.mcpImage }}
+          ports: [{containerPort: 9200, name: mcp}]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          env:
+            - name: SEARXNG_URL
+              value: {{ printf "http://%s:8080" (include "kevin.serviceHost" $searxng) | quote }}
+            - {name: MCP_HTTP_HOST, value: "0.0.0.0"}
+            - {name: MCP_HTTP_PORT, value: "9200"}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $mcp }}
+  labels:
+    {{- include "kevin.labels" $mcp | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $mcp | nindent 4 }}
+  ports:
+    - {name: mcp, port: 9200, targetPort: 9200}
+{{- end }}

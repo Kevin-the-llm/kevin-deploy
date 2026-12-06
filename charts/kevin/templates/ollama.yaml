@@ -1,0 +1,67 @@
+{{- if .Values.ollama.enabled }}
+{{- $part := dict "root" . "part" "ollama" -}}
+{{ include "kevin.volumeClaim" (dict "root" . "part" "ollama" "size" .Values.ollama.storage) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- if .Values.ollama.gpu.runtimeClassName }}
+      runtimeClassName: {{ .Values.ollama.gpu.runtimeClassName }}
+      {{- end }}
+      containers:
+        - name: ollama
+          image: {{ .Values.ollama.image }}
+          ports: [{containerPort: 11434, name: http}]
+          securityContext: {allowPrivilegeEscalation: false}
+          env:
+            - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
+            # Keep the chat model loaded: a cold start takes a minute.
+            - {name: OLLAMA_KEEP_ALIVE, value: "-1"}
+            - {name: OLLAMA_CONTEXT_LENGTH, value: {{ .Values.ollama.contextLength | quote }}}
+          {{- if .Values.ollama.gpu.enabled }}
+          resources:
+            requests: {cpu: 500m, memory: 2Gi}
+            limits:
+              nvidia.com/gpu: 1
+          {{- else }}
+          resources:
+            requests: {cpu: "2", memory: 8Gi}
+          {{- end }}
+          volumeMounts:
+            - {name: models, mountPath: /root/.ollama}
+          readinessProbe:
+            httpGet: {path: /api/tags, port: 11434}
+            initialDelaySeconds: 15
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: {{ include "kevin.name" $part }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $part | nindent 4 }}
+  ports:
+    - {name: http, port: 11434, targetPort: 11434}
+{{- end }}

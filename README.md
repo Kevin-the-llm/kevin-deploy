@@ -1,0 +1,161 @@
+# kevin-deploy
+
+A Helm chart that runs Kevin, a self-hosted AI assistant for a household, on
+your own Kubernetes cluster. The services themselves live in
+[kevin-server](https://github.com/kevin-the-llm/kevin-server). This chart
+runs a pinned release of their images.
+
+## What gets installed
+
+Always:
+
+- **LibreChat**, the chat page, with MongoDB for its data.
+- **memory-mcp**, the facts the household asks Kevin to remember.
+- **errand-runner**, for errands, nudges, weather, music, maps, the app finder,
+  timers, alarms and the Kevin app's API.
+
+Optional, each turned on in your values:
+
+| Part | Value | What you get |
+| --- | --- | --- |
+| Ollama | `ollama.enabled` (on by default) | Runs the chat model. Turn it off and set `ollama.externalUrl` to use your own |
+| ComfyUI | `comfyui.enabled` or `comfyui.externalUrl` | Pictures, picture edits and short videos |
+| Home Assistant | `homeAssistant.enabled` | Kevin's to-dos and calendar, quick house commands, voice mode, and Home Assistant's own tools |
+| Kiwix | `kiwix.enabled` | Offline Wikipedia answers |
+| ntfy | `ntfy.enabled` | Nudges and finished errands pushed to phones |
+| Web search | `webSearch.enabled` | A private SearXNG for web answers |
+
+Without Home Assistant, the house's weather needs a ZIP code set in the app.
+
+## What you need
+
+- A Kubernetes cluster with Helm 3, a default storage class and, for outside
+  access, an ingress controller.
+- An NVIDIA graphics card in the cluster for Ollama and ComfyUI, with the
+  NVIDIA device plugin, unless you point Kevin at ones you already run.
+  Ollama can run without a card (`ollama.gpu.enabled: false`), but slowly.
+- A network plugin that enforces NetworkPolicy. MongoDB runs without a login
+  and relies on it.
+
+## Install
+
+1. Make the Secret. Every value is a long random string except the ones
+   noted:
+
+   ```sh
+   kubectl create namespace kevin
+   kubectl -n kevin create secret generic kevin-secrets \
+     --from-literal=MCP_TRUSTED_SECRET="$(openssl rand -hex 32)" \
+     --from-literal=CREDS_KEY="$(openssl rand -hex 32)" \
+     --from-literal=CREDS_IV="$(openssl rand -hex 16)" \
+     --from-literal=JWT_SECRET="$(openssl rand -hex 32)" \
+     --from-literal=JWT_REFRESH_SECRET="$(openssl rand -hex 32)"
+   ```
+
+   Add these keys when you turn the part on:
+
+   | Key | Needed for |
+   | --- | --- |
+   | `HA_TOKEN` | Home Assistant: a long-lived access token |
+   | `SEARXNG_SECRET` | Web search: a random string |
+   | `PUSH_TOPICS_JSON` | ntfy: each owner's topic and login (see below) |
+   | `NUDGE_AGENT_ID`, `NUDGE_API_KEY` | Optional: friendlier nudge wording (see below) |
+
+2. Write your values, for example `my-values.yaml`:
+
+   ```yaml
+   owners: [jane-doe, sam-doe]
+   timeZone: America/Chicago
+   ingress:
+     enabled: true
+     className: nginx
+     host: kevin.example.com
+     errandsHost: errands.kevin.example.com
+     tlsSecret: kevin-tls
+   ```
+
+   `owners` are person keys: the part of each email before the `@`,
+   lowercase, with any run of other characters made one `-`. Owners get
+   errands, nudges, videos and the to-do tools. Everyone else gets the chat,
+   memories and the phone tools.
+
+3. Install:
+
+   ```sh
+   helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
+     --version 0.1.0 --namespace kevin --values my-values.yaml
+   ```
+
+4. Download the chat model, if the chart runs Ollama:
+
+   ```sh
+   kubectl -n kevin exec deploy/kevin-ollama -- ollama pull gemma4:26b
+   ```
+
+Every setting, with what it does, is in
+[charts/kevin/values.yaml](charts/kevin/values.yaml).
+
+## Accounts
+
+Nobody can sign up on the page. Make each person's account by hand:
+
+```sh
+kubectl -n kevin exec -it deploy/kevin-librechat -c librechat -- npm run create-user
+```
+
+## Pictures and videos
+
+ComfyUI needs these model files in its `models` folders. The first start of
+the chart's ComfyUI installs ComfyUI itself into its volume, so copy the files
+in after that:
+
+| Folder | File |
+| --- | --- |
+| `diffusion_models` | `flux-2-klein-9b.safetensors` |
+| `text_encoders` | `qwen_3_8b.safetensors`, `gemma_3_12B_it_fp4_mixed.safetensors` |
+| `vae` | `flux2-vae.safetensors` |
+| `checkpoints` | `ltx-2.3-22b-distilled-fp8.safetensors` |
+| `latent_upscale_models` | `ltx-2.3-spatial-upscaler-x2-1.1.safetensors` |
+
+Only owners may make videos, because a video takes minutes of the graphics
+card.
+
+## Offline Wikipedia
+
+Download a Wikipedia `.zim` file from [Kiwix](https://library.kiwix.org) and
+copy it into the `kevin-kiwix` volume under the name in `kiwix.zimFile`
+(`wikipedia.zim` by default).
+
+## Push messages
+
+With `ntfy.enabled`, nobody can read or write a topic without a login. Make
+one user and one private topic per owner:
+
+```sh
+kubectl -n kevin exec -it deploy/kevin-ntfy -- ntfy user add jane-doe
+kubectl -n kevin exec deploy/kevin-ntfy -- ntfy access jane-doe jane-doe-topic rw
+```
+
+Then add `PUSH_TOPICS_JSON` to the Secret, one entry per owner key:
+
+```json
+{"jane-doe": {"url": "http://kevin-ntfy:8080/jane-doe-topic", "user": "jane-doe", "password": "..."}}
+```
+
+The app subscribes to the same topic with the same login.
+
+## Friendlier nudges
+
+Nudges work with plain wording. For friendlier sentences, the errand runner
+can ask a LibreChat agent with no tools to reword them, through LibreChat's
+agents API. Put the agent's id and an API key for it in the Secret as
+`NUDGE_AGENT_ID` and `NUDGE_API_KEY`. The chart does not make the agent yet.
+
+## Upgrading
+
+Each chart version runs one kevin-server release, its `appVersion`. To try
+another release without a new chart, set `kevinServer.version`.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

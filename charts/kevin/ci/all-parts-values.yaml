@@ -1,0 +1,19 @@
+# CI renders the chart with every optional part on, to check each template.
+owners: [owner-one, owner-two]
+timeZone: America/Chicago
+ingress:
+  enabled: true
+  className: nginx
+  tlsSecret: kevin-tls
+comfyui:
+  enabled: true
+homeAssistant:
+  enabled: true
+  url: http://homeassistant.example:8123
+kiwix:
+  enabled: true
+ntfy:
+  enabled: true
+  baseUrl: https://ntfy.kevin.example.com
+webSearch:
+  enabled: true
