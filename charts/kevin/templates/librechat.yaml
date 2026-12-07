@@ -1,0 +1,139 @@
+{{- $part := dict "root" . "part" "librechat" -}}
+{{- $mongo := dict "root" . "part" "mongodb" -}}
+{{- $mongoUri := printf "mongodb://%s:27017/LibreChat" (include "kevin.serviceHost" $mongo) -}}
+{{- $publicUrl := printf "https://%s" .Values.ingress.host -}}
+{{ include "kevin.volumeClaim" (dict "root" . "part" "librechat" "size" .Values.librechat.storage) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  # One replica: sessions and tool connections live in the process.
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $part | nindent 8 }}
+      annotations:
+        # LibreChat reads its config only at start: a changed config restarts it.
+        checksum/config: {{ include (print .Template.BasePath "/librechat-config.yaml") . | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        {{- include "kevin.podSecurity" . | nindent 8 }}
+      containers:
+        - name: librechat
+          image: {{ .Values.librechat.image }}
+          ports: [{containerPort: 3080, name: http}]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          env:
+            - {name: HOST, value: "0.0.0.0"}
+            - {name: PORT, value: "3080"}
+            - {name: HOME, value: /tmp}
+            - {name: CONFIG_PATH, value: /config/librechat.yaml}
+            - {name: MONGO_URI, value: {{ $mongoUri | quote }}}
+            - {name: DOMAIN_CLIENT, value: {{ $publicUrl | quote }}}
+            - {name: DOMAIN_SERVER, value: {{ $publicUrl | quote }}}
+            - {name: TRUST_PROXY, value: "1"}
+            - {name: NO_INDEX, value: "true"}
+            # Only the Ollama endpoint. No cloud provider is offered.
+            - {name: ENDPOINTS, value: custom}
+            - {name: SEARCH, value: "false"}
+            # Accounts are made by hand (see the README), never by sign-up.
+            - {name: ALLOW_REGISTRATION, value: "false"}
+            - {name: ALLOW_EMAIL_LOGIN, value: "true"}
+            - {name: ALLOW_SOCIAL_LOGIN, value: "false"}
+            - {name: ALLOW_SOCIAL_REGISTRATION, value: "false"}
+            - {name: ALLOW_PASSWORD_RESET, value: "false"}
+            - {name: ALLOW_UNVERIFIED_EMAIL_LOGIN, value: "true"}
+            - {name: ALLOW_SHARED_LINKS, value: "false"}
+            # The default is 7 days, which signs the Kevin app out every week.
+            - name: REFRESH_TOKEN_EXPIRY
+              value: {{ printf "1000 * 60 * 60 * 24 * %d" (int .Values.librechat.loginDays) | quote }}
+            - name: MCP_SHARED_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: MCP_TRUSTED_SECRET}
+            {{- range list "CREDS_KEY" "CREDS_IV" "JWT_SECRET" "JWT_REFRESH_SECRET" }}
+            - name: {{ . }}
+              valueFrom:
+                secretKeyRef: {name: {{ $.Values.existingSecret }}, key: {{ . }}}
+            {{- end }}
+          volumeMounts:
+            - {name: config, mountPath: /config, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+            - {name: logs, mountPath: /app/logs}
+            - {name: logs, mountPath: /app/api/logs}
+            - {name: data, mountPath: /app/uploads, subPath: uploads}
+            - {name: data, mountPath: /app/client/public/images, subPath: images}
+          readinessProbe:
+            httpGet: {path: /health, port: 3080}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 3080}
+            initialDelaySeconds: 90
+            periodSeconds: 30
+          resources:
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {memory: 2Gi}
+        # Hands the picture tool the picture a person sent in this chat, and
+        # deletes sent pictures after keepPictureDays (files/pictures.js).
+        - name: pictures
+          image: {{ .Values.librechat.image }}
+          command: ["node", "/pictures/pictures.js"]
+          ports: [{containerPort: 9800, name: pictures}]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          env:
+            - {name: HOME, value: /tmp}
+            - {name: MONGO_URI, value: {{ $mongoUri | quote }}}
+            - {name: KEEP_DAYS, value: {{ .Values.librechat.keepPictureDays | quote }}}
+            - name: MCP_SHARED_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: MCP_TRUSTED_SECRET}
+          volumeMounts:
+            - {name: pictures-code, mountPath: /pictures, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+            - {name: data, mountPath: /app/client/public/images, subPath: images}
+          readinessProbe:
+            httpGet: {path: /health, port: 9800}
+            periodSeconds: 30
+          resources:
+            requests: {cpu: 5m, memory: 48Mi}
+            limits: {memory: 192Mi}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "kevin.name" $part }}
+        - name: pictures-code
+          configMap:
+            name: {{ include "kevin.name" (dict "root" . "part" "librechat-pictures") }}
+        - name: tmp
+          emptyDir: {sizeLimit: 256Mi}
+        - name: logs
+          emptyDir: {sizeLimit: 256Mi}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "kevin.name" $part }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $part | nindent 4 }}
+  ports:
+    - {name: http, port: 3080, targetPort: 3080}
+    - {name: pictures, port: 9800, targetPort: 9800}

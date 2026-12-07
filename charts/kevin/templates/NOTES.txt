@@ -1,0 +1,13 @@
+Kevin is installing in namespace {{ .Release.Namespace }}.
+
+Next steps:
+1. Wait for the pods:  kubectl -n {{ .Release.Namespace }} get pods
+{{- if .Values.ollama.enabled }}
+2. Download the chat model once:
+   kubectl -n {{ .Release.Namespace }} exec deploy/{{ include "kevin.name" (dict "root" . "part" "ollama") }} -- ollama pull {{ .Values.chat.model }}
+{{- end }}
+3. Make each person's chat account (see "Accounts" in the README):
+   kubectl -n {{ .Release.Namespace }} exec -it deploy/{{ include "kevin.name" (dict "root" . "part" "librechat") }} -c librechat -- npm run create-user
+{{- if .Values.ingress.enabled }}
+4. Open https://{{ .Values.ingress.host }}
+{{- end }}

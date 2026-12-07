@@ -1,0 +1,173 @@
+{{- $part := dict "root" . "part" "librechat" -}}
+{{- $kevinPrompt := .Values.chat.prompt | default (.Files.Get "files/kevin-prompt.txt") | trim -}}
+{{- $mailPrompt := .Values.chat.mailPrompt | default $kevinPrompt | trim -}}
+{{- $ollamaUrl := include "kevin.ollamaUrl" . -}}
+{{- $toolServers := list "memory" "errands" -}}
+{{- if include "kevin.imagesOn" . }}{{ $toolServers = append $toolServers "images" }}{{ end -}}
+{{- if .Values.homeAssistant.enabled }}{{ $toolServers = append $toolServers "home" }}{{ end -}}
+{{- if .Values.kiwix.enabled }}{{ $toolServers = append $toolServers "wikipedia" }}{{ end -}}
+{{- if .Values.webSearch.enabled }}{{ $toolServers = append $toolServers "web" }}{{ end -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+data:
+  # LibreChat's whole setup. Prompts go in with toJson, which quotes them as
+  # one string, so no prompt text can break out of its field.
+  librechat.yaml: |
+    version: 1.3.17
+    cache: true
+
+    interface:
+      # One fixed assistant per person: no model menu, presets or agents.
+      modelSelect: false
+      parameters: false
+      presets: false
+      agents: false
+      prompts: false
+      multiConvo: false
+      sidePanel: false
+      bookmarks: true
+
+    registration:
+      socialLogins: []
+
+    endpoints:
+      # LibreChat refuses private addresses unless they are listed.
+      allowedAddresses:
+        - {{ (urlParse $ollamaUrl).host | quote }}
+      custom:
+        - name: 'Ollama'
+          apiKey: 'ollama'        # Ollama ignores it, but it must not be empty
+          baseURL: {{ printf "%s/v1/" $ollamaUrl | quote }}
+          models:
+            default: [{{ .Values.chat.model | quote }}]
+            fetch: false
+          titleConvo: true
+          # The same model for titles, so a second model never pushes it out.
+          titleModel: 'current_model'
+          modelDisplayLabel: 'Kevin'
+          addParams:
+            maxRetries: 2
+
+    mcpSettings:
+      allowedAddresses:
+        - {{ printf "%s:9400" (include "kevin.serviceHost" (dict "root" . "part" "memory-mcp")) | quote }}
+        - {{ printf "%s:9500" (include "kevin.serviceHost" (dict "root" . "part" "errand-runner")) | quote }}
+        {{- if include "kevin.imagesOn" . }}
+        - {{ printf "%s:9300" (include "kevin.serviceHost" (dict "root" . "part" "image-mcp")) | quote }}
+        {{- end }}
+        {{- if .Values.homeAssistant.enabled }}
+        - {{ printf "%s:9810" (include "kevin.serviceHost" (dict "root" . "part" "home-guard")) | quote }}
+        {{- end }}
+        {{- if .Values.kiwix.enabled }}
+        - {{ printf "%s:9600" (include "kevin.serviceHost" (dict "root" . "part" "kiwix-mcp")) | quote }}
+        {{- end }}
+        {{- if .Values.webSearch.enabled }}
+        - {{ printf "%s:9200" (include "kevin.serviceHost" (dict "root" . "part" "search-mcp")) | quote }}
+        {{- end }}
+
+    # Every Kevin tool server learns who is asking from these headers. The
+    # secret proves the call comes from LibreChat; the model never sets them.
+    mcpServers:
+      memory:
+        type: streamable-http
+        url: {{ printf "http://%s:9400/mcp" (include "kevin.serviceHost" (dict "root" . "part" "memory-mcp")) | quote }}
+        timeout: 30000
+        headers:
+          X-User-Email: '{{"{{"}}LIBRECHAT_USER_EMAIL{{"}}"}}'
+          X-MCP-Secret: '${MCP_SHARED_SECRET}'
+      errands:
+        type: streamable-http
+        url: {{ printf "http://%s:9500/mcp" (include "kevin.serviceHost" (dict "root" . "part" "errand-runner")) | quote }}
+        timeout: 30000
+        headers:
+          X-User-Email: '{{"{{"}}LIBRECHAT_USER_EMAIL{{"}}"}}'
+          X-MCP-Secret: '${MCP_SHARED_SECRET}'
+      {{- if include "kevin.imagesOn" . }}
+      images:
+        type: streamable-http
+        url: {{ printf "http://%s:9300/mcp" (include "kevin.serviceHost" (dict "root" . "part" "image-mcp")) | quote }}
+        timeout: 300000
+        headers:
+          X-User-Email: '{{"{{"}}LIBRECHAT_USER_EMAIL{{"}}"}}'
+          X-User-Role: '{{"{{"}}LIBRECHAT_USER_ROLE{{"}}"}}'
+          X-MCP-Secret: '${MCP_SHARED_SECRET}'
+          # For edits: which person and which message, so the tool gets the
+          # picture sent in THIS chat. The model never names a picture.
+          X-User-Id: '{{"{{"}}LIBRECHAT_USER_ID{{"}}"}}'
+          X-Message-Id: '{{"{{"}}LIBRECHAT_BODY_MESSAGEID{{"}}"}}'
+      {{- end }}
+      {{- if .Values.homeAssistant.enabled }}
+      home:
+        type: streamable-http
+        url: {{ printf "http://%s:9810/mcp" (include "kevin.serviceHost" (dict "root" . "part" "home-guard")) | quote }}
+        timeout: 60000
+        # Home Assistant also offers OAuth; home-guard uses the headers instead.
+        requiresOAuth: false
+        headers:
+          X-User-Email: '{{"{{"}}LIBRECHAT_USER_EMAIL{{"}}"}}'
+          X-MCP-Secret: '${MCP_SHARED_SECRET}'
+      {{- end }}
+      {{- if .Values.kiwix.enabled }}
+      wikipedia:
+        type: streamable-http
+        url: {{ printf "http://%s:9600/mcp" (include "kevin.serviceHost" (dict "root" . "part" "kiwix-mcp")) | quote }}
+        timeout: 60000
+      {{- end }}
+      {{- if .Values.webSearch.enabled }}
+      web:
+        type: streamable-http
+        url: {{ printf "http://%s:9200/mcp" (include "kevin.serviceHost" (dict "root" . "part" "search-mcp")) | quote }}
+        timeout: 60000
+      {{- end }}
+
+    modelSpecs:
+      # A person can use only these entries, and each entry fixes its model,
+      # tools and prompt, so nothing can come from the request instead.
+      enforce: true
+      prioritize: true
+      list:
+        - name: 'assistant'
+          label: 'Kevin'
+          default: true
+          mcpServers: {{ $toolServers | toJson }}
+          preset:
+            # Lower case: LibreChat names the "Ollama" endpoint "ollama".
+            endpoint: 'ollama'
+            model: {{ .Values.chat.model | quote }}
+            modelLabel: 'Kevin'
+            maxContextTokens: {{ .Values.chat.maxContextTokens }}
+            promptPrefix: {{ $kevinPrompt | toJson }}
+        # For the Kevin Texts app. Its questions hold messages other people
+        # wrote, so this entry has NO tools. Never add a server to it.
+        - name: 'texts-helper'
+          label: 'Kevin for texts (no tools)'
+          preset:
+            endpoint: 'ollama'
+            model: {{ .Values.chat.model | quote }}
+            modelLabel: 'Kevin'
+            maxContextTokens: {{ .Values.chat.maxContextTokens }}
+            promptPrefix: {{ $kevinPrompt | toJson }}
+        # For the Kevin Email app. Every question holds mail a stranger wrote,
+        # so this entry has NO tools either. Never add a server to it.
+        - name: 'mail-helper'
+          label: 'Kevin for mail (no tools)'
+          preset:
+            endpoint: 'ollama'
+            model: {{ .Values.chat.model | quote }}
+            modelLabel: 'Kevin'
+            maxContextTokens: {{ .Values.chat.maxContextTokens }}
+            promptPrefix: {{ $mailPrompt | toJson }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kevin.name" (dict "root" . "part" "librechat-pictures") }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+data:
+  pictures.js: |
+    {{- .Files.Get "files/pictures.js" | nindent 4 }}

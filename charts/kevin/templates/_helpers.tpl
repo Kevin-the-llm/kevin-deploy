@@ -1,0 +1,106 @@
+{{/* The name every object starts with: the release name, then the part. */}}
+{{- define "kevin.name" -}}
+{{- printf "%s-%s" .root.Release.Name .part | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+
+{{/* Labels on every object. */}}
+{{- define "kevin.labels" -}}
+app.kubernetes.io/name: {{ .part }}
+app.kubernetes.io/instance: {{ .root.Release.Name }}
+app.kubernetes.io/part-of: kevin
+app.kubernetes.io/managed-by: {{ .root.Release.Service }}
+helm.sh/chart: {{ printf "%s-%s" .root.Chart.Name .root.Chart.Version }}
+{{- end -}}
+
+{{/* The labels a Service and a NetworkPolicy pick a part's pods by. */}}
+{{- define "kevin.selector" -}}
+app.kubernetes.io/name: {{ .part }}
+app.kubernetes.io/instance: {{ .root.Release.Name }}
+{{- end -}}
+
+{{/* One of Kevin's own images, at the pinned kevin-server release. */}}
+{{- define "kevin.image" -}}
+{{- $version := .root.Values.kevinServer.version | default .root.Chart.AppVersion -}}
+{{- printf "%s/%s:%s" .root.Values.kevinServer.registry .part $version -}}
+{{- end -}}
+
+{{/* The address of a part's Service inside the cluster, without a port. */}}
+{{- define "kevin.serviceHost" -}}
+{{- printf "%s.%s.svc.cluster.local" (include "kevin.name" .) .root.Release.Namespace -}}
+{{- end -}}
+
+{{/* Ollama: the chart's own, or the one given in ollama.externalUrl. */}}
+{{- define "kevin.ollamaUrl" -}}
+{{- if .Values.ollama.enabled -}}
+{{- printf "http://%s:11434" (include "kevin.serviceHost" (dict "root" . "part" "ollama")) -}}
+{{- else -}}
+{{- required "ollama.externalUrl is needed when ollama.enabled is false" .Values.ollama.externalUrl | trimSuffix "/" -}}
+{{- end -}}
+{{- end -}}
+
+{{/* ComfyUI: the chart's own, the external one, or empty for none. */}}
+{{- define "kevin.comfyuiUrl" -}}
+{{- if .Values.comfyui.enabled -}}
+{{- printf "http://%s:8188" (include "kevin.serviceHost" (dict "root" . "part" "comfyui")) -}}
+{{- else -}}
+{{- .Values.comfyui.externalUrl | trimSuffix "/" -}}
+{{- end -}}
+{{- end -}}
+
+{{/* True when Kevin has picture tools: some ComfyUI is there. */}}
+{{- define "kevin.imagesOn" -}}
+{{- if include "kevin.comfyuiUrl" . -}}true{{- end -}}
+{{- end -}}
+
+{{/* The chat server's address inside the cluster. */}}
+{{- define "kevin.chatUrl" -}}
+{{- printf "http://%s:3080" (include "kevin.serviceHost" (dict "root" . "part" "librechat")) -}}
+{{- end -}}
+
+{{/* The owners as one comma-separated list, the form the services read. */}}
+{{- define "kevin.owners" -}}
+{{- join "," .Values.owners -}}
+{{- end -}}
+
+{{/* The pod-level security settings most parts share. */}}
+{{- define "kevin.podSecurity" -}}
+runAsNonRoot: true
+runAsUser: 1000
+runAsGroup: 1000
+fsGroup: 1000
+seccompProfile: {type: RuntimeDefault}
+{{- end -}}
+
+{{/* The container-level security settings most parts share. */}}
+{{- define "kevin.containerSecurity" -}}
+allowPrivilegeEscalation: false
+readOnlyRootFilesystem: true
+capabilities: {drop: ["ALL"]}
+{{- end -}}
+
+{{/* A PersistentVolumeClaim of the given size. */}}
+{{- define "kevin.volumeClaim" -}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "kevin.name" . }}
+  labels:
+    {{- include "kevin.labels" . | nindent 4 }}
+spec:
+  accessModes: [ReadWriteOnce]
+  {{- if .root.Values.storageClass }}
+  storageClassName: {{ .root.Values.storageClass }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .size }}
+{{- end -}}
+
+{{/* The shared secret every caller proves itself with, as an env entry. */}}
+{{- define "kevin.trustedSecretEnv" -}}
+- name: MCP_TRUSTED_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: {{ .Values.existingSecret }}
+      key: MCP_TRUSTED_SECRET
+{{- end -}}

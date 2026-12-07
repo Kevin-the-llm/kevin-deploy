@@ -1,0 +1,109 @@
+{{- $part := dict "root" . "part" "errand-runner" -}}
+{{- $memory := dict "root" . "part" "memory-mcp" -}}
+{{ include "kevin.volumeClaim" (dict "root" . "part" "errand-runner" "size" .Values.errandRunner.storage) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}   # one worker, one SQLite file
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        {{- include "kevin.podSecurity" . | nindent 8 }}
+      containers:
+        - name: errand-runner
+          image: {{ include "kevin.image" $part }}
+          imagePullPolicy: {{ .Values.kevinServer.pullPolicy }}
+          ports:
+            - {containerPort: 9500, name: mcp}
+            - {containerPort: 9501, name: api}
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          env:
+            - {name: MCP_HTTP_HOST, value: "0.0.0.0"}
+            - {name: ERRAND_DB, value: /data/errands.db}
+            - {name: TZ, value: {{ .Values.timeZone | quote }}}
+            - {name: ERRAND_OWNERS, value: {{ include "kevin.owners" . | quote }}}
+            - {name: CHAT_URL, value: {{ include "kevin.chatUrl" . | quote }}}
+            - name: MEMORY_URL
+              value: {{ printf "http://%s:9400/mcp" (include "kevin.serviceHost" $memory) | quote }}
+            - name: MEMORY_READER_URL
+              value: {{ printf "http://%s:9401/mcp" (include "kevin.serviceHost" $memory) | quote }}
+            - {name: NUDGE_HOURS, value: {{ .Values.errandRunner.nudgeHours | quote }}}
+            - {name: QUIET_FROM, value: {{ .Values.errandRunner.quietFrom | quote }}}
+            - {name: QUIET_TO, value: {{ .Values.errandRunner.quietTo | quote }}}
+            - {name: OWN_STORE_INDEX, value: {{ .Values.errandRunner.ownStoreIndex | quote }}}
+            {{- if .Values.homeAssistant.enabled }}
+            - {name: HA_URL, value: {{ required "homeAssistant.url is needed" .Values.homeAssistant.url | trimSuffix "/" | quote }}}
+            - {name: ERRAND_TODO, value: {{ .Values.homeAssistant.todoEntity | quote }}}
+            - {name: ERRAND_CALENDAR, value: {{ .Values.homeAssistant.calendarEntity | quote }}}
+            - {name: VOICE_STT, value: {{ .Values.homeAssistant.sttEntity | quote }}}
+            - {name: VOICE_TTS, value: {{ .Values.homeAssistant.ttsEntity | quote }}}
+            - name: HA_TOKEN
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: HA_TOKEN}
+            {{- end }}
+            {{- if .Values.ntfy.enabled }}
+            - {name: PUSH_DRY_RUN, value: "0"}
+            - {name: PUSH_TOPICS_FILE, value: /secrets/push.json}
+            {{- end }}
+            {{- include "kevin.trustedSecretEnv" . | nindent 12 }}
+            # Both optional: without the nudge agent, nudges use plain words.
+            - name: NUDGE_AGENT_ID
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: NUDGE_AGENT_ID, optional: true}
+            - name: NUDGE_API_KEY
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: NUDGE_API_KEY, optional: true}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            {{- if .Values.ntfy.enabled }}
+            - {name: push, mountPath: /secrets, readOnly: true}
+            {{- end }}
+          readinessProbe:
+            tcpSocket: {port: 9501}
+            initialDelaySeconds: 3
+          livenessProbe:
+            httpGet: {path: /healthz, port: 9501}
+            initialDelaySeconds: 420
+            periodSeconds: 60
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 256Mi}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "kevin.name" $part }}
+        {{- if .Values.ntfy.enabled }}
+        # Each owner's ntfy topic and login, as the key push.json of your Secret.
+        - name: push
+          secret:
+            secretName: {{ .Values.existingSecret }}
+            items: [{key: PUSH_TOPICS_JSON, path: push.json}]
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $part | nindent 4 }}
+  ports:
+    - {name: mcp, port: 9500, targetPort: 9500}
+    - {name: api, port: 9501, targetPort: 9501}

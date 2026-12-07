@@ -1,0 +1,44 @@
+name: Release
+
+# A tag like v0.1.0 publishes the chart as oci://ghcr.io/kevin-the-llm/charts/kevin
+# with that version. The tag must match the version in charts/kevin/Chart.yaml.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint and render the chart
+        run: scripts/check-chart.sh
+
+      - name: Check the tag matches the chart version
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          chart_version=$(helm show chart charts/kevin | grep '^version:' | cut -d' ' -f2)
+          if [ "v$chart_version" != "$TAG_NAME" ]; then
+            echo "The tag is $TAG_NAME but Chart.yaml says $chart_version"
+            exit 1
+          fi
+
+      - name: Sign in to the GitHub Container Registry
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$REGISTRY_TOKEN" | helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Package and push the chart
+        run: |
+          helm package charts/kevin --destination dist
+          helm push dist/kevin-*.tgz oci://ghcr.io/kevin-the-llm/charts

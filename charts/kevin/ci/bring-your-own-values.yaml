@@ -1,0 +1,10 @@
+# CI renders the chart with Ollama and ComfyUI that already run elsewhere.
+owners: [owner-one]
+ollama:
+  enabled: false
+  externalUrl: http://ollama.example:11434
+comfyui:
+  enabled: false
+  externalUrl: http://comfyui.example:8188
+networkPolicies:
+  enabled: false

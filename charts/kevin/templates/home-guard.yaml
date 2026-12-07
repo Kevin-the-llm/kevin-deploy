@@ -1,0 +1,55 @@
+{{- if .Values.homeAssistant.enabled }}
+{{- $part := dict "root" . "part" "home-guard" -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        {{- include "kevin.podSecurity" . | nindent 8 }}
+      containers:
+        - name: home-guard
+          image: {{ include "kevin.image" $part }}
+          imagePullPolicy: {{ .Values.kevinServer.pullPolicy }}
+          ports: [{containerPort: 9810, name: mcp}]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          env:
+            - name: HA_MCP_URL
+              value: {{ printf "%s/api/mcp" (required "homeAssistant.url is needed" .Values.homeAssistant.url | trimSuffix "/") | quote }}
+            - {name: HOME_OWNERS, value: {{ include "kevin.owners" . | quote }}}
+            - name: HA_TOKEN
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: HA_TOKEN}
+            {{- include "kevin.trustedSecretEnv" . | nindent 12 }}
+          readinessProbe:
+            httpGet: {path: /healthz, port: 9810}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $part | nindent 4 }}
+  ports:
+    - {name: mcp, port: 9810, targetPort: 9810}
+{{- end }}
