@@ -1,9 +1,10 @@
 {{- if .Values.networkPolicies.enabled }}
-{{- $chat := dict "root" . "part" "librechat" -}}
+{{- $chat := dict "root" . "part" (include "kevin.chatPart" .) -}}
 {{- $errands := dict "root" . "part" "errand-runner" -}}
 {{- $images := dict "root" . "part" "image-mcp" -}}
 {{- $mongo := dict "root" . "part" "mongodb" -}}
 {{- $memory := dict "root" . "part" "memory-mcp" -}}
+{{- if include "kevin.isLibrechat" . }}
 # MongoDB runs without a login, so only LibreChat's pod may reach it.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -22,8 +23,9 @@ spec:
             matchLabels:
               {{- include "kevin.selector" $chat | nindent 14 }}
       ports: [{port: 27017}]
+{{- end }}
 ---
-# Memories: LibreChat calls the tools, the errand runner reads for nudges.
+# Memories: the chat server calls the tools, the errand runner reads for nudges.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -47,7 +49,7 @@ spec:
               {{- include "kevin.selector" $errands | nindent 14 }}
       ports: [{port: 9400}, {port: 9401}]
 ---
-# The tool port is for LibreChat only. The app API is open to the ingress.
+# The tool port is for the chat server only. The app API is open to the ingress.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -67,8 +69,8 @@ spec:
       ports: [{port: 9500}]
     - ports: [{port: 9501}]
 ---
-# LibreChat's sent-picture helper answers only the picture tool. The chat
-# port stays open for the ingress.
+# The chat port stays open for the ingress. LibreChat's sent-picture helper
+# answers only the picture tool.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -81,8 +83,8 @@ spec:
       {{- include "kevin.selector" $chat | nindent 6 }}
   policyTypes: [Ingress]
   ingress:
-    - ports: [{port: 3080}]
-    {{- if include "kevin.imagesOn" . }}
+    - ports: [{port: {{ include "kevin.chatPort" . }}}]
+    {{- if and (include "kevin.isLibrechat" .) (include "kevin.imagesOn" .) }}
     - from:
         - podSelector:
             matchLabels:
@@ -92,7 +94,7 @@ spec:
 {{- range list "home-guard" "kiwix-mcp" "search-mcp" }}
 {{- $tool := dict "root" $ "part" . }}
 ---
-# A tool server: only LibreChat may call it.
+# A tool server: only the chat server may call it.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -135,7 +137,7 @@ spec:
 {{- end }}
 {{- if include "kevin.imagesOn" . }}
 ---
-# The picture tool: LibreChat calls it, and signed video links come in
+# The picture tool: the chat server calls it, and signed video links come in
 # through the ingress on the same port, so the port stays open.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

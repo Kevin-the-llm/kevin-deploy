@@ -52,9 +52,38 @@ app.kubernetes.io/instance: {{ .root.Release.Name }}
 {{- if include "kevin.comfyuiUrl" . -}}true{{- end -}}
 {{- end -}}
 
+{{/* True when the chat server is LibreChat. Stops on an unknown chat.type. */}}
+{{- define "kevin.isLibrechat" -}}
+{{- if eq .Values.chat.type "librechat" -}}
+true
+{{- else if ne .Values.chat.type "openwebui" -}}
+{{- fail "chat.type must be librechat or openwebui" -}}
+{{- end -}}
+{{- end -}}
+
+{{/* The chat server's part name: librechat or openwebui. */}}
+{{- define "kevin.chatPart" -}}
+{{- if include "kevin.isLibrechat" . -}}librechat{{- else -}}openwebui{{- end -}}
+{{- end -}}
+
 {{/* The chat server's address inside the cluster. */}}
 {{- define "kevin.chatUrl" -}}
-{{- printf "http://%s:3080" (include "kevin.serviceHost" (dict "root" . "part" "librechat")) -}}
+{{- $chat := dict "root" . "part" (include "kevin.chatPart" .) -}}
+{{- if include "kevin.isLibrechat" . -}}
+{{- printf "http://%s:3080" (include "kevin.serviceHost" $chat) -}}
+{{- else -}}
+{{- printf "http://%s:8080" (include "kevin.serviceHost" $chat) -}}
+{{- end -}}
+{{- end -}}
+
+{{/* The chat server's port inside the cluster. */}}
+{{- define "kevin.chatPort" -}}
+{{- if include "kevin.isLibrechat" . -}}3080{{- else -}}8080{{- end -}}
+{{- end -}}
+
+{{/* The Kevin prompt: the user's own, or the chart's default file. */}}
+{{- define "kevin.prompt" -}}
+{{- .Values.chat.prompt | default (.Files.Get "files/kevin-prompt.txt") | trim -}}
 {{- end -}}
 
 {{/* The owners as one comma-separated list, the form the services read. */}}

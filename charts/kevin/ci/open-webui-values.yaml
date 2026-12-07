@@ -1,0 +1,15 @@
+# CI renders the chart with Open WebUI as the chat server and every tool on.
+owners: [owner-one]
+chat:
+  type: openwebui
+ingress:
+  enabled: true
+comfyui:
+  enabled: true
+homeAssistant:
+  enabled: true
+  url: http://homeassistant.example:8123
+kiwix:
+  enabled: true
+webSearch:
+  enabled: true

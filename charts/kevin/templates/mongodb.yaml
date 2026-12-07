@@ -1,3 +1,4 @@
+{{- if include "kevin.isLibrechat" . }}
 {{- $part := dict "root" . "part" "mongodb" -}}
 {{ include "kevin.volumeClaim" (dict "root" . "part" "mongodb" "size" .Values.mongodb.storage) }}
 ---
@@ -64,3 +65,4 @@ spec:
     {{- include "kevin.selector" $part | nindent 4 }}
   ports:
     - {name: mongodb, port: 27017, targetPort: 27017}
+{{- end }}

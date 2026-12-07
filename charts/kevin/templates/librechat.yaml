@@ -1,3 +1,4 @@
+{{- if include "kevin.isLibrechat" . }}
 {{- $part := dict "root" . "part" "librechat" -}}
 {{- $mongo := dict "root" . "part" "mongodb" -}}
 {{- $mongoUri := printf "mongodb://%s:27017/LibreChat" (include "kevin.serviceHost" $mongo) -}}
@@ -137,3 +138,4 @@ spec:
   ports:
     - {name: http, port: 3080, targetPort: 3080}
     - {name: pictures, port: 9800, targetPort: 9800}
+{{- end }}

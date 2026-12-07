@@ -34,7 +34,9 @@ kevinServer:
   version: ""
   pullPolicy: IfNotPresent
 
-# The chat server. Only LibreChat is offered for now.
+# The chat server: "librechat" or "openwebui". The Kevin apps (Kevin,
+# Kevin Texts, Kevin Email) talk to LibreChat, so with Open WebUI only the
+# web page and the errand API are there.
 chat:
   type: librechat
   # The model every chat uses, as Ollama names it.
@@ -55,6 +57,10 @@ librechat:
   keepPictureDays: 30
   # A login lasts this many days. The Kevin app signs out when it ends.
   loginDays: 90
+
+openWebui:
+  image: ghcr.io/open-webui/open-webui:v0.13.5@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22
+  storage: 5Gi
 
 mongodb:
   image: mongo:8.0.20@sha256:098862b1339f031900ca66cf8fef799e616d6324fa41b9a263f2ec899552c1ef

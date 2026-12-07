@@ -6,8 +6,13 @@ Next steps:
 2. Download the chat model once:
    kubectl -n {{ .Release.Namespace }} exec deploy/{{ include "kevin.name" (dict "root" . "part" "ollama") }} -- ollama pull {{ .Values.chat.model }}
 {{- end }}
+{{- if include "kevin.isLibrechat" . }}
 3. Make each person's chat account (see "Accounts" in the README):
    kubectl -n {{ .Release.Namespace }} exec -it deploy/{{ include "kevin.name" (dict "root" . "part" "librechat") }} -c librechat -- npm run create-user
+{{- else }}
+3. Sign up on the page first: the first account is the admin. Approve the
+   others in the admin panel. The "kevin" model appears once step 2 is done.
+{{- end }}
 {{- if .Values.ingress.enabled }}
 4. Open https://{{ .Values.ingress.host }}
 {{- end }}

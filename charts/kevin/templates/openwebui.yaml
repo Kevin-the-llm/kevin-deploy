@@ -1,0 +1,100 @@
+{{- if not (include "kevin.isLibrechat" .) }}
+{{- $part := dict "root" . "part" "openwebui" -}}
+{{- $headers := dict "X-User-Email" "{{USER_EMAIL}}" "X-MCP-Secret" "$(MCP_SHARED_SECRET)" -}}
+{{- $toolServers := list -}}
+{{- $toolServers = append $toolServers (dict "id" "memory" "part" "memory-mcp" "port" 9400 "headers" $headers) -}}
+{{- $toolServers = append $toolServers (dict "id" "errands" "part" "errand-runner" "port" 9500 "headers" $headers) -}}
+{{- if include "kevin.imagesOn" . }}
+{{- $toolServers = append $toolServers (dict "id" "images" "part" "image-mcp" "port" 9300 "headers" $headers) -}}
+{{- end }}
+{{- if .Values.homeAssistant.enabled }}
+{{- $toolServers = append $toolServers (dict "id" "home" "part" "home-guard" "port" 9810 "headers" $headers) -}}
+{{- end }}
+{{- if .Values.kiwix.enabled }}
+{{- $toolServers = append $toolServers (dict "id" "wikipedia" "part" "kiwix-mcp" "port" 9600 "headers" dict) -}}
+{{- end }}
+{{- if .Values.webSearch.enabled }}
+{{- $toolServers = append $toolServers (dict "id" "web" "part" "search-mcp" "port" 9200 "headers" dict) -}}
+{{- end }}
+{{- $connections := list -}}
+{{- range $toolServers }}
+{{- $url := printf "http://%s:%d/mcp" (include "kevin.serviceHost" (dict "root" $ "part" .part)) (int .port) -}}
+{{- $connection := dict "type" "mcp" "url" $url "path" "" "auth_type" "none" "key" "" "headers" .headers "config" (dict "enable" true) "info" (dict "id" .id "name" .id "description" (printf "Kevin's %s tools" .id)) -}}
+{{- $connections = append $connections $connection -}}
+{{- end }}
+{{ include "kevin.volumeClaim" (dict "root" . "part" "openwebui" "size" .Values.openWebui.storage) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}   # one SQLite database on the volume
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: openwebui
+          image: {{ .Values.openWebui.image }}
+          ports: [{containerPort: 8080, name: http}]
+          securityContext: {allowPrivilegeEscalation: false}
+          env:
+            # Settings come from here on every start, not from the database,
+            # so the tool list always matches the parts that are on.
+            - {name: ENABLE_PERSISTENT_CONFIG, value: "False"}
+            - {name: OLLAMA_BASE_URL, value: {{ include "kevin.ollamaUrl" . | quote }}}
+            - {name: ENABLE_OPENAI_API, value: "False"}
+            - {name: DEFAULT_MODELS, value: "kevin"}
+            # The first account to sign up is the admin. Later ones wait for
+            # the admin's yes.
+            - {name: ENABLE_SIGNUP, value: "True"}
+            - {name: DEFAULT_USER_ROLE, value: "pending"}
+            {{- if .Values.ingress.enabled }}
+            - {name: WEBUI_URL, value: {{ printf "https://%s" .Values.ingress.host | quote }}}
+            {{- end }}
+            - name: WEBUI_SECRET_KEY
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: WEBUI_SECRET_KEY}
+            # Must come before TOOL_SERVER_CONNECTIONS, which uses it by name.
+            - name: MCP_SHARED_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: MCP_TRUSTED_SECRET}
+            # Open WebUI fills in {{"{{"}}USER_EMAIL{{"}}"}} with the signed-in account.
+            - name: TOOL_SERVER_CONNECTIONS
+              value: {{ $connections | toJson | quote }}
+          volumeMounts:
+            - {name: data, mountPath: /app/backend/data}
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {memory: 2Gi}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "kevin.name" $part }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $part | nindent 4 }}
+  ports:
+    - {name: http, port: 8080, targetPort: 8080}
+{{- end }}

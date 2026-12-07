@@ -9,7 +9,8 @@ runs a pinned release of their images.
 
 Always:
 
-- **LibreChat**, the chat page, with MongoDB for its data.
+- **A chat server**: LibreChat (the default, with MongoDB for its data) or
+  Open WebUI. See "Choosing the chat server" below.
 - **memory-mcp**, the facts the household asks Kevin to remember.
 - **errand-runner**, for errands, nudges, weather, music, maps, the app finder,
   timers, alarms and the Kevin app's API.
@@ -56,6 +57,7 @@ Without Home Assistant, the house's weather needs a ZIP code set in the app.
 
    | Key | Needed for |
    | --- | --- |
+   | `WEBUI_SECRET_KEY` | Open WebUI: a random string |
    | `HA_TOKEN` | Home Assistant: a long-lived access token |
    | `SEARXNG_SECRET` | Web search: a random string |
    | `PUSH_TOPICS_JSON` | ntfy: each owner's topic and login (see below) |
@@ -83,7 +85,7 @@ Without Home Assistant, the house's weather needs a ZIP code set in the app.
 
    ```sh
    helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
-     --version 0.1.0 --namespace kevin --values my-values.yaml
+     --version 0.2.0 --namespace kevin --values my-values.yaml
    ```
 
 4. Download the chat model, if the chart runs Ollama:
@@ -95,9 +97,25 @@ Without Home Assistant, the house's weather needs a ZIP code set in the app.
 Every setting, with what it does, is in
 [charts/kevin/values.yaml](charts/kevin/values.yaml).
 
+## Choosing the chat server
+
+Set `chat.type` to `librechat` (the default) or `openwebui`.
+
+| | LibreChat | Open WebUI |
+| --- | --- | --- |
+| Kevin, Kevin Texts and Kevin Email apps | Yes | No: the apps talk to LibreChat |
+| Kevin's tools on the web page | On in every chat | Turn on per chat with the tools button |
+| Editing a picture you sent | Yes | No: making new pictures works |
+| Accounts | Made by hand | The first sign-up is the admin, who approves the rest |
+
+With Open WebUI, a small Job builds an Ollama model named `kevin` with Kevin's
+prompt on top of `chat.model`. It keeps retrying until that model is pulled.
+Open WebUI support is new: please report what does not work.
+
 ## Accounts
 
-Nobody can sign up on the page. Make each person's account by hand:
+With LibreChat nobody can sign up on the page. Make each person's account by
+hand:
 
 ```sh
 kubectl -n kevin exec -it deploy/kevin-librechat -c librechat -- npm run create-user
@@ -147,9 +165,9 @@ The app subscribes to the same topic with the same login.
 ## Friendlier nudges
 
 Nudges work with plain wording. For friendlier sentences, the errand runner
-can ask a LibreChat agent with no tools to reword them, through LibreChat's
-agents API. Put the agent's id and an API key for it in the Secret as
-`NUDGE_AGENT_ID` and `NUDGE_API_KEY`. The chart does not make the agent yet.
+can ask the chat server to reword them: a LibreChat agent with no tools, or
+an Open WebUI model with no tools. Put its id and an API key in the Secret as
+`NUDGE_AGENT_ID` and `NUDGE_API_KEY`. The chart does not make it yet.
 
 ## Upgrading
 
