@@ -14,7 +14,7 @@ kiwix:
   enabled: true
 ntfy:
   enabled: true
-  baseUrl: https://ntfy.kevin.example.com
+  baseUrl: https://ntfy.example.com
 webSearch:
   enabled: true
 mail:

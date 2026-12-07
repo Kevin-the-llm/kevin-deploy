@@ -20,8 +20,9 @@ ingress:
   annotations: {}
   # The chat page, and the signed video links.
   host: kevin.example.com
-  # The Kevin app's errand, voice and weather API.
-  errandsHost: errands.kevin.example.com
+  # The Kevin app's errand, voice and weather API. The Android app finds it
+  # by swapping the first part of host: kevin.example.com -> errands.example.com.
+  errandsHost: errands.example.com
   # The Secret with the certificate for both hosts. Empty = no TLS.
   tlsSecret: ""
 
@@ -130,7 +131,8 @@ kiwix:
 ntfy:
   enabled: false
   image: binwiederhier/ntfy:v2.11.0@sha256:4a7d0f0adc6d5d9fc36e64ab55ef676e76e124a2bdd50ce115b6d9c1c7430294
-  # The address phones use, like https://ntfy.kevin.example.com
+  # The address phones use. The Android app finds it by swapping the first
+  # part of ingress.host, so with kevin.example.com use https://ntfy.example.com
   baseUrl: ""
   storage: 1Gi
 
