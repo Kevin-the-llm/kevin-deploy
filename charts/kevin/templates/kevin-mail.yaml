@@ -1,0 +1,89 @@
+{{- include "kevin.appsNeedLibrechat" . }}
+{{- if .Values.mail.enabled }}
+{{- $part := dict "root" . "part" "mail" -}}
+{{ include "kevin.volumeClaim" (dict "root" . "part" "mail" "size" .Values.mail.storage) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}   # one volume, never two writers
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # The image's own user.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: kevin-mail
+          image: {{ include "kevin.appImage" (dict "root" . "part" "kevin-mail" "version" .Values.mail.version) }}
+          imagePullPolicy: {{ .Values.kevinServer.pullPolicy }}
+          ports:
+            - {containerPort: 8080, name: api}
+            - {containerPort: 9100, name: metrics}
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          env:
+            - {name: TZ, value: {{ .Values.timeZone | quote }}}
+            - {name: KEVINMAIL_CHAT_URL, value: {{ include "kevin.chatUrl" . | quote }}}
+            - {name: KEVINMAIL_LIBRECHAT_URL, value: {{ include "kevin.chatUrl" . | quote }}}
+            - {name: KEVINMAIL_OWNERS, value: {{ join "," .Values.mail.users | quote }}}
+            - {name: KEVINMAIL_VPN_NETS, value: {{ .Values.mail.vpnNets | quote }}}
+            - name: KEVINMAIL_STORE_KEY
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: KEVINMAIL_STORE_KEY}
+            # Kevin's own LibreChat login for the mail helper. Without it the
+            # mail works and Kevin's mail features say he is not set up.
+            - name: KEVINMAIL_LIBRECHAT_EMAIL
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: KEVINMAIL_LIBRECHAT_EMAIL, optional: true}
+            - name: KEVINMAIL_LIBRECHAT_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: KEVINMAIL_LIBRECHAT_PASSWORD, optional: true}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+          readinessProbe:
+            httpGet: {path: /v1/health, port: 8080}
+          livenessProbe:
+            httpGet: {path: /v1/health, port: 8080}
+            initialDelaySeconds: 60
+            periodSeconds: 60
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 768Mi}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "kevin.name" $part }}
+        - name: tmp
+          emptyDir: {sizeLimit: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $part | nindent 4 }}
+  ports:
+    - {name: api, port: 8080, targetPort: 8080}
+    - {name: metrics, port: 9100, targetPort: 9100}
+{{- end }}

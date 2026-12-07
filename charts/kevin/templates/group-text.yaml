@@ -1,0 +1,84 @@
+{{- if and .Values.texts.enabled .Values.texts.groupText.enabled }}
+{{- $part := dict "root" . "part" "group-text-mcp" -}}
+{{ include "kevin.volumeClaim" (dict "root" . "part" "group-text-mcp" "size" .Values.texts.groupText.storage) }}
+---
+# Who may read the group text. Person keys are not secret, so a ConfigMap.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+data:
+  readers: |
+    {{- range .Values.texts.groupText.readers }}
+    {{ . }}
+    {{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}   # one volume, never two writers
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        {{- include "kevin.podSecurity" . | nindent 8 }}
+      containers:
+        - name: group-text-mcp
+          image: {{ include "kevin.appImage" (dict "root" . "part" "group-text-mcp" "version" .Values.texts.version) }}
+          imagePullPolicy: {{ .Values.kevinServer.pullPolicy }}
+          ports: [{containerPort: 9700, name: mcp}]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          env:
+            - {name: TZ, value: {{ .Values.timeZone | quote }}}
+            - {name: SMS_DIR, value: /data/sms}
+            - {name: DB_PATH, value: /data/db/group-text.sqlite}
+            - {name: READERS_FILE, value: /config/readers}
+            - {name: GROUP_ADDRESS, value: {{ .Values.texts.groupText.address | quote }}}
+            - {name: KEEP_DAYS, value: {{ .Values.texts.groupText.keepDays | quote }}}
+            {{- include "kevin.trustedSecretEnv" . | nindent 12 }}
+          volumeMounts:
+            - {name: sms, mountPath: /data/sms, readOnly: true}
+            - {name: db, mountPath: /data/db}
+            - {name: config, mountPath: /config, readOnly: true}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 256Mi}
+      volumes:
+        - name: sms
+          persistentVolumeClaim:
+            claimName: {{ required "texts.groupText.smsClaim is needed for the group text" .Values.texts.groupText.smsClaim }}
+            readOnly: true
+        - name: db
+          persistentVolumeClaim:
+            claimName: {{ include "kevin.name" $part }}
+        - name: config
+          configMap:
+            name: {{ include "kevin.name" $part }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $part | nindent 4 }}
+  ports:
+    - {name: mcp, port: 9700, targetPort: 9700}
+{{- end }}

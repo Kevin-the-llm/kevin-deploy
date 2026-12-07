@@ -17,3 +17,12 @@ ntfy:
   baseUrl: https://ntfy.kevin.example.com
 webSearch:
   enabled: true
+mail:
+  enabled: true
+  users: [owner-one@example.com]
+texts:
+  enabled: true
+  groupText:
+    enabled: true
+    smsClaim: sms-backups
+    readers: [owner-one]

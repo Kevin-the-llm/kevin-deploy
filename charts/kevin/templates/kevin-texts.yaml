@@ -1,0 +1,117 @@
+{{- if .Values.texts.enabled }}
+{{- $relay := dict "root" . "part" "secure-relay" -}}
+{{- $links := dict "root" . "part" "link-peek" -}}
+{{ include "kevin.volumeClaim" (dict "root" . "part" "secure-relay" "size" .Values.texts.relayStorage) }}
+---
+# Passes secure chat's sealed messages between phones. It can't read them.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $relay }}
+  labels:
+    {{- include "kevin.labels" $relay | nindent 4 }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}   # one volume, never two writers
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $relay | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $relay | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        {{- include "kevin.podSecurity" . | nindent 8 }}
+      containers:
+        - name: secure-relay
+          image: {{ include "kevin.appImage" (dict "root" . "part" "secure-relay" "version" .Values.texts.version) }}
+          imagePullPolicy: {{ .Values.kevinServer.pullPolicy }}
+          ports: [{containerPort: 9800, name: http}]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          env:
+            - {name: TZ, value: {{ .Values.timeZone | quote }}}
+            - {name: CHAT_URL, value: {{ include "kevin.chatUrl" . | quote }}}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+          readinessProbe:
+            httpGet: {path: /healthz, port: 9800}
+          livenessProbe:
+            httpGet: {path: /healthz, port: 9800}
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests: {cpu: 20m, memory: 48Mi}
+            limits: {memory: 256Mi}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "kevin.name" $relay }}
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $relay }}
+  labels:
+    {{- include "kevin.labels" $relay | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $relay | nindent 4 }}
+  ports:
+    - {name: http, port: 9800, targetPort: 9800}
+---
+# Finds the place behind a short Google Maps link. Only it asks Google,
+# never the phone. Nothing is kept on disk.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $links }}
+  labels:
+    {{- include "kevin.labels" $links | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $links | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $links | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        {{- include "kevin.podSecurity" . | nindent 8 }}
+      containers:
+        - name: link-peek
+          image: {{ include "kevin.appImage" (dict "root" . "part" "link-peek" "version" .Values.texts.version) }}
+          imagePullPolicy: {{ .Values.kevinServer.pullPolicy }}
+          ports: [{containerPort: 9910, name: http}]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          env:
+            - {name: CHAT_URL, value: {{ include "kevin.chatUrl" . | quote }}}
+          readinessProbe:
+            httpGet: {path: /health, port: 9910}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $links }}
+  labels:
+    {{- include "kevin.labels" $links | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $links | nindent 4 }}
+  ports:
+    - {name: http, port: 9910, targetPort: 9910}
+{{- end }}

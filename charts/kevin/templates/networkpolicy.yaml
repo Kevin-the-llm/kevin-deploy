@@ -153,4 +153,66 @@ spec:
   ingress:
     - ports: [{port: 9300}]
 {{- end }}
+{{- if .Values.mail.enabled }}
+{{- $mail := dict "root" . "part" "mail" }}
+---
+# Kevin Email: only the app API is open, for the ingress. The metrics port
+# stays closed.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $mail }}
+  labels:
+    {{- include "kevin.labels" $mail | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $mail | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{port: 8080}]
+{{- end }}
+{{- if .Values.texts.enabled }}
+{{- range list (list "secure-relay" 9800) (list "link-peek" 9910) }}
+{{- $texts := dict "root" $ "part" (index . 0) }}
+---
+# A Kevin Texts service: its one port is open for the ingress.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $texts }}
+  labels:
+    {{- include "kevin.labels" $texts | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $texts | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{port: {{ index . 1 }}}]
+{{- end }}
+{{- if .Values.texts.groupText.enabled }}
+{{- $groupText := dict "root" . "part" "group-text-mcp" }}
+---
+# The group text tool holds other people's messages: only the chat server
+# may call it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $groupText }}
+  labels:
+    {{- include "kevin.labels" $groupText | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $groupText | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $chat | nindent 14 }}
+      ports: [{port: 9700}]
+{{- end }}
+{{- end }}
 {{- end }}

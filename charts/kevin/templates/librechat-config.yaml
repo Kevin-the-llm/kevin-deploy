@@ -8,6 +8,8 @@
 {{- if .Values.homeAssistant.enabled }}{{ $toolServers = append $toolServers "home" }}{{ end -}}
 {{- if .Values.kiwix.enabled }}{{ $toolServers = append $toolServers "wikipedia" }}{{ end -}}
 {{- if .Values.webSearch.enabled }}{{ $toolServers = append $toolServers "web" }}{{ end -}}
+{{- $groupTextOn := and .Values.texts.enabled .Values.texts.groupText.enabled -}}
+{{- if $groupTextOn }}{{ $toolServers = append $toolServers "grouptext" }}{{ end -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -69,6 +71,9 @@ data:
         {{- if .Values.webSearch.enabled }}
         - {{ printf "%s:9200" (include "kevin.serviceHost" (dict "root" . "part" "search-mcp")) | quote }}
         {{- end }}
+        {{- if $groupTextOn }}
+        - {{ printf "%s:9700" (include "kevin.serviceHost" (dict "root" . "part" "group-text-mcp")) | quote }}
+        {{- end }}
 
     # Every Kevin tool server learns who is asking from these headers. The
     # secret proves the call comes from LibreChat; the model never sets them.
@@ -123,6 +128,15 @@ data:
         type: streamable-http
         url: {{ printf "http://%s:9200/mcp" (include "kevin.serviceHost" (dict "root" . "part" "search-mcp")) | quote }}
         timeout: 60000
+      {{- end }}
+      {{- if $groupTextOn }}
+      grouptext:
+        type: streamable-http
+        url: {{ printf "http://%s:9700/mcp" (include "kevin.serviceHost" (dict "root" . "part" "group-text-mcp")) | quote }}
+        timeout: 30000
+        headers:
+          X-User-Email: '{{"{{"}}LIBRECHAT_USER_EMAIL{{"}}"}}'
+          X-MCP-Secret: '${MCP_SHARED_SECRET}'
       {{- end }}
 
     modelSpecs:
