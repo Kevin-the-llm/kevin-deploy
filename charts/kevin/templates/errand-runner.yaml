@@ -38,6 +38,7 @@ spec:
             - {name: TZ, value: {{ .Values.timeZone | quote }}}
             - {name: ERRAND_OWNERS, value: {{ include "kevin.owners" . | quote }}}
             - {name: CHAT_URL, value: {{ include "kevin.chatUrl" . | quote }}}
+            - {name: CHAT_SERVER, value: {{ include "kevin.chatPart" . | quote }}}
             - name: MEMORY_URL
               value: {{ printf "http://%s:9400/mcp" (include "kevin.serviceHost" $memory) | quote }}
             - name: MEMORY_READER_URL

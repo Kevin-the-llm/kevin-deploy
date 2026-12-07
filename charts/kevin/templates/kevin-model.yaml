@@ -1,0 +1,57 @@
+{{- if not (include "kevin.isLibrechat" .) }}
+{{- $part := dict "root" . "part" "kevin-model" -}}
+{{- $prompt := include "kevin.prompt" . -}}
+{{- if contains "\"\"\"" $prompt }}
+{{- fail "chat.prompt must not contain three double quotes in a row" }}
+{{- end }}
+{{- $modelfile := printf "FROM %s\nSYSTEM \"\"\"%s\"\"\"\n" .Values.chat.model $prompt -}}
+{{- $modelfileHash := $modelfile | sha256sum | trunc 8 -}}
+# Open WebUI has no setting for a system prompt, so Kevin's prompt goes into
+# an Ollama model named "kevin" built on chat.model.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+data:
+  Modelfile: |
+    {{- $modelfile | nindent 4 }}
+---
+# A new name for every new Modelfile: a finished Job cannot be changed. It
+# retries until chat.model has been pulled into Ollama.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ printf "%s-%s" (include "kevin.name" $part) $modelfileHash }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  backoffLimit: 60
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      restartPolicy: OnFailure
+      containers:
+        - name: create-model
+          image: {{ .Values.ollama.image }}
+          command: [ollama, create, kevin, -f, /modelfile/Modelfile]
+          env:
+            - {name: OLLAMA_HOST, value: {{ include "kevin.ollamaUrl" . | quote }}}
+          securityContext:
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - {name: modelfile, mountPath: /modelfile, readOnly: true}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 256Mi}
+      volumes:
+        - name: modelfile
+          configMap:
+            name: {{ include "kevin.name" $part }}
+{{- end }}

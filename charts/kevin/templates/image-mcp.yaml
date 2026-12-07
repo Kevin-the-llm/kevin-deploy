@@ -35,8 +35,11 @@ spec:
             - {name: OLLAMA_URL, value: {{ include "kevin.ollamaUrl" . | quote }}}
             - {name: CHECK_MODEL, value: {{ .Values.chat.model | quote }}}
             - {name: GPU_SWAP, value: {{ ternary "1" "0" .Values.comfyui.sharesGpuWithOllama | quote }}}
+            {{- if include "kevin.isLibrechat" . }}
+            # Edits need LibreChat's sent-picture helper; Open WebUI has none.
             - name: PICTURES_URL
               value: {{ printf "http://%s:9800" (include "kevin.serviceHost" $chat) | quote }}
+            {{- end }}
             {{- if .Values.ingress.enabled }}
             - {name: VIDEO_PUBLIC_URL, value: {{ printf "https://%s" .Values.ingress.host | quote }}}
             {{- end }}

@@ -1,5 +1,5 @@
 {{- if .Values.ingress.enabled }}
-{{- $chat := dict "root" . "part" "librechat" -}}
+{{- $chat := dict "root" . "part" (include "kevin.chatPart" .) -}}
 {{- $errands := dict "root" . "part" "errand-runner" -}}
 {{- $images := dict "root" . "part" "image-mcp" -}}
 {{- $ntfy := dict "root" . "part" "ntfy" -}}
@@ -36,7 +36,7 @@ spec:
             backend:
               service:
                 name: {{ include "kevin.name" $chat }}
-                port: {number: 3080}
+                port: {number: {{ include "kevin.chatPort" . }}}
           {{- if include "kevin.imagesOn" . }}
           # Only the signed video links reach the picture tool from outside.
           - path: /videos/
@@ -47,7 +47,7 @@ spec:
                 port: {number: 9300}
           {{- end }}
     # The errand runner's app API has its own host: its /api/ paths would
-    # clash with LibreChat's.
+    # clash with the chat server's.
     - host: {{ .Values.ingress.errandsHost }}
       http:
         paths:

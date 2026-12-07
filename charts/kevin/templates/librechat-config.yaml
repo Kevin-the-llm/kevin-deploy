@@ -1,5 +1,6 @@
+{{- if include "kevin.isLibrechat" . }}
 {{- $part := dict "root" . "part" "librechat" -}}
-{{- $kevinPrompt := .Values.chat.prompt | default (.Files.Get "files/kevin-prompt.txt") | trim -}}
+{{- $kevinPrompt := include "kevin.prompt" . -}}
 {{- $mailPrompt := .Values.chat.mailPrompt | default $kevinPrompt | trim -}}
 {{- $ollamaUrl := include "kevin.ollamaUrl" . -}}
 {{- $toolServers := list "memory" "errands" -}}
@@ -171,3 +172,4 @@ metadata:
 data:
   pictures.js: |
     {{- .Files.Get "files/pictures.js" | nindent 4 }}
+{{- end }}
