@@ -1,10 +1,11 @@
 name: Release
 
-# A tag like v0.1.0 publishes the chart as oci://ghcr.io/kevin-the-llm/charts/kevin
-# with that version. The tag must match the version in charts/kevin/Chart.yaml.
+# Publishes the chart when the version in charts/kevin/Chart.yaml on main is
+# one that is not released yet: it goes to oci://ghcr.io/kevin-the-llm/charts,
+# and a GitHub release with the tag v<version> marks the commit.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
 
 permissions:
   contents: read
@@ -13,32 +14,46 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write     # to create the release and its tag
       packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Lint and render the chart
-        run: scripts/check-chart.sh
-
-      - name: Check the tag matches the chart version
+      - name: Is this version new?
+        id: version
         env:
-          TAG_NAME: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          chart_version=$(helm show chart charts/kevin | grep '^version:' | cut -d' ' -f2)
-          if [ "v$chart_version" != "$TAG_NAME" ]; then
-            echo "The tag is $TAG_NAME but Chart.yaml says $chart_version"
-            exit 1
+          version=$(helm show chart charts/kevin | grep '^version:' | cut -d' ' -f2)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "v$version is already released. Nothing to do."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Lint and render the chart
+        if: steps.version.outputs.new == 'true'
+        run: scripts/check-chart.sh
+
       - name: Sign in to the GitHub Container Registry
+        if: steps.version.outputs.new == 'true'
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: echo "$REGISTRY_TOKEN" | helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
 
       - name: Package and push the chart
+        if: steps.version.outputs.new == 'true'
         run: |
           helm package charts/kevin --destination dist
           helm push dist/kevin-*.tgz oci://ghcr.io/kevin-the-llm/charts
+
+      - name: Create the release
+        if: steps.version.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
