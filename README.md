@@ -77,9 +77,12 @@ Without Home Assistant, the house's weather needs a ZIP code set in the app.
      enabled: true
      className: nginx
      host: kevin.example.com
-     errandsHost: errands.kevin.example.com
+     errandsHost: errands.example.com
      tlsSecret: kevin-tls
    ```
+
+   Keep `errandsHost` (and the ntfy address) next to `host`, with only the
+   first part changed: the Kevin Android app finds them that way.
 
    `owners` are person keys: the part of each email before the `@`,
    lowercase, with any run of other characters made one `-`. Owners get
@@ -90,7 +93,7 @@ Without Home Assistant, the house's weather needs a ZIP code set in the app.
 
    ```sh
    helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
-     --version 0.3.0 --namespace kevin --values my-values.yaml
+     --version 0.3.1 --namespace kevin --values my-values.yaml
    ```
 
 4. Download the chat model, if the chart runs Ollama:
