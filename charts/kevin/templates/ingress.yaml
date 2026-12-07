@@ -69,3 +69,85 @@ spec:
                 port: {number: 8080}
     {{- end }}
 {{- end }}
+{{- if and .Values.ingress.enabled .Values.mail.enabled }}
+{{- $mail := dict "root" . "part" "mail" }}
+---
+# Kevin Email has its own Ingress so its annotations, such as a client
+# certificate check, apply to the mail host only.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "kevin.name" $mail }}
+  labels:
+    {{- include "kevin.labels" $mail | nindent 4 }}
+  {{- with .Values.mail.ingressAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if .Values.ingress.className }}
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  {{- if .Values.ingress.tlsSecret }}
+  tls:
+    - hosts:
+        - {{ .Values.mail.host }}
+      secretName: {{ .Values.ingress.tlsSecret }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.mail.host }}
+      http:
+        paths:
+          - path: /v1/
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" $mail }}
+                port: {number: 8080}
+{{- end }}
+{{- if and .Values.ingress.enabled .Values.texts.enabled }}
+{{- $relay := dict "root" . "part" "secure-relay" }}
+{{- $links := dict "root" . "part" "link-peek" }}
+---
+# Kevin Texts: the secure chat relay and the link preview service.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "kevin.name" $relay }}
+  labels:
+    {{- include "kevin.labels" $relay | nindent 4 }}
+  {{- with .Values.texts.ingressAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if .Values.ingress.className }}
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  {{- if .Values.ingress.tlsSecret }}
+  tls:
+    - hosts:
+        - {{ .Values.texts.relayHost }}
+        - {{ .Values.texts.linksHost }}
+      secretName: {{ .Values.ingress.tlsSecret }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.texts.relayHost }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" $relay }}
+                port: {number: 9800}
+    - host: {{ .Values.texts.linksHost }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" $links }}
+                port: {number: 9910}
+{{- end }}

@@ -140,6 +140,47 @@ webSearch:
   searxngImage: searxng/searxng:2026.7.11-62a1ab7ed@sha256:aaf56bb5ad737d48a8a375778d42eb4ab1757231e6b1eb7980e71d8dd5bdf0de
   mcpImage: isokoliuk/mcp-searxng:2.6.0@sha256:9389eed474a62bc35aafbf4d819b77ee54ecc25b5a1d1310ad0d45db2a056e0f
 
+# Kevin Email's mail service (the kevin-email repo). Needs LibreChat: the
+# app signs in with a LibreChat login. Its images have their own releases.
+mail:
+  enabled: false
+  version: "0.1.0"
+  # The phones reach it here. The app finds it from Kevin's address by
+  # swapping the first part: kevin.example.com -> mail.example.com.
+  host: mail.example.com
+  # Extra ingress annotations for this host, such as long read timeouts for
+  # the live connection the app keeps open.
+  ingressAnnotations: {}
+  # Whole email addresses of the people who may use mail.
+  users: []
+  # Your VPN's client networks, so Settings can say how a phone connected.
+  vpnNets: "10.13.13.0/24"
+  storage: 20Gi
+
+# Kevin Texts' servers (the kevin-texts repo). Needs LibreChat too.
+texts:
+  enabled: false
+  version: "0.1.0"
+  # The secure chat relay. People type this address in the app's settings.
+  relayHost: secure.example.com
+  # link-peek, for place cards. The app finds it from Kevin's address by
+  # swapping the first part: kevin.example.com -> links.example.com.
+  linksHost: links.example.com
+  ingressAnnotations: {}
+  relayStorage: 2Gi
+  # Lets the chat search one SMS group text, from a phone's
+  # "SMS Backup & Restore" files that you sync into a volume yourself.
+  groupText:
+    enabled: false
+    # An existing PersistentVolumeClaim that holds the sms-*.xml files.
+    smsClaim: ""
+    # Person keys who may read the group text. Empty = nobody.
+    readers: []
+    # Optional: which conversation to keep. Empty = the biggest group.
+    address: ""
+    keepDays: 365
+    storage: 1Gi
+
 # Only the chat server and the errand runner may reach Kevin's tools and the
 # database. Needs a network plugin that enforces NetworkPolicy.
 networkPolicies:

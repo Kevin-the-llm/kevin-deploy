@@ -25,6 +25,9 @@ Optional, each turned on in your values:
 | Kiwix | `kiwix.enabled` | Offline Wikipedia answers |
 | ntfy | `ntfy.enabled` | Nudges and finished errands pushed to phones |
 | Web search | `webSearch.enabled` | A private SearXNG for web answers |
+| Kevin Email | `mail.enabled` | The mail service for the [Kevin Email](https://github.com/kevin-the-llm/kevin-email) app |
+| Kevin Texts | `texts.enabled` | The secure chat relay and link previews for the [Kevin Texts](https://github.com/kevin-the-llm/kevin-texts) app |
+| Group text | `texts.groupText.enabled` | Lets Kevin search one SMS group text |
 
 Without Home Assistant, the house's weather needs a ZIP code set in the app.
 
@@ -62,6 +65,8 @@ Without Home Assistant, the house's weather needs a ZIP code set in the app.
    | `SEARXNG_SECRET` | Web search: a random string |
    | `PUSH_TOPICS_JSON` | ntfy: each owner's topic and login (see below) |
    | `NUDGE_AGENT_ID`, `NUDGE_API_KEY` | Optional: friendlier nudge wording (see below) |
+| `KEVINMAIL_STORE_KEY` | Kevin Email: the mail store's encryption key (see below) |
+| `KEVINMAIL_LIBRECHAT_EMAIL`, `KEVINMAIL_LIBRECHAT_PASSWORD` | Optional: Kevin's own LibreChat login for mail help |
 
 2. Write your values, for example `my-values.yaml`:
 
@@ -85,7 +90,7 @@ Without Home Assistant, the house's weather needs a ZIP code set in the app.
 
    ```sh
    helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
-     --version 0.2.0 --namespace kevin --values my-values.yaml
+     --version 0.3.0 --namespace kevin --values my-values.yaml
    ```
 
 4. Download the chat model, if the chart runs Ollama:
@@ -168,6 +173,49 @@ Nudges work with plain wording. For friendlier sentences, the errand runner
 can ask the chat server to reword them: a LibreChat agent with no tools, or
 an Open WebUI model with no tools. Put its id and an API key in the Secret as
 `NUDGE_AGENT_ID` and `NUDGE_API_KEY`. The chart does not make it yet.
+
+## Kevin Email and Kevin Texts
+
+Both apps need LibreChat as the chat server: they sign in with a LibreChat
+login. The apps find their servers next to Kevin's address by swapping its
+first part, so with `kevin.example.com` use:
+
+```yaml
+mail:
+  enabled: true
+  host: mail.example.com
+  users: [jane.doe@example.com]
+texts:
+  enabled: true
+  relayHost: secure.example.com
+  linksHost: links.example.com
+```
+
+Make the mail store's key with the mail image and keep a copy offline. Mail
+stored with a lost key cannot be read:
+
+```sh
+docker run --rm ghcr.io/kevin-the-llm/kevin-mail:0.1.0 python -m kevinmail.store.crypto
+```
+
+For Kevin's help with mail (summaries, draft replies), make a LibreChat
+account for Kevin and put its login in the Secret as
+`KEVINMAIL_LIBRECHAT_EMAIL` and `KEVINMAIL_LIBRECHAT_PASSWORD`. It uses the
+`mail-helper` entry, which has no tools, because mail holds text strangers
+wrote.
+
+The chart does not run the `kevin-mail-web` image yet. The web app still
+shows sample mail, and its sign-in needs rewrites that depend on your
+ingress controller.
+
+### Group text
+
+With `texts.groupText.enabled`, Kevin can search one SMS group text. Back up
+a phone's texts with "SMS Backup & Restore" and sync the `sms-*.xml` files
+into a volume you make yourself, then name its claim in
+`texts.groupText.smsClaim`. The chart mounts it read-only. Only the person
+keys in `texts.groupText.readers` may read the texts, and every message is
+treated as untrusted text.
 
 ## Upgrading
 
