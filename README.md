@@ -83,6 +83,15 @@ Without Home Assistant, the house's weather needs a ZIP code set in the app.
 
    Keep `errandsHost` (and the ntfy address) next to `host`, with only the
    first part changed: the Kevin Android app finds them that way.
+   Use a domain that is yours. On a domain you share with strangers, such
+   as `myhouse.duckdns.org`, the app would look for `errands.duckdns.org`,
+   which is somebody else's, and send your login there.
+
+   Make every account yourself (with Open WebUI: say yes only to people
+   you know, and look at the email they typed). A person key is
+   only the part of the email before the `@`, so an account with an owner's
+   name there gets that owner's errands and memories, whatever comes after
+   the `@`.
 
    `owners` are person keys: the part of each email before the `@`,
    lowercase, with any run of other characters made one `-`. Owners get

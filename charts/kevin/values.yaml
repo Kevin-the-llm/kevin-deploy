@@ -23,7 +23,9 @@ ingress:
   # The Kevin app's errand, voice and weather API. The Android app finds it
   # by swapping the first part of host: kevin.example.com -> errands.example.com.
   errandsHost: errands.example.com
-  # The Secret with the certificate for both hosts. Empty = no TLS.
+  # The Secret with the certificate for both hosts. Empty = no TLS, which is
+  # only for a controller that adds TLS itself: logins must never travel in
+  # the clear, and the Kevin apps refuse http.
   tlsSecret: ""
 
 # The storage class for every volume. Empty = the cluster's default.
@@ -146,7 +148,7 @@ webSearch:
 # app signs in with a LibreChat login. Its images have their own releases.
 mail:
   enabled: false
-  version: "0.1.1"
+  version: "0.1.2"
   # The web app at https://mail.example.com, for reading mail on a computer.
   webApp: true
   # The phones reach it here. The app finds it from Kevin's address by
@@ -164,7 +166,7 @@ mail:
 # Kevin Texts' servers (the kevin-texts repo). Needs LibreChat too.
 texts:
   enabled: false
-  version: "0.1.0"
+  version: "0.1.1"
   # The secure chat relay. People type this address in the app's settings.
   relayHost: secure.example.com
   # link-peek, for place cards. The app finds it from Kevin's address by
@@ -186,6 +188,9 @@ texts:
     storage: 1Gi
 
 # Only the chat server and the errand runner may reach Kevin's tools and the
-# database. Needs a network plugin that enforces NetworkPolicy.
+# database, and only Kevin's own parts may reach Ollama, ComfyUI, SearXNG and
+# Kiwix, which have no login. Needs a network plugin that enforces
+# NetworkPolicy. Without one, or with this off, every pod in the cluster can
+# reach them.
 networkPolicies:
   enabled: true
