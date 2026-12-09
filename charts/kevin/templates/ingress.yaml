@@ -104,6 +104,14 @@ spec:
               service:
                 name: {{ include "kevin.name" $mail }}
                 port: {number: 8080}
+          {{- if .Values.mail.webApp }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" (dict "root" . "part" "mail-web") }}
+                port: {number: 8080}
+          {{- end }}
 {{- end }}
 {{- if and .Values.ingress.enabled .Values.texts.enabled }}
 {{- $relay := dict "root" . "part" "secure-relay" }}

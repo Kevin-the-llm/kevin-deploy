@@ -207,7 +207,7 @@ Make the mail store's key with the mail image and keep a copy offline. Mail
 stored with a lost key cannot be read:
 
 ```sh
-docker run --rm ghcr.io/kevin-the-llm/kevin-mail:0.1.0 python -m kevinmail.store.crypto
+docker run --rm ghcr.io/kevin-the-llm/kevin-mail:0.1.1 python -m kevinmail.store.crypto
 ```
 
 For Kevin's help with mail (summaries, draft replies), make a LibreChat
@@ -216,9 +216,11 @@ account for Kevin and put its login in the Secret as
 `mail-helper` entry, which has no tools, because mail holds text strangers
 wrote.
 
-The chart does not run the `kevin-mail-web` image yet. The web app still
-shows sample mail, and its sign-in needs rewrites that depend on your
-ingress controller.
+The web app is on the mail host too: open `https://mail.example.com` on a
+computer and sign in with the Kevin login. The ingress sends `/v1/` to the
+mail service and the rest to the web app, which passes sign-in on to
+LibreChat itself, so no controller-specific rewrites are needed. Set
+`mail.webApp: false` to leave it out.
 
 ### Group text
 

@@ -149,6 +149,8 @@ webSearch:
 mail:
   enabled: false
   version: "0.1.2"
+  # The web app at https://mail.example.com, for reading mail on a computer.
+  webApp: true
   # The phones reach it here. The app finds it from Kevin's address by
   # swapping the first part: kevin.example.com -> mail.example.com.
   host: mail.example.com
