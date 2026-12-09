@@ -47,6 +47,20 @@ spec:
             - {name: QUIET_FROM, value: {{ .Values.errandRunner.quietFrom | quote }}}
             - {name: QUIET_TO, value: {{ .Values.errandRunner.quietTo | quote }}}
             - {name: OWN_STORE_INDEX, value: {{ .Values.errandRunner.ownStoreIndex | quote }}}
+            # What /.well-known/kevin tells the apps: where Kevin's other
+            # servers are. A part that is off is left out.
+            {{- if .Values.ingress.enabled }}
+            - {name: KEVIN_ERRANDS_URL, value: {{ printf "https://%s" .Values.ingress.errandsHost | quote }}}
+            {{- end }}
+            {{- if .Values.ntfy.enabled }}
+            - {name: KEVIN_NTFY_URL, value: {{ .Values.ntfy.baseUrl | trimSuffix "/" | quote }}}
+            {{- end }}
+            {{- if .Values.mail.enabled }}
+            - {name: KEVIN_MAIL_URL, value: {{ printf "https://%s" .Values.mail.host | quote }}}
+            {{- end }}
+            {{- if .Values.texts.enabled }}
+            - {name: KEVIN_LINKS_URL, value: {{ printf "https://%s" .Values.texts.linksHost | quote }}}
+            {{- end }}
             {{- if .Values.homeAssistant.enabled }}
             - {name: HA_URL, value: {{ required "homeAssistant.url is needed" .Values.homeAssistant.url | trimSuffix "/" | quote }}}
             - {name: ERRAND_TODO, value: {{ .Values.homeAssistant.todoEntity | quote }}}

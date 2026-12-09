@@ -2,7 +2,7 @@
 {{- $part := dict "root" . "part" "group-text-mcp" -}}
 {{ include "kevin.volumeClaim" (dict "root" . "part" "group-text-mcp" "size" .Values.texts.groupText.storage) }}
 ---
-# Who may read the group text. Person keys are not secret, so a ConfigMap.
+# Who may read the group text. The list is not secret, so a ConfigMap.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -11,7 +11,7 @@ metadata:
     {{- include "kevin.labels" $part | nindent 4 }}
 data:
   readers: |
-    {{- range .Values.texts.groupText.readers }}
+    {{- range include "kevin.emailList" (dict "name" "texts.groupText.readers" "list" .Values.texts.groupText.readers) | fromYamlArray }}
     {{ . }}
     {{- end }}
 ---

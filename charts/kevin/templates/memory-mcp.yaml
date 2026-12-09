@@ -33,6 +33,8 @@ spec:
             - {name: MCP_HTTP_HOST, value: "0.0.0.0"}
             - {name: MCP_HTTP_PORT, value: "9400"}
             - {name: MEMORY_DIR, value: /data/memory}
+            # Memories kept under a person's old short key move to their email.
+            - {name: MEMORY_MOVE_OWNERS, value: {{ include "kevin.peopleToMove" . | quote }}}
             {{- include "kevin.trustedSecretEnv" . | nindent 12 }}
           volumeMounts:
             - {name: data, mountPath: /data/memory}

@@ -37,6 +37,14 @@ spec:
               service:
                 name: {{ include "kevin.name" $chat }}
                 port: {number: {{ include "kevin.chatPort" . }}}
+          # The list of Kevin's other servers, which the apps read after a
+          # person types this host. It holds addresses only and needs no login.
+          - path: /.well-known/kevin
+            pathType: Exact
+            backend:
+              service:
+                name: {{ include "kevin.name" $errands }}
+                port: {number: 9501}
           {{- if include "kevin.imagesOn" . }}
           # Only the signed video links reach the picture tool from outside.
           - path: /videos/

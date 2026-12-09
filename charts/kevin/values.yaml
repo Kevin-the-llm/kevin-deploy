@@ -1,9 +1,8 @@
 # Settings for the Kevin chart. Every part that is not Kevin's own is
 # optional: turn it on here, or point Kevin at one you already run.
 
-# The person keys that are "owners": they get errands, nudges and the to-do
-# tools. A key is the part of the email before the @, lowercase, with any run
-# of other characters made one "-". jane.doe@example.com -> jane-doe.
+# The "owners", by the whole email address of their chat account, like
+# jane.doe@example.com. They get errands, nudges, videos and the to-do tools.
 owners: []
 
 # Your time zone. Reminders, nudges and quiet hours use local time.
@@ -20,8 +19,8 @@ ingress:
   annotations: {}
   # The chat page, and the signed video links.
   host: kevin.example.com
-  # The Kevin app's errand, voice and weather API. The Android app finds it
-  # by swapping the first part of host: kevin.example.com -> errands.example.com.
+  # The Kevin app's errand, voice and weather API. The apps read this and the
+  # other addresses from https://<host>/.well-known/kevin, so any name works.
   errandsHost: errands.example.com
   # The Secret with the certificate for both hosts. Empty = no TLS, which is
   # only for a controller that adds TLS itself: logins must never travel in
@@ -81,6 +80,10 @@ errandRunner:
 
 memory:
   storage: 2Gi
+  # Whole email addresses of people who are not owners and had memories
+  # before chart 0.5.0. Their memories move from the old short key to their
+  # email at the next start. Owners are moved without being listed here.
+  movePeople: []
 
 # Ollama runs the chat model. Turn it off to use one you already run.
 ollama:
@@ -133,8 +136,7 @@ kiwix:
 ntfy:
   enabled: false
   image: binwiederhier/ntfy:v2.11.0@sha256:4a7d0f0adc6d5d9fc36e64ab55ef676e76e124a2bdd50ce115b6d9c1c7430294
-  # The address phones use. The Android app finds it by swapping the first
-  # part of ingress.host, so with kevin.example.com use https://ntfy.example.com
+  # The address phones use, like https://ntfy.example.com
   baseUrl: ""
   storage: 1Gi
 
@@ -151,8 +153,7 @@ mail:
   version: "0.1.2"
   # The web app at https://mail.example.com, for reading mail on a computer.
   webApp: true
-  # The phones reach it here. The app finds it from Kevin's address by
-  # swapping the first part: kevin.example.com -> mail.example.com.
+  # The phones reach it here.
   host: mail.example.com
   # Extra ingress annotations for this host, such as long read timeouts for
   # the live connection the app keeps open.
@@ -166,11 +167,10 @@ mail:
 # Kevin Texts' servers (the kevin-texts repo). Needs LibreChat too.
 texts:
   enabled: false
-  version: "0.1.1"
+  version: "0.2.0"
   # The secure chat relay. People type this address in the app's settings.
   relayHost: secure.example.com
-  # link-peek, for place cards. The app finds it from Kevin's address by
-  # swapping the first part: kevin.example.com -> links.example.com.
+  # link-peek, for place cards.
   linksHost: links.example.com
   ingressAnnotations: {}
   relayStorage: 2Gi
@@ -180,7 +180,8 @@ texts:
     enabled: false
     # An existing PersistentVolumeClaim that holds the sms-*.xml files.
     smsClaim: ""
-    # Person keys who may read the group text. Empty = nobody.
+    # Whole email addresses of the people who may read the group text.
+    # Empty = nobody.
     readers: []
     # Optional: which conversation to keep. Empty = the biggest group.
     address: ""
