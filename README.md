@@ -257,6 +257,10 @@ name to their email address.
 The Kevin apps from before this change still guess server names. Update
 them together with the chart.
 
+The chat config has a new `locked-phone` entry with no tools. The Kevin app
+uses it, and the errand runner's weather-only door, while the phone is
+locked. Everything else on a locked phone waits for the unlock.
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
