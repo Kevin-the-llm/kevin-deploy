@@ -215,4 +215,99 @@ spec:
       ports: [{port: 9700}]
 {{- end }}
 {{- end }}
+{{- if .Values.ollama.enabled }}
+{{- $ollama := dict "root" . "part" "ollama" }}
+---
+# Ollama has no login: only the chat server, the picture tool (to unload the
+# models while it draws) and the job that makes Kevin's model may call it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $ollama }}
+  labels:
+    {{- include "kevin.labels" $ollama | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $ollama | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $chat | nindent 14 }}
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $images | nindent 14 }}
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" (dict "root" . "part" "kevin-model") | nindent 14 }}
+      ports: [{port: 11434}]
+{{- end }}
+{{- if .Values.comfyui.enabled }}
+{{- $comfyui := dict "root" . "part" "comfyui" }}
+---
+# ComfyUI has no login and runs any workflow: only the picture tool may call it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $comfyui }}
+  labels:
+    {{- include "kevin.labels" $comfyui | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $comfyui | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $images | nindent 14 }}
+      ports: [{port: 8188}]
+{{- end }}
+{{- if .Values.webSearch.enabled }}
+{{- $searxng := dict "root" . "part" "searxng" }}
+---
+# SearXNG has no login: only the search tool may call it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $searxng }}
+  labels:
+    {{- include "kevin.labels" $searxng | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $searxng | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" (dict "root" . "part" "search-mcp") | nindent 14 }}
+      ports: [{port: 8080}]
+{{- end }}
+{{- if .Values.kiwix.enabled }}
+{{- $kiwix := dict "root" . "part" "kiwix" }}
+---
+# The Kiwix server has no login: only the Wikipedia tool may call it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $kiwix }}
+  labels:
+    {{- include "kevin.labels" $kiwix | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $kiwix | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" (dict "root" . "part" "kiwix-mcp") | nindent 14 }}
+      ports: [{port: 8080}]
+{{- end }}
 {{- end }}
