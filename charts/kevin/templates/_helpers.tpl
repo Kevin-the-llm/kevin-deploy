@@ -98,9 +98,32 @@ true
 {{- .Values.chat.prompt | default (.Files.Get "files/kevin-prompt.txt") | trim -}}
 {{- end -}}
 
+{{/*
+The entries of .list, lowercased, as a list. Stops the install unless each is
+a whole email address: a short name would match nobody, without a word.
+*/}}
+{{- define "kevin.emailList" -}}
+{{- $emails := list -}}
+{{- range .list -}}
+{{- if not (regexMatch "^[^@\\s]+@[^@\\s]+$" .) -}}
+{{- fail (printf "%s must hold whole email addresses, like jane.doe@example.com. %q is not one." $.name .) -}}
+{{- end -}}
+{{- $emails = append $emails (lower .) -}}
+{{- end -}}
+{{- toYaml $emails -}}
+{{- end -}}
+
 {{/* The owners as one comma-separated list, the form the services read. */}}
 {{- define "kevin.owners" -}}
-{{- join "," .Values.owners -}}
+{{- $emails := include "kevin.emailList" (dict "name" "owners" "list" .Values.owners) | fromYamlArray -}}
+{{- join "," $emails -}}
+{{- end -}}
+
+{{/* Everyone whose old memories move to their email: the owners and memory.movePeople. */}}
+{{- define "kevin.peopleToMove" -}}
+{{- $owners := include "kevin.emailList" (dict "name" "owners" "list" .Values.owners) | fromYamlArray -}}
+{{- $others := include "kevin.emailList" (dict "name" "memory.movePeople" "list" .Values.memory.movePeople) | fromYamlArray -}}
+{{- join "," (concat $owners $others) -}}
 {{- end -}}
 
 {{/* The pod-level security settings most parts share. */}}

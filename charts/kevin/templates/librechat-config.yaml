@@ -2,6 +2,7 @@
 {{- $part := dict "root" . "part" "librechat" -}}
 {{- $kevinPrompt := include "kevin.prompt" . -}}
 {{- $mailPrompt := .Values.chat.mailPrompt | default $kevinPrompt | trim -}}
+{{- $lockedPrompt := printf "%s\n\n%s" $kevinPrompt (.Files.Get "files/locked-phone-prompt.txt" | trim) -}}
 {{- $ollamaUrl := include "kevin.ollamaUrl" . -}}
 {{- $toolServers := list "memory" "errands" -}}
 {{- if include "kevin.imagesOn" . }}{{ $toolServers = append $toolServers "images" }}{{ end -}}
@@ -166,6 +167,17 @@ data:
             modelLabel: 'Kevin'
             maxContextTokens: {{ .Values.chat.maxContextTokens }}
             promptPrefix: {{ $kevinPrompt | toJson }}
+        # For the Kevin app on a locked phone, where anyone may be asking.
+        # This entry has NO tools, so a locked phone can chat and nothing
+        # more. Never add a server to it.
+        - name: 'locked-phone'
+          label: 'Kevin on a locked phone (no tools)'
+          preset:
+            endpoint: 'ollama'
+            model: {{ .Values.chat.model | quote }}
+            modelLabel: 'Kevin'
+            maxContextTokens: {{ .Values.chat.maxContextTokens }}
+            promptPrefix: {{ $lockedPrompt | toJson }}
         # For the Kevin Email app. Every question holds mail a stranger wrote,
         # so this entry has NO tools either. Never add a server to it.
         - name: 'mail-helper'

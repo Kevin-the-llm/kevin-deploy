@@ -1,6 +1,8 @@
 # CI renders the chart with every optional part on, to check each template.
-owners: [owner-one, owner-two]
+owners: [owner.one@example.com, Owner.Two@example.com]
 timeZone: America/Chicago
+memory:
+  movePeople: [someone.else@example.com]
 ingress:
   enabled: true
   className: nginx
@@ -25,4 +27,4 @@ texts:
   groupText:
     enabled: true
     smsClaim: sms-backups
-    readers: [owner-one]
+    readers: [owner.one@example.com]

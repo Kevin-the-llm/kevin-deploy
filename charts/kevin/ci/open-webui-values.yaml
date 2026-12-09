@@ -1,5 +1,5 @@
 # CI renders the chart with Open WebUI as the chat server and every tool on.
-owners: [owner-one]
+owners: [owner.one@example.com]
 chat:
   type: openwebui
 ingress:

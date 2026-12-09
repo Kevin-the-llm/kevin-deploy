@@ -71,7 +71,7 @@ Without Home Assistant, the house's weather needs a ZIP code set in the app.
 2. Write your values, for example `my-values.yaml`:
 
    ```yaml
-   owners: [jane-doe, sam-doe]
+   owners: [jane.doe@example.com, sam.doe@example.com]
    timeZone: America/Chicago
    ingress:
      enabled: true
@@ -81,22 +81,19 @@ Without Home Assistant, the house's weather needs a ZIP code set in the app.
      tlsSecret: kevin-tls
    ```
 
-   Keep `errandsHost` (and the ntfy address) next to `host`, with only the
-   first part changed: the Kevin Android app finds them that way.
-   Use a domain that is yours. On a domain you share with strangers, such
-   as `myhouse.duckdns.org`, the app would look for `errands.duckdns.org`,
-   which is somebody else's, and send your login there.
+   People type only `host` into the Kevin apps. The apps then read
+   `https://<host>/.well-known/kevin`, which the chart serves, to learn
+   where the errands, ntfy, mail and link preview servers are. They never
+   guess a name, so each of those can be any host you own.
 
    Make every account yourself (with Open WebUI: say yes only to people
-   you know, and look at the email they typed). A person key is
-   only the part of the email before the `@`, so an account with an owner's
-   name there gets that owner's errands and memories, whatever comes after
-   the `@`.
+   you know, and look at the email they typed). A person is known by the
+   whole email address of their chat account, so the chat server must not
+   let a stranger sign up with an address that is not theirs.
 
-   `owners` are person keys: the part of each email before the `@`,
-   lowercase, with any run of other characters made one `-`. Owners get
-   errands, nudges, videos and the to-do tools. Everyone else gets the chat,
-   memories and the phone tools.
+   `owners` are whole email addresses. Owners get errands, nudges, videos
+   and the to-do tools. Everyone else gets the chat, memories and the phone
+   tools.
 
 3. Install:
 
@@ -171,10 +168,11 @@ kubectl -n kevin exec -it deploy/kevin-ntfy -- ntfy user add jane-doe
 kubectl -n kevin exec deploy/kevin-ntfy -- ntfy access jane-doe jane-doe-topic rw
 ```
 
-Then add `PUSH_TOPICS_JSON` to the Secret, one entry per owner key:
+Then add `PUSH_TOPICS_JSON` to the Secret, one entry per owner, by their
+email address:
 
 ```json
-{"jane-doe": {"url": "http://kevin-ntfy:8080/jane-doe-topic", "user": "jane-doe", "password": "..."}}
+{"jane.doe@example.com": {"url": "http://kevin-ntfy:8080/jane-doe-topic", "user": "jane-doe", "password": "..."}}
 ```
 
 The app subscribes to the same topic with the same login.
@@ -189,8 +187,8 @@ an Open WebUI model with no tools. Put its id and an API key in the Secret as
 ## Kevin Email and Kevin Texts
 
 Both apps need LibreChat as the chat server: they sign in with a LibreChat
-login. The apps find their servers next to Kevin's address by swapping its
-first part, so with `kevin.example.com` use:
+login. The apps learn the mail and link preview hosts from
+`/.well-known/kevin` on Kevin's address. For example:
 
 ```yaml
 mail:
@@ -227,14 +225,41 @@ LibreChat itself, so no controller-specific rewrites are needed. Set
 With `texts.groupText.enabled`, Kevin can search one SMS group text. Back up
 a phone's texts with "SMS Backup & Restore" and sync the `sms-*.xml` files
 into a volume you make yourself, then name its claim in
-`texts.groupText.smsClaim`. The chart mounts it read-only. Only the person
-keys in `texts.groupText.readers` may read the texts, and every message is
-treated as untrusted text.
+`texts.groupText.smsClaim`. The chart mounts it read-only. Only the people
+whose email addresses are in `texts.groupText.readers` may read the texts,
+and every message is treated as untrusted text.
 
 ## Upgrading
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.4.x to 0.5.0
+
+People are now known by their whole email address, not the part before the
+`@`. Before you upgrade:
+
+- Change `owners` and `texts.groupText.readers` to whole email addresses.
+  The chart stops with a message if an entry is not one.
+- `PUSH_TOPICS_JSON` may keep its old keys, or use email addresses.
+
+On the first start the errand runner moves each owner's errands and settings
+to the new key, and the memory tool moves each owner's personal memories.
+Two owners who shared one old key (the same name at two domains) are not
+moved, because their data cannot be told apart. People who are not owners
+keep the chat, but their old personal memories stay under the old key on
+the memory volume until you list their email in `memory.movePeople`.
+
+Secure chat accounts made before Kevin Texts 0.2.0 keep their short name.
+Ask everyone to open Kevin Texts once after the upgrade, which ties that
+name to their email address.
+
+The Kevin apps from before this change still guess server names. Update
+them together with the chart.
+
+The chat config has a new `locked-phone` entry with no tools. The Kevin app
+uses it, and the errand runner's weather-only door, while the phone is
+locked. Everything else on a locked phone waits for the unlock.
 
 ## License
 

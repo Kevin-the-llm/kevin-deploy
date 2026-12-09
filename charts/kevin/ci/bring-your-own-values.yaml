@@ -1,5 +1,5 @@
 # CI renders the chart with Ollama and ComfyUI that already run elsewhere.
-owners: [owner-one]
+owners: [owner.one@example.com]
 ollama:
   enabled: false
   externalUrl: http://ollama.example:11434
