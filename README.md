@@ -99,7 +99,7 @@ Without Home Assistant, the house's weather needs a ZIP code set in the app.
 
    ```sh
    helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
-     --version 0.3.1 --namespace kevin --values my-values.yaml
+     --version 0.5.1 --namespace kevin --values my-values.yaml
    ```
 
 4. Download the chat model, if the chart runs Ollama:
@@ -121,6 +121,11 @@ Set `chat.type` to `librechat` (the default) or `openwebui`.
 | Kevin's tools on the web page | On in every chat | Turn on per chat with the tools button |
 | Editing a picture you sent | Yes | No: making new pictures works |
 | Accounts | Made by hand | The first sign-up is the admin, who approves the rest |
+
+Open WebUI makes the first person who signs up the admin, so sign up
+yourself before anyone else can reach the page: install with
+`ingress.enabled: false`, sign up through `kubectl port-forward`, then turn
+the ingress on.
 
 With Open WebUI, a small Job builds an Ollama model named `kevin` with Kevin's
 prompt on top of `chat.model`. It keeps retrying until that model is pulled.
@@ -205,7 +210,7 @@ Make the mail store's key with the mail image and keep a copy offline. Mail
 stored with a lost key cannot be read:
 
 ```sh
-docker run --rm ghcr.io/kevin-the-llm/kevin-mail:0.1.1 python -m kevinmail.store.crypto
+docker run --rm ghcr.io/kevin-the-llm/kevin-mail:0.1.2 python -m kevinmail.store.crypto
 ```
 
 For Kevin's help with mail (summaries, draft replies), make a LibreChat
