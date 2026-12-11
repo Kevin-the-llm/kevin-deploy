@@ -150,7 +150,7 @@ webSearch:
 # app signs in with a LibreChat login. Its images have their own releases.
 mail:
   enabled: false
-  version: "0.1.4"
+  version: "0.2.0"
   # The web app at https://mail.example.com, for reading mail on a computer.
   webApp: true
   # The phones reach it here.
@@ -167,9 +167,12 @@ mail:
 # Kevin Texts' servers (the kevin-texts repo). Needs LibreChat too.
 texts:
   enabled: false
-  version: "0.2.2"
+  version: "0.2.3"
   # The secure chat relay. People type this address in the app's settings.
   relayHost: secure.example.com
+  # Mail domains whose people keep a secure chat account made before Kevin
+  # Texts 0.2.0, such as [example.com]. Empty = no old account is handed out.
+  oldAccountDomains: []
   # link-peek, for place cards.
   linksHost: links.example.com
   ingressAnnotations: {}

@@ -35,6 +35,8 @@ spec:
             - {name: MEMORY_DIR, value: /data/memory}
             # Memories kept under a person's old short key move to their email.
             - {name: MEMORY_MOVE_OWNERS, value: {{ include "kevin.peopleToMove" . | quote }}}
+            # Only owners save, change or delete the household's shared facts.
+            - {name: MEMORY_OWNERS, value: {{ include "kevin.owners" . | quote }}}
             {{- include "kevin.trustedSecretEnv" . | nindent 12 }}
           volumeMounts:
             - {name: data, mountPath: /data/memory}

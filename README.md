@@ -115,7 +115,7 @@ upgrade, or your mail server sits on your home network, set
 
    ```sh
    helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
-     --version 0.6.0 --namespace kevin --values my-values.yaml
+     --version 0.7.0 --namespace kevin --values my-values.yaml
    ```
 
 4. Download the chat model, if the chart runs Ollama:
@@ -226,7 +226,7 @@ Make the mail store's key with the mail image and keep a copy offline. Mail
 stored with a lost key cannot be read:
 
 ```sh
-docker run --rm ghcr.io/kevin-the-llm/kevin-mail:0.1.4 python -m kevinmail.store.crypto
+docker run --rm ghcr.io/kevin-the-llm/kevin-mail:0.2.0 python -m kevinmail.store.crypto
 ```
 
 For Kevin's help with mail (summaries, draft replies), make a LibreChat
@@ -254,6 +254,28 @@ and every message is treated as untrusted text.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.6.0 to 0.7.0
+
+- **Household memories.** Only the people in `owners` can save, change or
+  delete the facts everyone shares. Everyone still reads them and keeps
+  their own personal memories.
+- **Kevin Email 0.2.0.** Mail is kept under the whole email address. On its
+  first start the mail service copies its store into a new file, so the
+  mail volume needs room for a second copy. The old file stays as
+  `kevinmail.db.before-owner-move`. Delete it once mail looks right. Two
+  people in `mail.users` who shared one old key are not moved and add
+  their accounts again.
+- **Kevin Texts 0.2.3.** If people made secure chat accounts before Kevin
+  Texts 0.2.0 and have not opened the app since, set
+  `texts.oldAccountDomains` to your mail domain before you upgrade.
+  Without it they get a new, empty account. Update the Kevin Texts app
+  too: it now ties "the numbers are the same" to the exact key compared.
+
+### From chart 0.5.x to 0.6.0
+
+The chart adds outbound network rules. See "Network rules" if mail, link
+previews or web search stop working.
 
 ### From chart 0.4.x to 0.5.0
 
