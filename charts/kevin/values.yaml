@@ -195,3 +195,10 @@ texts:
 # reach them.
 networkPolicies:
   enabled: true
+  # A pod of this release that has no rule of its own accepts no calls.
+  defaultDeny: true
+  # Outbound limits: the database, memories, group text and Kiwix reach
+  # nothing, and mail, link previews and web search reach the internet but no
+  # address at home or in the cluster. Turn this off if mail or search stops
+  # working on your cluster, or if your mail server is on your home network.
+  egress: true
