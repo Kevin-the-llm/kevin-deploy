@@ -39,7 +39,23 @@ Without Home Assistant, the house's weather needs a ZIP code set in the app.
   NVIDIA device plugin, unless you point Kevin at ones you already run.
   Ollama can run without a card (`ollama.gpu.enabled: false`), but slowly.
 - A network plugin that enforces NetworkPolicy. MongoDB runs without a login
-  and relies on it.
+  and relies on it. See "Network rules" below.
+
+## Network rules
+
+The chart closes Kevin's pods to each other (`networkPolicies.enabled`):
+
+- Each part accepts calls only from the parts that need it. A pod of the
+  release with no rule of its own accepts nothing
+  (`networkPolicies.defaultDeny`).
+- Outbound (`networkPolicies.egress`): the database, memories, group text
+  and Kiwix reach nothing. Mail, link previews and web search reach the
+  internet, but no address in your home network or cluster.
+
+The outbound rules name address ranges, and clusters differ in how they
+apply those. If mail, link previews or web search stop working after an
+upgrade, or your mail server sits on your home network, set
+`networkPolicies.egress: false`.
 
 ## Install
 
@@ -99,7 +115,7 @@ Without Home Assistant, the house's weather needs a ZIP code set in the app.
 
    ```sh
    helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
-     --version 0.5.1 --namespace kevin --values my-values.yaml
+     --version 0.6.0 --namespace kevin --values my-values.yaml
    ```
 
 4. Download the chat model, if the chart runs Ollama:
@@ -210,7 +226,7 @@ Make the mail store's key with the mail image and keep a copy offline. Mail
 stored with a lost key cannot be read:
 
 ```sh
-docker run --rm ghcr.io/kevin-the-llm/kevin-mail:0.1.2 python -m kevinmail.store.crypto
+docker run --rm ghcr.io/kevin-the-llm/kevin-mail:0.1.4 python -m kevinmail.store.crypto
 ```
 
 For Kevin's help with mail (summaries, draft replies), make a LibreChat

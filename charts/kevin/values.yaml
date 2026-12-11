@@ -150,7 +150,7 @@ webSearch:
 # app signs in with a LibreChat login. Its images have their own releases.
 mail:
   enabled: false
-  version: "0.1.2"
+  version: "0.1.4"
   # The web app at https://mail.example.com, for reading mail on a computer.
   webApp: true
   # The phones reach it here.
@@ -167,7 +167,7 @@ mail:
 # Kevin Texts' servers (the kevin-texts repo). Needs LibreChat too.
 texts:
   enabled: false
-  version: "0.2.1"
+  version: "0.2.2"
   # The secure chat relay. People type this address in the app's settings.
   relayHost: secure.example.com
   # link-peek, for place cards.
@@ -195,3 +195,10 @@ texts:
 # reach them.
 networkPolicies:
   enabled: true
+  # A pod of this release that has no rule of its own accepts no calls.
+  defaultDeny: true
+  # Outbound limits: the database, memories, group text and Kiwix reach
+  # nothing, and mail, link previews and web search reach the internet but no
+  # address at home or in the cluster. Turn this off if mail or search stops
+  # working on your cluster, or if your mail server is on your home network.
+  egress: true

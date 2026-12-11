@@ -328,4 +328,144 @@ spec:
               {{- include "kevin.selector" (dict "root" . "part" "kiwix-mcp") | nindent 14 }}
       ports: [{port: 8080}]
 {{- end }}
+{{- if .Values.ntfy.enabled }}
+{{- $ntfy := dict "root" . "part" "ntfy" }}
+---
+# ntfy asks for a login itself: its port is open for the ingress and for the
+# errand runner's nudges.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $ntfy }}
+  labels:
+    {{- include "kevin.labels" $ntfy | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $ntfy | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{port: 8080}]
+{{- end }}
+{{- if .Values.networkPolicies.defaultDeny }}
+{{- $everyPart := dict "root" . "part" "default-deny" }}
+---
+# A pod of this release that no rule above names accepts no calls at all, so
+# a part added later is closed until it gets its own rule.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $everyPart }}
+  labels:
+    {{- include "kevin.labels" $everyPart | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  policyTypes: [Ingress]
+{{- end }}
+{{- if .Values.networkPolicies.egress }}
+{{- $quietParts := list "memory-mcp" }}
+{{- if include "kevin.isLibrechat" . }}
+{{- $quietParts = append $quietParts "mongodb" }}
+{{- end }}
+{{- if .Values.kiwix.enabled }}
+{{- $quietParts = append $quietParts "kiwix" }}
+{{- end }}
+{{- if and .Values.texts.enabled .Values.texts.groupText.enabled }}
+{{- $quietParts = append $quietParts "group-text-mcp" }}
+{{- end }}
+{{- range $quietParts }}
+{{- $quiet := dict "root" $ "part" . }}
+---
+# This part only answers calls. It may look up names and nothing else, so a
+# break-in there cannot send its data anywhere.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $quiet }}-egress
+  labels:
+    {{- include "kevin.labels" $quiet | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $quiet | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    {{- include "kevin.dnsLookups" $ | nindent 4 }}
+{{- end }}
+{{- $fetchers := list }}
+{{- if .Values.texts.enabled }}
+{{- $fetchers = append $fetchers "link-peek" }}
+{{- end }}
+{{- if .Values.mail.enabled }}
+{{- $fetchers = append $fetchers "mail" }}
+{{- end }}
+{{- range $fetchers }}
+{{- $fetcher := dict "root" $ "part" . }}
+---
+# This part opens addresses that people give it. It may reach the chat server
+# (to check a login) and the internet, never the home network or other pods.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $fetcher }}-egress
+  labels:
+    {{- include "kevin.labels" $fetcher | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $fetcher | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    {{- include "kevin.dnsLookups" $ | nindent 4 }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $chat | nindent 14 }}
+      ports: [{port: {{ include "kevin.chatPort" $ }}}]
+    {{- include "kevin.publicAddresses" $ | nindent 4 }}
+{{- end }}
+{{- if .Values.webSearch.enabled }}
+{{- $searxngOut := dict "root" . "part" "searxng" }}
+---
+# SearXNG asks search engines on the internet and nothing at home.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $searxngOut }}-egress
+  labels:
+    {{- include "kevin.labels" $searxngOut | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $searxngOut | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    {{- include "kevin.dnsLookups" . | nindent 4 }}
+    {{- include "kevin.publicAddresses" . | nindent 4 }}
+{{- $searchMcpOut := dict "root" . "part" "search-mcp" }}
+---
+# The search tool reads pages the chat names: SearXNG and the internet only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $searchMcpOut }}-egress
+  labels:
+    {{- include "kevin.labels" $searchMcpOut | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $searchMcpOut | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    {{- include "kevin.dnsLookups" . | nindent 4 }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $searxngOut | nindent 14 }}
+      ports: [{port: 8080}]
+    {{- include "kevin.publicAddresses" . | nindent 4 }}
+{{- end }}
+{{- end }}
 {{- end }}
