@@ -226,7 +226,7 @@ Make the mail store's key with the mail image and keep a copy offline. Mail
 stored with a lost key cannot be read:
 
 ```sh
-docker run --rm ghcr.io/kevin-the-llm/kevin-mail:0.1.2 python -m kevinmail.store.crypto
+docker run --rm ghcr.io/kevin-the-llm/kevin-mail:0.1.4 python -m kevinmail.store.crypto
 ```
 
 For Kevin's help with mail (summaries, draft replies), make a LibreChat
