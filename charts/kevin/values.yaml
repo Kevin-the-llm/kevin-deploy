@@ -167,7 +167,7 @@ mail:
 # Kevin Texts' servers (the kevin-texts repo). Needs LibreChat too.
 texts:
   enabled: false
-  version: "0.2.0"
+  version: "0.2.1"
   # The secure chat relay. People type this address in the app's settings.
   relayHost: secure.example.com
   # link-peek, for place cards.
