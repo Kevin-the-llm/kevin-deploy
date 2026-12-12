@@ -225,3 +225,8 @@ networkPolicies:
   # address at home or in the cluster. Turn this off if mail or search stops
   # working on your cluster, or if your mail server is on your home network.
   egress: true
+  # Who may scrape Kevin Email's metrics port (9100), as NetworkPolicy `from`
+  # entries. Empty keeps the port closed. For Prometheus in `monitoring`:
+  #   - namespaceSelector:
+  #       matchLabels: {kubernetes.io/metadata.name: monitoring}
+  metricsFrom: []

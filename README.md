@@ -52,6 +52,10 @@ The chart closes Kevin's pods to each other (`networkPolicies.enabled`):
   and Kiwix reach nothing. Mail, link previews and web search reach the
   internet, but no address in your home network or cluster.
 
+- Kevin Email's metrics port (9100) is closed unless you name who may
+  scrape it in `networkPolicies.metricsFrom`, for example your Prometheus
+  namespace.
+
 The outbound rules name address ranges, and clusters differ in how they
 apply those. If mail, link previews or web search stop working after an
 upgrade, or your mail server sits on your home network, set
@@ -115,7 +119,7 @@ upgrade, or your mail server sits on your home network, set
 
    ```sh
    helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
-     --version 0.8.1 --namespace kevin --values my-values.yaml
+     --version 0.8.2 --namespace kevin --values my-values.yaml
    ```
 
 4. Download the chat model, if the chart runs Ollama:
@@ -275,6 +279,13 @@ and every message is treated as untrusted text.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.8.1 to 0.8.2
+
+Nothing to change. To scrape Kevin Email's metrics, set
+`networkPolicies.metricsFrom` to who may reach port 9100, for example
+`[{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: monitoring}}}]`.
+Empty, the default, keeps the port closed as before.
 
 ### From chart 0.8.0 to 0.8.1
 

@@ -156,8 +156,8 @@ spec:
 {{- if .Values.mail.enabled }}
 {{- $mail := dict "root" . "part" "mail" }}
 ---
-# Kevin Email: only the app API is open, for the ingress. The metrics port
-# stays closed.
+# Kevin Email: the app API is open, for the ingress. The metrics port is open
+# only to networkPolicies.metricsFrom.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -171,6 +171,11 @@ spec:
   policyTypes: [Ingress]
   ingress:
     - ports: [{port: 8080}]
+    {{- with .Values.networkPolicies.metricsFrom }}
+    - from:
+        {{- toYaml . | nindent 8 }}
+      ports: [{port: 9100}]
+    {{- end }}
 {{- if .Values.mail.webApp }}
 {{- $mailWeb := dict "root" . "part" "mail-web" }}
 ---
