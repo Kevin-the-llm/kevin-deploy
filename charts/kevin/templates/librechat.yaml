@@ -25,11 +25,30 @@ spec:
       annotations:
         # LibreChat reads its config only at start: a changed config restarts it.
         checksum/config: {{ include (print .Template.BasePath "/librechat-config.yaml") . | sha256sum }}
+        {{- with .Values.chat.promptVersion }}
+        # The Secret's prompts are read only at start: a new value restarts it.
+        kevin/prompt-version: {{ . | quote }}
+        {{- end }}
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
       securityContext:
         {{- include "kevin.podSecurity" . | nindent 8 }}
+      {{- if .Values.chat.promptSecret }}
+      initContainers:
+        - name: render-config
+          image: {{ .Values.librechat.image }}
+          command: ["node", "/template/render-config.js"]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - {name: config-template, mountPath: /template, readOnly: true}
+            - {name: prompts, mountPath: /prompts, readOnly: true}
+            - {name: config, mountPath: /config}
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {memory: 256Mi}
+      {{- end }}
       containers:
         - name: librechat
           image: {{ .Values.librechat.image }}
@@ -112,9 +131,20 @@ spec:
             requests: {cpu: 5m, memory: 48Mi}
             limits: {memory: 192Mi}
       volumes:
+        {{- if .Values.chat.promptSecret }}
+        - name: config-template
+          configMap:
+            name: {{ include "kevin.name" $part }}
+        - name: prompts
+          secret:
+            secretName: {{ .Values.chat.promptSecret }}
+        - name: config
+          emptyDir: {sizeLimit: 1Mi}
+        {{- else }}
         - name: config
           configMap:
             name: {{ include "kevin.name" $part }}
+        {{- end }}
         - name: pictures-code
           configMap:
             name: {{ include "kevin.name" (dict "root" . "part" "librechat-pictures") }}

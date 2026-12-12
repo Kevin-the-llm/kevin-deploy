@@ -115,7 +115,7 @@ upgrade, or your mail server sits on your home network, set
 
    ```sh
    helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
-     --version 0.7.0 --namespace kevin --values my-values.yaml
+     --version 0.7.1 --namespace kevin --values my-values.yaml
    ```
 
 4. Download the chat model, if the chart runs Ollama:
@@ -146,6 +146,27 @@ the ingress on.
 With Open WebUI, a small Job builds an Ollama model named `kevin` with Kevin's
 prompt on top of `chat.model`. It keeps retrying until that model is pulled.
 Open WebUI support is new: please report what does not work.
+
+## Your own prompt
+
+`chat.prompt` replaces Kevin's prompt, and `chat.mailPrompt` gives the Kevin
+Email app its own. Both sit in your values file. To keep a prompt out of your
+values (and out of git), put it in a Secret instead, with LibreChat:
+
+```sh
+kubectl -n kevin create secret generic kevin-prompts \
+  --from-file=assistant=my-prompt.txt \
+  --from-file=mail-helper=my-mail-prompt.txt
+```
+
+```yaml
+chat:
+  promptSecret: kevin-prompts
+  promptVersion: "1"
+```
+
+`mail-helper` is optional. LibreChat reads the Secret only when it starts, so
+change `promptVersion` each time you change the prompts.
 
 ## Accounts
 
@@ -254,6 +275,11 @@ and every message is treated as untrusted text.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.7.0 to 0.7.1
+
+Nothing to change. The new `chat.promptSecret` is off unless you set it. See
+"Your own prompt".
 
 ### From chart 0.6.0 to 0.7.0
 

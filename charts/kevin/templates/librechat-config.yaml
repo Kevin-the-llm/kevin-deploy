@@ -2,7 +2,17 @@
 {{- $part := dict "root" . "part" "librechat" -}}
 {{- $kevinPrompt := include "kevin.prompt" . -}}
 {{- $mailPrompt := .Values.chat.mailPrompt | default $kevinPrompt | trim -}}
-{{- $lockedPrompt := printf "%s\n\n%s" $kevinPrompt (.Files.Get "files/locked-phone-prompt.txt" | trim) -}}
+{{- $lockedText := .Files.Get "files/locked-phone-prompt.txt" | trim -}}
+{{- $lockedPrompt := printf "%s\n\n%s" $kevinPrompt $lockedText -}}
+{{- $kevinPromptField := $kevinPrompt | toJson -}}
+{{- $lockedPromptField := $lockedPrompt | toJson -}}
+{{- $mailPromptField := $mailPrompt | toJson -}}
+{{- if .Values.chat.promptSecret }}
+{{- /* Markers that files/render-config.js fills from the Secret at start. */ -}}
+{{- $kevinPromptField = "__KEVIN_PROMPT__" -}}
+{{- $lockedPromptField = "__LOCKED_PHONE_PROMPT__" -}}
+{{- $mailPromptField = "__MAIL_PROMPT__" -}}
+{{- end }}
 {{- $ollamaUrl := include "kevin.ollamaUrl" . -}}
 {{- $toolServers := list "memory" "errands" -}}
 {{- if include "kevin.imagesOn" . }}{{ $toolServers = append $toolServers "images" }}{{ end -}}
@@ -156,7 +166,7 @@ data:
             model: {{ .Values.chat.model | quote }}
             modelLabel: 'Kevin'
             maxContextTokens: {{ .Values.chat.maxContextTokens }}
-            promptPrefix: {{ $kevinPrompt | toJson }}
+            promptPrefix: {{ $kevinPromptField }}
         # For the Kevin Texts app. Its questions hold messages other people
         # wrote, so this entry has NO tools. Never add a server to it.
         - name: 'texts-helper'
@@ -166,7 +176,7 @@ data:
             model: {{ .Values.chat.model | quote }}
             modelLabel: 'Kevin'
             maxContextTokens: {{ .Values.chat.maxContextTokens }}
-            promptPrefix: {{ $kevinPrompt | toJson }}
+            promptPrefix: {{ $kevinPromptField }}
         # For the Kevin app on a locked phone, where anyone may be asking.
         # This entry has NO tools, so a locked phone can chat and nothing
         # more. Never add a server to it.
@@ -177,7 +187,7 @@ data:
             model: {{ .Values.chat.model | quote }}
             modelLabel: 'Kevin'
             maxContextTokens: {{ .Values.chat.maxContextTokens }}
-            promptPrefix: {{ $lockedPrompt | toJson }}
+            promptPrefix: {{ $lockedPromptField }}
         # For the Kevin Email app. Every question holds mail a stranger wrote,
         # so this entry has NO tools either. Never add a server to it.
         - name: 'mail-helper'
@@ -187,7 +197,13 @@ data:
             model: {{ .Values.chat.model | quote }}
             modelLabel: 'Kevin'
             maxContextTokens: {{ .Values.chat.maxContextTokens }}
-            promptPrefix: {{ $mailPrompt | toJson }}
+            promptPrefix: {{ $mailPromptField }}
+{{- if .Values.chat.promptSecret }}
+  locked-phone-prompt.txt: |
+    {{- $lockedText | nindent 4 }}
+  render-config.js: |
+    {{- .Files.Get "files/render-config.js" | nindent 4 }}
+{{- end }}
 ---
 apiVersion: v1
 kind: ConfigMap
