@@ -46,8 +46,7 @@ spec:
             limits: {memory: 1Gi}
       volumes:
         - name: library
-          persistentVolumeClaim:
-            claimName: {{ include "kevin.name" $serve }}
+          {{- include "kevin.dataVolume" $serve | nindent 10 }}
 ---
 apiVersion: v1
 kind: Service

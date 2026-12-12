@@ -64,8 +64,7 @@ spec:
             claimName: {{ required "texts.groupText.smsClaim is needed for the group text" .Values.texts.groupText.smsClaim }}
             readOnly: true
         - name: db
-          persistentVolumeClaim:
-            claimName: {{ include "kevin.name" $part }}
+          {{- include "kevin.dataVolume" $part | nindent 10 }}
         - name: config
           configMap:
             name: {{ include "kevin.name" $part }}

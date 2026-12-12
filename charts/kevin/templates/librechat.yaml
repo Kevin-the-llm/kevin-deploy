@@ -153,8 +153,7 @@ spec:
         - name: logs
           emptyDir: {sizeLimit: 256Mi}
         - name: data
-          persistentVolumeClaim:
-            claimName: {{ include "kevin.name" $part }}
+          {{- include "kevin.dataVolume" $part | nindent 10 }}
 ---
 apiVersion: v1
 kind: Service

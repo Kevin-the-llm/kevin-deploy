@@ -115,7 +115,7 @@ upgrade, or your mail server sits on your home network, set
 
    ```sh
    helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
-     --version 0.8.0 --namespace kevin --values my-values.yaml
+     --version 0.8.1 --namespace kevin --values my-values.yaml
    ```
 
 4. Download the chat model, if the chart runs Ollama:
@@ -275,6 +275,12 @@ and every message is treated as untrusted text.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.8.0 to 0.8.1
+
+Nothing to change. The new `throwawayStorage: true` is for test runs: every
+part keeps its data in an empty folder that goes away with its pod, and the
+chart makes no volume claims. Leave it off for a real install.
 
 ### From chart 0.7.2 to 0.8.0
 

@@ -1,0 +1,10 @@
+# CI renders the chart for a test run: no volume claims, data in empty folders.
+owners: [owner.one@example.com]
+throwawayStorage: true
+ntfy:
+  enabled: true
+  baseUrl: https://ntfy.example.org
+mail:
+  enabled: true
+texts:
+  enabled: true

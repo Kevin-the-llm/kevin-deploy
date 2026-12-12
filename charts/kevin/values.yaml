@@ -33,6 +33,9 @@ ingress:
 
 # The storage class for every volume. Empty = the cluster's default.
 storageClass: ""
+# true = every part keeps its data in an empty folder that goes away with
+# the pod, and the chart makes no volume claims. Only for test runs.
+throwawayStorage: false
 
 kevinServer:
   registry: ghcr.io/kevin-the-llm

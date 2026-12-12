@@ -50,8 +50,7 @@ spec:
             limits: {memory: 256Mi}
       volumes:
         - name: data
-          persistentVolumeClaim:
-            claimName: {{ include "kevin.name" $relay }}
+          {{- include "kevin.dataVolume" $relay | nindent 10 }}
         - name: tmp
           emptyDir: {sizeLimit: 64Mi}
 ---
