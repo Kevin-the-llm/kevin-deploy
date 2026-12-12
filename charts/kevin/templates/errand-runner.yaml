@@ -103,8 +103,7 @@ spec:
             limits: {memory: 256Mi}
       volumes:
         - name: data
-          persistentVolumeClaim:
-            claimName: {{ include "kevin.name" $part }}
+          {{- include "kevin.dataVolume" $part | nindent 10 }}
         {{- if .Values.ntfy.enabled }}
         # Each owner's ntfy topic and login, as the key push.json of your Secret.
         - name: push

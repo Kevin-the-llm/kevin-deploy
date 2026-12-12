@@ -47,8 +47,7 @@ spec:
             limits: {memory: 2Gi}
       volumes:
         - name: data
-          persistentVolumeClaim:
-            claimName: {{ include "kevin.name" $part }}
+          {{- include "kevin.dataVolume" $part | nindent 10 }}
         - name: configdb
           emptyDir: {sizeLimit: 16Mi}
         - name: tmp

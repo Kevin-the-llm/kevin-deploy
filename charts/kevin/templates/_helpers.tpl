@@ -144,6 +144,7 @@ capabilities: {drop: ["ALL"]}
 
 {{/* A PersistentVolumeClaim of the given size. */}}
 {{- define "kevin.volumeClaim" -}}
+{{- if not .root.Values.throwawayStorage }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -158,6 +159,17 @@ spec:
   resources:
     requests:
       storage: {{ .size }}
+{{- end }}
+{{- end -}}
+
+{{/* A part's data volume: its claim, or an empty folder with throwawayStorage. */}}
+{{- define "kevin.dataVolume" -}}
+{{- if .root.Values.throwawayStorage -}}
+emptyDir: {}
+{{- else -}}
+persistentVolumeClaim:
+  claimName: {{ include "kevin.name" . }}
+{{- end -}}
 {{- end -}}
 
 {{/* The shared secret every caller proves itself with, as an env entry. */}}

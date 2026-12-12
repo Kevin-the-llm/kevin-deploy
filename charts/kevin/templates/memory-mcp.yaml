@@ -63,8 +63,7 @@ spec:
             limits: {memory: 192Mi}
       volumes:
         - name: data
-          persistentVolumeClaim:
-            claimName: {{ include "kevin.name" $part }}
+          {{- include "kevin.dataVolume" $part | nindent 10 }}
 ---
 apiVersion: v1
 kind: Service
