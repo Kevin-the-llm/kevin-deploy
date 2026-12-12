@@ -1,4 +1,7 @@
 {{- if not (include "kevin.isLibrechat" .) }}
+{{- if .Values.chat.promptSecret }}
+{{- fail "chat.promptSecret works with LibreChat only: use chat.prompt with Open WebUI" }}
+{{- end }}
 {{- $part := dict "root" . "part" "kevin-model" -}}
 {{- $prompt := include "kevin.prompt" . -}}
 {{- if contains "\"\"\"" $prompt }}

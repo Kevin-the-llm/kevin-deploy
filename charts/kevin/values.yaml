@@ -51,6 +51,12 @@ chat:
   prompt: ""
   # A second prompt for the Kevin Email app. Empty = Kevin's prompt.
   mailPrompt: ""
+  # LibreChat only: a Secret holding the prompts instead, under the keys
+  # "assistant" and, optionally, "mail-helper". Replaces prompt and mailPrompt.
+  promptSecret: ""
+  # Change this whenever the Secret's prompts change, so LibreChat restarts
+  # and reads them. They are read only at start.
+  promptVersion: ""
 
 librechat:
   image: librechat/librechat:v0.8.8@sha256:5b706bcee1ca154a1e2987303aaeca0eb27f97919cccee4bb604226c2f8abf61
