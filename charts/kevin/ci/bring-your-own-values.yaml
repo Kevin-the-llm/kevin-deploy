@@ -14,3 +14,11 @@ ingress:
   ownIngresses: true
   host: kevin.example.org
   errandsHost: errands.example.org
+# A household's own errand runner image with an add-on.
+errandRunner:
+  image: registry.example.org/errand-runner-home@sha256:0000000000000000000000000000000000000000000000000000000000000000
+  extraEnv:
+    - {name: ERRAND_ADDONS, value: home_addon}
+    - name: HOME_TOKEN
+      valueFrom:
+        secretKeyRef: {name: home-secrets, key: token}

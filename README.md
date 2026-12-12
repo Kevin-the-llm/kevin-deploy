@@ -115,7 +115,7 @@ upgrade, or your mail server sits on your home network, set
 
    ```sh
    helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
-     --version 0.7.2 --namespace kevin --values my-values.yaml
+     --version 0.8.0 --namespace kevin --values my-values.yaml
    ```
 
 4. Download the chat model, if the chart runs Ollama:
@@ -275,6 +275,14 @@ and every message is treated as untrusted text.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.7.2 to 0.8.0
+
+Nothing to change. The errand runner is kevin-server 0.3.4, which can load
+your own add-ons. To use them, set `errandRunner.image` to your image built
+`FROM` Kevin's errand runner, and `errandRunner.extraEnv` to
+`ERRAND_ADDONS` and the settings your add-ons need. Both are empty by
+default.
 
 ### From chart 0.7.1 to 0.7.2
 

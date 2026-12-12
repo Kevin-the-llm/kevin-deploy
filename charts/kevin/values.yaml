@@ -87,6 +87,13 @@ errandRunner:
   quietTo: 7
   # Optional: your own F-Droid store's index-v2.json, shown before Google Play.
   ownStoreIndex: ""
+  # Optional: your own image built FROM Kevin's errand runner, with add-ons
+  # (see kevin-server's README). A whole name, best with a digest.
+  # Empty = Kevin's own image.
+  image: ""
+  # Optional: more environment variables, in a container's env form. For
+  # example ERRAND_ADDONS and the settings your add-ons read.
+  extraEnv: []
 
 memory:
   storage: 2Gi

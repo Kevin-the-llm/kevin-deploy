@@ -25,7 +25,7 @@ spec:
         {{- include "kevin.podSecurity" . | nindent 8 }}
       containers:
         - name: errand-runner
-          image: {{ include "kevin.image" $part }}
+          image: {{ .Values.errandRunner.image | default (include "kevin.image" $part) }}
           imagePullPolicy: {{ .Values.kevinServer.pullPolicy }}
           ports:
             - {containerPort: 9500, name: mcp}
@@ -83,6 +83,9 @@ spec:
             - name: NUDGE_API_KEY
               valueFrom:
                 secretKeyRef: {name: {{ .Values.existingSecret }}, key: NUDGE_API_KEY, optional: true}
+            {{- with .Values.errandRunner.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           volumeMounts:
             - {name: data, mountPath: /data}
             {{- if .Values.ntfy.enabled }}
