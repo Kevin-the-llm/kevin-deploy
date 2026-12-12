@@ -3,9 +3,9 @@ name: kevin
 description: Kevin, a self-hosted AI assistant for a household
 type: application
 # The chart's own version. Bump it with every change to this folder.
-version: 0.7.2
+version: 0.8.0
 # The kevin-server release whose images this chart runs.
-appVersion: "0.3.3"
+appVersion: "0.3.4"
 home: https://github.com/kevin-the-llm/kevin-deploy
 sources:
   - https://github.com/kevin-the-llm/kevin-server
