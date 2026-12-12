@@ -8,3 +8,9 @@ comfyui:
   externalUrl: http://comfyui.example:8188
 networkPolicies:
   enabled: false
+# Ingresses of the cluster's own, not the chart's.
+ingress:
+  enabled: false
+  ownIngresses: true
+  host: kevin.example.org
+  errandsHost: errands.example.org

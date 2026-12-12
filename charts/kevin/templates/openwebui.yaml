@@ -59,7 +59,7 @@ spec:
             # the admin's yes.
             - {name: ENABLE_SIGNUP, value: "True"}
             - {name: DEFAULT_USER_ROLE, value: "pending"}
-            {{- if .Values.ingress.enabled }}
+            {{- if or .Values.ingress.enabled .Values.ingress.ownIngresses }}
             - {name: WEBUI_URL, value: {{ printf "https://%s" .Values.ingress.host | quote }}}
             {{- end }}
             - name: WEBUI_SECRET_KEY
