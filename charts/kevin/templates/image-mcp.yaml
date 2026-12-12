@@ -40,7 +40,7 @@ spec:
             - name: PICTURES_URL
               value: {{ printf "http://%s:9800" (include "kevin.serviceHost" $chat) | quote }}
             {{- end }}
-            {{- if .Values.ingress.enabled }}
+            {{- if or .Values.ingress.enabled .Values.ingress.ownIngresses }}
             - {name: VIDEO_PUBLIC_URL, value: {{ printf "https://%s" .Values.ingress.host | quote }}}
             {{- end }}
             - {name: VIDEO_FILE, value: /config/video}

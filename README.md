@@ -115,7 +115,7 @@ upgrade, or your mail server sits on your home network, set
 
    ```sh
    helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
-     --version 0.7.1 --namespace kevin --values my-values.yaml
+     --version 0.7.2 --namespace kevin --values my-values.yaml
    ```
 
 4. Download the chat model, if the chart runs Ollama:
@@ -275,6 +275,13 @@ and every message is treated as untrusted text.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.7.1 to 0.7.2
+
+Nothing to change if the chart makes your Ingresses. If your own Ingresses
+serve `ingress.host` and `ingress.errandsHost` (with `ingress.enabled:
+false`), set `ingress.ownIngresses: true`. Without it, `/.well-known/kevin`
+leaves out the errands server and video links have no address.
 
 ### From chart 0.7.0 to 0.7.1
 

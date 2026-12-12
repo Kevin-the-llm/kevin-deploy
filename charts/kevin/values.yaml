@@ -22,6 +22,10 @@ ingress:
   # The Kevin app's errand, voice and weather API. The apps read this and the
   # other addresses from https://<host>/.well-known/kevin, so any name works.
   errandsHost: errands.example.com
+  # Set true when Ingresses of your own serve host and errandsHost, with
+  # enabled false. The chart then still tells the apps and video links
+  # those names, as it does with enabled true.
+  ownIngresses: false
   # The Secret with the certificate for both hosts. Empty = no TLS, which is
   # only for a controller that adds TLS itself: logins must never travel in
   # the clear, and the Kevin apps refuse http.

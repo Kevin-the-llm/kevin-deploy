@@ -49,7 +49,7 @@ spec:
             - {name: OWN_STORE_INDEX, value: {{ .Values.errandRunner.ownStoreIndex | quote }}}
             # What /.well-known/kevin tells the apps: where Kevin's other
             # servers are. A part that is off is left out.
-            {{- if .Values.ingress.enabled }}
+            {{- if or .Values.ingress.enabled .Values.ingress.ownIngresses }}
             - {name: KEVIN_ERRANDS_URL, value: {{ printf "https://%s" .Values.ingress.errandsHost | quote }}}
             {{- end }}
             {{- if .Values.ntfy.enabled }}
