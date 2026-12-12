@@ -29,3 +29,7 @@ texts:
     enabled: true
     smsClaim: sms-backups
     readers: [owner.one@example.com]
+networkPolicies:
+  metricsFrom:
+    - namespaceSelector:
+        matchLabels: {kubernetes.io/metadata.name: monitoring}
