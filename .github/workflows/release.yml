@@ -2,7 +2,8 @@ name: Release
 
 # Publishes the chart when the version in charts/kevin/Chart.yaml on main is
 # one that is not released yet: it goes to oci://ghcr.io/kevin-the-llm/charts,
-# and a GitHub release with the tag v<version> marks the commit.
+# and a GitHub release with the tag v<version> marks the commit. The chart
+# gets signed SLSA build provenance before the release is made.
 on:
   push:
     branches: [main]
@@ -14,8 +15,12 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: write     # to create the release and its tag
+      contents: read
       packages: write
+    outputs:
+      new: ${{ steps.version.outputs.new }}
+      version: ${{ steps.version.outputs.version }}
+      images: ${{ steps.push.outputs.images }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,15 +50,41 @@ jobs:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: echo "$REGISTRY_TOKEN" | helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
 
+      # helm push prints "Digest: sha256:..."; the attest job needs it.
       - name: Package and push the chart
+        id: push
         if: steps.version.outputs.new == 'true'
         run: |
+          set -o pipefail
           helm package charts/kevin --destination dist
-          helm push dist/kevin-*.tgz oci://ghcr.io/kevin-the-llm/charts
+          helm push dist/kevin-*.tgz oci://ghcr.io/kevin-the-llm/charts 2>&1 | tee push-output.txt
+          digest=$(grep '^Digest:' push-output.txt | cut -d' ' -f2)
+          if [ -z "$digest" ]; then
+            echo "::error::helm push printed no digest."
+            exit 1
+          fi
+          echo "images=[\"ghcr.io/kevin-the-llm/charts/kevin@$digest\"]" >> "$GITHUB_OUTPUT"
 
+  attest:
+    needs: publish
+    if: needs.publish.outputs.new == 'true'
+    permissions:
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+      packages: write
+    uses: kevin-the-llm/.github/.github/workflows/attest-oci.yml@69afb92683e08d2a1bfc7010305e3fa77280f734
+    with:
+      images: ${{ needs.publish.outputs.images }}
+
+  release:
+    needs: [publish, attest]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write     # to create the release and its tag
+    steps:
       - name: Create the release
-        if: steps.version.outputs.new == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.publish.outputs.version }}
         run: gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
