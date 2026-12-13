@@ -60,6 +60,7 @@ spec:
             {{- end }}
             {{- if .Values.texts.enabled }}
             - {name: KEVIN_LINKS_URL, value: {{ printf "https://%s" .Values.texts.linksHost | quote }}}
+            - {name: KEVIN_SECURE_URL, value: {{ printf "https://%s" .Values.texts.relayHost | quote }}}
             {{- end }}
             {{- if .Values.homeAssistant.enabled }}
             - {name: HA_URL, value: {{ required "homeAssistant.url is needed" .Values.homeAssistant.url | trimSuffix "/" | quote }}}

@@ -188,7 +188,7 @@ mail:
 texts:
   enabled: false
   version: "0.2.4"
-  # The secure chat relay. People type this address in the app's settings.
+  # The secure chat relay. The app finds it at /.well-known/kevin.
   relayHost: secure.example.com
   # Mail domains whose people keep a secure chat account made before Kevin
   # Texts 0.2.0, such as [example.com]. Empty = no old account is handed out.
