@@ -277,6 +277,11 @@ and every message is treated as untrusted text.
 
 ## Upgrading
 
+Chart versions come from release-please: PR titles are Conventional Commits
+(`fix:`, `feat:`, `feat!:`), and a release PR bumps `version` in
+`charts/kevin/Chart.yaml` and `charts/kevin/CHANGELOG.md`. The merge bot merges
+it with no Claude review. Do not change the chart version by hand.
+
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
