@@ -187,7 +187,7 @@ mail:
 # Kevin Texts' servers (the kevin-texts repo). Needs LibreChat too.
 texts:
   enabled: false
-  version: "0.2.4"
+  version: "0.2.6"
   # The secure chat relay. The app finds it at /.well-known/kevin.
   relayHost: secure.example.com
   # Mail domains whose people keep a secure chat account made before Kevin

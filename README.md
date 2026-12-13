@@ -284,8 +284,8 @@ another release without a new chart, set `kevinServer.version`.
 
 Nothing to change. With `texts.enabled`, `/.well-known/kevin` now lists the
 secure chat relay (`texts.relayHost`) as `secure`, so Kevin Texts turns on
-secure chat with one switch and no typed address. The errand runner lists
-it from kevin-server 0.3.6 on.
+secure chat with one switch and no typed address. The chart runs
+kevin-server 0.3.6 and Kevin Texts 0.2.6.
 
 ### From chart 0.8.2 to 0.8.3
 
