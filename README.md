@@ -119,7 +119,7 @@ upgrade, or your mail server sits on your home network, set
 
    ```sh
    helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
-     --version 0.8.2 --namespace kevin --values my-values.yaml
+     --version 0.8.3 --namespace kevin --values my-values.yaml
    ```
 
 4. Download the chat model, if the chart runs Ollama:
@@ -279,6 +279,14 @@ and every message is treated as untrusted text.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.8.2 to 0.8.3
+
+Nothing to change. The chart runs kevin-server 0.3.5, Kevin Email 0.2.1 and
+Kevin Texts 0.2.4. They have no code changes; their images and this chart
+are the first with signed SLSA build provenance. Check one with
+`gh attestation verify oci://ghcr.io/kevin-the-llm/IMAGE:VERSION --bundle-from-oci
+--repo kevin-the-llm/REPO --signer-workflow kevin-the-llm/.github/.github/workflows/attest-oci.yml`.
 
 ### From chart 0.8.1 to 0.8.2
 
