@@ -119,7 +119,7 @@ upgrade, or your mail server sits on your home network, set
 
    ```sh
    helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
-     --version 0.8.3 --namespace kevin --values my-values.yaml
+     --version 0.8.4 --namespace kevin --values my-values.yaml
    ```
 
 4. Download the chat model, if the chart runs Ollama:
@@ -279,6 +279,13 @@ and every message is treated as untrusted text.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.8.3 to 0.8.4
+
+Nothing to change. With `texts.enabled`, `/.well-known/kevin` now lists the
+secure chat relay (`texts.relayHost`) as `secure`, so Kevin Texts turns on
+secure chat with one switch and no typed address. The chart runs
+kevin-server 0.3.6 and Kevin Texts 0.2.6.
 
 ### From chart 0.8.2 to 0.8.3
 
