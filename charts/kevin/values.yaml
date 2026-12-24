@@ -132,6 +132,18 @@ comfyui:
   # Ollama's models are unloaded while a picture is made. Leave this on when
   # ComfyUI and Ollama share one graphics card.
   sharesGpuWithOllama: true
+  # The picture model: files in ComfyUI's models folders. The README has the
+  # values for FLUX.2 dev, which needs no Qwen file.
+  imageModel:
+    unet: flux-2-klein-9b.safetensors
+    textEncoder: qwen_3_8b.safetensors
+    # Empty = no LoRA.
+    lora: ""
+    steps: 4
+    # 0 = none, as klein wants it.
+    guidance: 0
+    # Seconds one job may take. The chat gives up on a picture after 300.
+    timeout: 180
 
 # Home Assistant: to-dos, Kevin's calendar, and its own house tools.
 homeAssistant:

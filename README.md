@@ -119,7 +119,7 @@ upgrade, or your mail server sits on your home network, set
 
    ```sh
    helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
-     --version 0.8.4 --namespace kevin --values my-values.yaml
+     --version 0.8.5 --namespace kevin --values my-values.yaml
    ```
 
 4. Download the chat model, if the chart runs Ollama:
@@ -194,6 +194,22 @@ in after that:
 | `vae` | `flux2-vae.safetensors` |
 | `checkpoints` | `ltx-2.3-22b-distilled-fp8.safetensors` |
 | `latent_upscale_models` | `ltx-2.3-spatial-upscaler-x2-1.1.safetensors` |
+
+To draw with FLUX.2 dev in place of klein, put its files in the same folders
+and set `comfyui.imageModel`. It is slower: about 3 minutes for four pictures
+on an RTX 3090. It needs the
+[ComfyUI-GGUF](https://github.com/city96/ComfyUI-GGUF) custom node.
+
+```yaml
+comfyui:
+  imageModel:
+    unet: flux2-dev-Q4_K_M.gguf
+    textEncoder: mistral_3_small_flux2_fp4_mixed.safetensors
+    lora: Flux_2-Turbo-LoRA_comfyui.safetensors
+    steps: 8
+    guidance: 4
+    timeout: 240
+```
 
 Only owners may make videos, because a video takes minutes of the graphics
 card.
@@ -279,6 +295,13 @@ and every message is treated as untrusted text.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.8.4 to 0.8.5
+
+Nothing to change. The new `comfyui.imageModel` picks the picture model, and
+still draws with klein 9B when you set nothing. The chart runs kevin-server
+0.3.9. Its errand runner also sets plain timers and alarms without the chat
+model.
 
 ### From chart 0.8.3 to 0.8.4
 
