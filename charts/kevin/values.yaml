@@ -199,7 +199,7 @@ mail:
 # Kevin Texts' servers (the kevin-texts repo). Needs LibreChat too.
 texts:
   enabled: false
-  version: "0.2.6"
+  version: "0.4.0"
   # The secure chat relay. The app finds it at /.well-known/kevin.
   relayHost: secure.example.com
   # Mail domains whose people keep a secure chat account made before Kevin
@@ -209,6 +209,13 @@ texts:
   linksHost: links.example.com
   ingressAnnotations: {}
   relayStorage: 2Gi
+  # A repair agent for your server that you can chat with in Kevin Texts. The
+  # agent is not part of this chart: this only lets one sign in to the relay
+  # with RELAY_BUILDER_SECRET from existingSecret.
+  builder:
+    # Whole email addresses of the people who may chat with it. Empty = off.
+    people: []
+    name: Builder
   # Lets the chat search one SMS group text, from a phone's
   # "SMS Backup & Restore" files that you sync into a volume yourself.
   groupText:

@@ -36,6 +36,13 @@ spec:
             - {name: TZ, value: {{ .Values.timeZone | quote }}}
             - {name: CHAT_URL, value: {{ include "kevin.chatUrl" . | quote }}}
             - {name: RELAY_OLD_ACCOUNT_DOMAINS, value: {{ join "," .Values.texts.oldAccountDomains | quote }}}
+            {{- if .Values.texts.builder.people }}
+            - {name: RELAY_BUILDER_PEOPLE, value: {{ join "," .Values.texts.builder.people | quote }}}
+            - {name: RELAY_BUILDER_NAME, value: {{ .Values.texts.builder.name | quote }}}
+            - name: RELAY_BUILDER_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: RELAY_BUILDER_SECRET}
+            {{- end }}
           volumeMounts:
             - {name: data, mountPath: /data}
             - {name: tmp, mountPath: /tmp}

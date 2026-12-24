@@ -3,7 +3,7 @@ name: kevin
 description: Kevin, a self-hosted AI assistant for a household
 type: application
 # The chart's own version. Bump it with every change to this folder.
-version: 0.8.5
+version: 0.8.6
 # The kevin-server release whose images this chart runs.
 appVersion: "0.3.9"
 home: https://github.com/kevin-the-llm/kevin-deploy
