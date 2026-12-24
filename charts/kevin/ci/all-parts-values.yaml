@@ -25,6 +25,8 @@ mail:
 texts:
   enabled: true
   oldAccountDomains: [example.com]
+  builder:
+    people: [ann@example.com]
   groupText:
     enabled: true
     smsClaim: sms-backups

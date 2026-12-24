@@ -85,6 +85,7 @@ upgrade, or your mail server sits on your home network, set
    | `SEARXNG_SECRET` | Web search: a random string |
    | `PUSH_TOPICS_JSON` | ntfy: each owner's topic and login (see below) |
    | `NUDGE_AGENT_ID`, `NUDGE_API_KEY` | Optional: friendlier nudge wording (see below) |
+   | `RELAY_BUILDER_SECRET` | Only with `texts.builder.people`: at least 32 random characters |
 | `KEVINMAIL_STORE_KEY` | Kevin Email: the mail store's encryption key (see below) |
 | `KEVINMAIL_LIBRECHAT_EMAIL`, `KEVINMAIL_LIBRECHAT_PASSWORD` | Optional: Kevin's own LibreChat login for mail help |
 
@@ -295,6 +296,14 @@ and every message is treated as untrusted text.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.8.5 to 0.8.6
+
+Nothing to change. The chart runs Kevin Texts 0.4.0. If you run your own
+repair agent for the server, `texts.builder.people` lets those people chat
+with it in Kevin Texts. The agent itself is not part of the chart. See
+[builder-bridge](https://github.com/kevin-the-llm/kevin-texts#readme) for how
+one connects.
 
 ### From chart 0.8.4 to 0.8.5
 
