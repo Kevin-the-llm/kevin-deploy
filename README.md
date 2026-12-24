@@ -119,7 +119,7 @@ upgrade, or your mail server sits on your home network, set
 
    ```sh
    helm install kevin oci://ghcr.io/kevin-the-llm/charts/kevin \
-     --version 0.8.4 --namespace kevin --values my-values.yaml
+     --version 0.8.5 --namespace kevin --values my-values.yaml
    ```
 
 4. Download the chat model, if the chart runs Ollama:
@@ -295,6 +295,13 @@ and every message is treated as untrusted text.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.8.4 to 0.8.5
+
+Nothing to change. The new `comfyui.imageModel` picks the picture model, and
+still draws with klein 9B when you set nothing. The chart runs kevin-server
+0.3.9. Its errand runner also sets plain timers and alarms without the chat
+model.
 
 ### From chart 0.8.3 to 0.8.4
 
