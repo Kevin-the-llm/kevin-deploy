@@ -142,6 +142,8 @@ comfyui:
     steps: 4
     # 0 = none, as klein wants it.
     guidance: 0
+    # Pictures per request, to pick the best one. Also the most one may ask for.
+    pictures: 4
     # Seconds one job may take. The chat gives up on a picture after 300.
     timeout: 180
 

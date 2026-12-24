@@ -41,6 +41,7 @@ spec:
             - {name: IMAGE_LORA, value: {{ .lora | quote }}}
             - {name: IMAGE_STEPS, value: {{ .steps | quote }}}
             - {name: IMAGE_GUIDANCE, value: {{ .guidance | quote }}}
+            - {name: IMAGE_OPTIONS, value: {{ .pictures | quote }}}
             - {name: GEN_TIMEOUT, value: {{ .timeout | quote }}}
             {{- end }}
             {{- if include "kevin.isLibrechat" . }}
