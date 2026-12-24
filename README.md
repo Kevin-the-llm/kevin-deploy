@@ -298,11 +298,15 @@ another release without a new chart, set `kevinServer.version`.
 ### From chart 0.8.8 to 0.8.9
 
 The default picture model is now FLUX.2 dev, and a request makes two pictures.
-When you set `comfyui.imageModel` yourself, nothing changes. If not, put the
-files and custom nodes from "Pictures and videos" in place first, or copy the
-old `comfyui.imageModel` block from chart 0.8.8 into your values. The chart
-runs kevin-server 0.3.13, which also moves a chat model that got stuck on the
-CPU during a picture back to the graphics card.
+Put the files and custom nodes from "Pictures and videos" in place first.
+
+To keep your old model, copy the whole `comfyui.imageModel` block from chart
+0.8.8 into your values. Helm fills each key you leave out with the new default,
+so a block with only `pictures`, for example, also moves to FLUX.2 dev.
+
+The chart runs kevin-server 0.3.13. It moves a chat model that got stuck on the
+CPU during a picture back to the graphics card, answers weather asks with a
+card, and lets a locked phone use lights, timers and other safe devices.
 
 ### From chart 0.8.7 to 0.8.8
 
