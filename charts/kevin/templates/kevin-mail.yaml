@@ -44,6 +44,9 @@ spec:
             - {name: KEVINMAIL_LIBRECHAT_URL, value: {{ include "kevin.chatUrl" . | quote }}}
             - {name: KEVINMAIL_OWNERS, value: {{ join "," .Values.mail.users | quote }}}
             - {name: KEVINMAIL_VPN_NETS, value: {{ .Values.mail.vpnNets | quote }}}
+            {{- if .Values.mail.waitForSharedGpu }}
+            - {name: KEVINMAIL_OLLAMA_URL, value: {{ include "kevin.ollamaUrl" . | quote }}}
+            {{- end }}
             - name: KEVINMAIL_STORE_KEY
               valueFrom:
                 secretKeyRef: {name: {{ .Values.existingSecret }}, key: KEVINMAIL_STORE_KEY}
