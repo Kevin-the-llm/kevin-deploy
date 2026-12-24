@@ -35,6 +35,14 @@ spec:
             - {name: OLLAMA_URL, value: {{ include "kevin.ollamaUrl" . | quote }}}
             - {name: CHECK_MODEL, value: {{ .Values.chat.model | quote }}}
             - {name: GPU_SWAP, value: {{ ternary "1" "0" .Values.comfyui.sharesGpuWithOllama | quote }}}
+            {{- with .Values.comfyui.imageModel }}
+            - {name: IMAGE_UNET, value: {{ .unet | quote }}}
+            - {name: IMAGE_TEXT_ENCODER, value: {{ .textEncoder | quote }}}
+            - {name: IMAGE_LORA, value: {{ .lora | quote }}}
+            - {name: IMAGE_STEPS, value: {{ .steps | quote }}}
+            - {name: IMAGE_GUIDANCE, value: {{ .guidance | quote }}}
+            - {name: GEN_TIMEOUT, value: {{ .timeout | quote }}}
+            {{- end }}
             {{- if include "kevin.isLibrechat" . }}
             # Edits need LibreChat's sent-picture helper; Open WebUI has none.
             - name: PICTURES_URL
