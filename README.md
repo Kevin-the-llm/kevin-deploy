@@ -190,29 +190,21 @@ in after that:
 
 | Folder | File |
 | --- | --- |
-| `diffusion_models` | `flux-2-klein-9b.safetensors` |
-| `text_encoders` | `qwen_3_8b.safetensors`, `gemma_3_12B_it_fp4_mixed.safetensors` |
+| `diffusion_models` | `flux2-dev-Q4_K_M.gguf` |
+| `text_encoders` | `mistral_3_small_flux2_fp4_mixed.safetensors`, `gemma_3_12B_it_fp4_mixed.safetensors` |
+| `loras` | `Flux_2-Turbo-LoRA_comfyui.safetensors` |
 | `vae` | `flux2-vae.safetensors` |
 | `checkpoints` | `ltx-2.3-22b-distilled-fp8.safetensors` |
 | `latent_upscale_models` | `ltx-2.3-spatial-upscaler-x2-1.1.safetensors` |
 
-To draw with FLUX.2 dev in place of klein, put its files in the same folders
-and set `comfyui.imageModel`. It is slower: on an RTX 3090,
-two pictures take about 100 seconds and four take about 3 minutes, which is as
-long as Kevin Texts waits. It needs the
-[ComfyUI-GGUF](https://github.com/city96/ComfyUI-GGUF) custom node.
+FLUX.2 dev also needs two custom nodes in ComfyUI:
+[ComfyUI-GGUF](https://github.com/city96/ComfyUI-GGUF), and with ComfyUI 0.28
+[mistral_tokenizer_fix](https://github.com/JacobFrericks/ai-home-server-infra/tree/main/comfyui-nodes/mistral_tokenizer_fix).
+That repository's `scripts/setup-flux.sh` shows where each file comes from.
 
-```yaml
-comfyui:
-  imageModel:
-    unet: flux2-dev-Q4_K_M.gguf
-    textEncoder: mistral_3_small_flux2_fp4_mixed.safetensors
-    lora: Flux_2-Turbo-LoRA_comfyui.safetensors
-    steps: 8
-    guidance: 4
-    pictures: 2
-    timeout: 240
-```
+On an RTX 3090, two pictures take about 100 seconds and four take about 3
+minutes, which is as long as Kevin Texts waits. `comfyui.imageModel` sets the
+number of pictures, and can name another model.
 
 FLUX.2 dev fills a 24 GB card, and then most of the LoRA fails to load. The
 chart's ComfyUI keeps 3 GB free when `lora` is set. Start your own ComfyUI with
@@ -303,6 +295,19 @@ and every message is treated as untrusted text.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.8.8 to 0.8.9
+
+The default picture model is now FLUX.2 dev, and a request makes two pictures.
+Put the files and custom nodes from "Pictures and videos" in place first.
+
+To keep your old model, copy the whole `comfyui.imageModel` block from chart
+0.8.8 into your values. Helm fills each key you leave out with the new default,
+so a block with only `pictures`, for example, also moves to FLUX.2 dev.
+
+The chart runs kevin-server 0.3.13. It moves a chat model that got stuck on the
+CPU during a picture back to the graphics card, answers weather asks with a
+card, and lets a locked phone use lights, timers and other safe devices.
+
 ### From chart 0.8.7 to 0.8.8
 
 Nothing to change. The new `comfyui.imageModel.pictures` sets how many
@@ -327,7 +332,7 @@ one connects.
 ### From chart 0.8.4 to 0.8.5
 
 Nothing to change. The new `comfyui.imageModel` picks the picture model, and
-still draws with klein 9B when you set nothing. The chart runs kevin-server
+keeps the model you had when you set nothing. The chart runs kevin-server
 0.3.9. Its errand runner also sets plain timers and alarms without the chat
 model.
 
