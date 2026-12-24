@@ -21,6 +21,7 @@ webSearch:
   enabled: true
 mail:
   enabled: true
+  waitForSharedGpu: true
   users: [owner-one@example.com]
 texts:
   enabled: true

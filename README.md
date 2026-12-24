@@ -297,6 +297,13 @@ and every message is treated as untrusted text.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.8.6 to 0.8.7
+
+Nothing to change. If another program takes turns with Ollama on your graphics
+card, set `mail.waitForSharedGpu: true` with Kevin Email 0.9.0 or newer. A new
+mail then does not push that program off the card. When you run your own Ollama
+(`ollama.externalUrl`), Kevin Email must be allowed to reach it.
+
 ### From chart 0.8.5 to 0.8.6
 
 Nothing to change. The chart runs Kevin Texts 0.4.0. If you run your own

@@ -194,6 +194,10 @@ mail:
   users: []
   # Your VPN's client networks, so Settings can say how a phone connected.
   vpnNets: "10.13.13.0/24"
+  # On when another program of yours takes turns with Ollama on the graphics
+  # card. While Ollama has no model in memory, Kevin's checks of new mail wait,
+  # at most 15 minutes. Needs Kevin Email 0.9.0.
+  waitForSharedGpu: false
   storage: 20Gi
 
 # Kevin Texts' servers (the kevin-texts repo). Needs LibreChat too.
