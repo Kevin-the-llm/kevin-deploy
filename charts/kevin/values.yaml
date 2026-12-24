@@ -53,6 +53,10 @@ chat:
   # Tokens Kevin may use per chat. Kept a little under Ollama's context
   # length so a reply always has room.
   maxContextTokens: 60000
+  # LibreChat only: Kevin answers an easy ask without thinking first, which is
+  # much faster. The same model sorts each ask into easy or hard. False = he
+  # always thinks. Needs a Kevin app that asks for it.
+  skipThinkingWhenEasy: true
   # Kevin's own words about who he is. The chart's default lives in
   # files/kevin-prompt.txt; put your own text here to replace it.
   prompt: ""

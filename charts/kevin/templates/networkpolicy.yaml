@@ -241,9 +241,10 @@ spec:
 {{- if .Values.ollama.enabled }}
 {{- $ollama := dict "root" . "part" "ollama" }}
 ---
-# Ollama has no login: only the chat server, the picture tool (to unload the
-# models while it draws) and the job that makes Kevin's model may call it, and
-# with mail.waitForSharedGpu Kevin Email, to see if a model is loaded.
+# Ollama has no login: only the chat server, the errand runner (to sort asks
+# into easy and hard), the picture tool (to unload the models while it draws)
+# and the job that makes Kevin's model may call it, and with
+# mail.waitForSharedGpu Kevin Email, to see if a model is loaded.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -260,6 +261,9 @@ spec:
         - podSelector:
             matchLabels:
               {{- include "kevin.selector" $chat | nindent 14 }}
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $errands | nindent 14 }}
         - podSelector:
             matchLabels:
               {{- include "kevin.selector" $images | nindent 14 }}

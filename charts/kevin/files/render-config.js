@@ -44,8 +44,8 @@ function main() {
   const lockedPrompt = `${kevinPrompt}\n\n${lockedText}`;
 
   let config = fs.readFileSync(TEMPLATE_FILE, 'utf8');
-  config = fillMarker(config, '__KEVIN_PROMPT__', kevinPrompt, 2);
-  config = fillMarker(config, '__LOCKED_PHONE_PROMPT__', lockedPrompt, 1);
+  config = fillMarker(config, '__KEVIN_PROMPT__', kevinPrompt, 3);
+  config = fillMarker(config, '__LOCKED_PHONE_PROMPT__', lockedPrompt, 2);
   config = fillMarker(config, '__MAIL_PROMPT__', mailPrompt, 1);
   fs.writeFileSync(OUTPUT_FILE, config);
 }
