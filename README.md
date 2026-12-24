@@ -295,6 +295,18 @@ and every message is treated as untrusted text.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.8.9 to 0.8.10
+
+Kevin answers easy asks without thinking first, once the Kevin app on the phone
+supports it. Set `chat.skipThinkingWhenEasy: false` to let him always think.
+
+The errand runner now gets `OLLAMA_URL` from the chart. If you set it in
+`errandRunner.extraEnv`, for `QUICK_MODEL` for example, remove it there. When
+you run your own Ollama (`ollama.externalUrl`), the errand runner must be
+allowed to reach it. Otherwise Kevin just keeps thinking.
+
+The chart runs kevin-server 0.3.14.
+
 ### From chart 0.8.8 to 0.8.9
 
 The default picture model is now FLUX.2 dev, and a request makes two pictures.

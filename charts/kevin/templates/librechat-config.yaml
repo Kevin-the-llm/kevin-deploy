@@ -167,6 +167,18 @@ data:
             modelLabel: 'Kevin'
             maxContextTokens: {{ .Values.chat.maxContextTokens }}
             promptPrefix: {{ $kevinPromptField }}
+        # The same Kevin without the thinking, for an easy ask. The Kevin app
+        # picks it after the errand runner's /api/effort says that it is one.
+        - name: 'assistant-quick'
+          label: 'Kevin, quick answers'
+          mcpServers: {{ $toolServers | toJson }}
+          preset:
+            endpoint: 'ollama'
+            model: {{ .Values.chat.model | quote }}
+            modelLabel: 'Kevin'
+            maxContextTokens: {{ .Values.chat.maxContextTokens }}
+            reasoning_effort: 'none'
+            promptPrefix: {{ $kevinPromptField }}
         # For the Kevin Texts app. Its questions hold messages other people
         # wrote, so this entry has NO tools. Never add a server to it.
         - name: 'texts-helper'
@@ -187,6 +199,17 @@ data:
             model: {{ .Values.chat.model | quote }}
             modelLabel: 'Kevin'
             maxContextTokens: {{ .Values.chat.maxContextTokens }}
+            promptPrefix: {{ $lockedPromptField }}
+        # The locked phone's Kevin without the thinking, for an easy ask. NO
+        # tools here either. Never add a server to it.
+        - name: 'locked-phone-quick'
+          label: 'Kevin on a locked phone, quick answers (no tools)'
+          preset:
+            endpoint: 'ollama'
+            model: {{ .Values.chat.model | quote }}
+            modelLabel: 'Kevin'
+            maxContextTokens: {{ .Values.chat.maxContextTokens }}
+            reasoning_effort: 'none'
             promptPrefix: {{ $lockedPromptField }}
         # For the Kevin Email app. Every question holds mail a stranger wrote,
         # so this entry has NO tools either. Never add a server to it.

@@ -47,6 +47,12 @@ spec:
             - {name: QUIET_FROM, value: {{ .Values.errandRunner.quietFrom | quote }}}
             - {name: QUIET_TO, value: {{ .Values.errandRunner.quietTo | quote }}}
             - {name: OWN_STORE_INDEX, value: {{ .Values.errandRunner.ownStoreIndex | quote }}}
+            - {name: OLLAMA_URL, value: {{ include "kevin.ollamaUrl" . | quote }}}
+            {{- if and (include "kevin.isLibrechat" .) .Values.chat.skipThinkingWhenEasy }}
+            # Always the chat's own model: another one could push it off the
+            # graphics card.
+            - {name: EFFORT_MODEL, value: {{ .Values.chat.model | quote }}}
+            {{- end }}
             # What /.well-known/kevin tells the apps: where Kevin's other
             # servers are. A part that is off is left out.
             {{- if or .Values.ingress.enabled .Values.ingress.ownIngresses }}
