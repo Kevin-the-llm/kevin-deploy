@@ -197,8 +197,9 @@ in after that:
 | `latent_upscale_models` | `ltx-2.3-spatial-upscaler-x2-1.1.safetensors` |
 
 To draw with FLUX.2 dev in place of klein, put its files in the same folders
-and set `comfyui.imageModel`. It is slower: about 3 minutes for four pictures
-on an RTX 3090. It needs the
+and set `comfyui.imageModel`. It is slower: on an RTX 3090,
+two pictures take about 100 seconds and four take about 3 minutes, which is as
+long as Kevin Texts waits. It needs the
 [ComfyUI-GGUF](https://github.com/city96/ComfyUI-GGUF) custom node.
 
 ```yaml
@@ -209,8 +210,13 @@ comfyui:
     lora: Flux_2-Turbo-LoRA_comfyui.safetensors
     steps: 8
     guidance: 4
+    pictures: 2
     timeout: 240
 ```
+
+FLUX.2 dev fills a 24 GB card, and then most of the LoRA fails to load. The
+chart's ComfyUI keeps 3 GB free when `lora` is set. Start your own ComfyUI with
+`--reserve-vram 3`.
 
 Only owners may make videos, because a video takes minutes of the graphics
 card.
@@ -296,6 +302,12 @@ and every message is treated as untrusted text.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.8.7 to 0.8.8
+
+Nothing to change. The new `comfyui.imageModel.pictures` sets how many
+pictures a request makes, and is still 4 when you set nothing. The chart runs
+kevin-server 0.3.10.
 
 ### From chart 0.8.6 to 0.8.7
 
