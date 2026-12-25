@@ -340,10 +340,10 @@ the service and the rest to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
-### From chart 0.8.10 to 0.9.0
+### From chart 0.8.12 to 0.9.0
 
 Nothing to change. Kevin Calendar is off until you set `calendar.enabled`. See
-"Kevin Calendar". The chart runs kevin-server 0.3.15.
+"Kevin Calendar". The chart runs kevin-server 0.3.16.
 
 ### From chart 0.8.9 to 0.8.10
 
