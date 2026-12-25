@@ -23,6 +23,10 @@ mail:
   enabled: true
   waitForSharedGpu: true
   users: [owner-one@example.com]
+calendar:
+  enabled: true
+  users: [owner-one@example.com]
+  homeHosts: [calendars.home.example]
 texts:
   enabled: true
   oldAccountDomains: [example.com]

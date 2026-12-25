@@ -64,6 +64,9 @@ spec:
             {{- if .Values.mail.enabled }}
             - {name: KEVIN_MAIL_URL, value: {{ printf "https://%s" .Values.mail.host | quote }}}
             {{- end }}
+            {{- if .Values.calendar.enabled }}
+            - {name: KEVIN_CALENDAR_URL, value: {{ printf "https://%s" .Values.calendar.host | quote }}}
+            {{- end }}
             {{- if .Values.texts.enabled }}
             - {name: KEVIN_LINKS_URL, value: {{ printf "https://%s" .Values.texts.linksHost | quote }}}
             - {name: KEVIN_SECURE_URL, value: {{ printf "https://%s" .Values.texts.relayHost | quote }}}

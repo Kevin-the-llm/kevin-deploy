@@ -6,6 +6,7 @@ const fs = require('fs');
 
 const TEMPLATE_FILE = '/template/librechat.yaml';
 const LOCKED_TEXT_FILE = '/template/locked-phone-prompt.txt';
+const CALENDAR_PROMPT_FILE = '/template/calendar-prompt.txt';
 const PROMPTS_DIRECTORY = '/prompts';
 const OUTPUT_FILE = '/config/librechat.yaml';
 
@@ -40,6 +41,11 @@ function main() {
     mailPrompt = kevinPrompt;
   }
 
+  let calendarPrompt = readPrompt('calendar-helper');
+  if (!calendarPrompt) {
+    calendarPrompt = fs.readFileSync(CALENDAR_PROMPT_FILE, 'utf8').trim();
+  }
+
   const lockedText = fs.readFileSync(LOCKED_TEXT_FILE, 'utf8').trim();
   const lockedPrompt = `${kevinPrompt}\n\n${lockedText}`;
 
@@ -47,6 +53,7 @@ function main() {
   config = fillMarker(config, '__KEVIN_PROMPT__', kevinPrompt, 3);
   config = fillMarker(config, '__LOCKED_PHONE_PROMPT__', lockedPrompt, 2);
   config = fillMarker(config, '__MAIL_PROMPT__', mailPrompt, 1);
+  config = fillMarker(config, '__CALENDAR_PROMPT__', calendarPrompt, 1);
   fs.writeFileSync(OUTPUT_FILE, config);
 }
 

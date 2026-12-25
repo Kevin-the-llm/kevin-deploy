@@ -2,16 +2,19 @@
 {{- $part := dict "root" . "part" "librechat" -}}
 {{- $kevinPrompt := include "kevin.prompt" . -}}
 {{- $mailPrompt := .Values.chat.mailPrompt | default $kevinPrompt | trim -}}
+{{- $calendarPrompt := .Values.chat.calendarPrompt | default (.Files.Get "files/calendar-prompt.txt") | trim -}}
 {{- $lockedText := .Files.Get "files/locked-phone-prompt.txt" | trim -}}
 {{- $lockedPrompt := printf "%s\n\n%s" $kevinPrompt $lockedText -}}
 {{- $kevinPromptField := $kevinPrompt | toJson -}}
 {{- $lockedPromptField := $lockedPrompt | toJson -}}
 {{- $mailPromptField := $mailPrompt | toJson -}}
+{{- $calendarPromptField := $calendarPrompt | toJson -}}
 {{- if .Values.chat.promptSecret }}
 {{- /* Markers that files/render-config.js fills from the Secret at start. */ -}}
 {{- $kevinPromptField = "__KEVIN_PROMPT__" -}}
 {{- $lockedPromptField = "__LOCKED_PHONE_PROMPT__" -}}
 {{- $mailPromptField = "__MAIL_PROMPT__" -}}
+{{- $calendarPromptField = "__CALENDAR_PROMPT__" -}}
 {{- end }}
 {{- $ollamaUrl := include "kevin.ollamaUrl" . -}}
 {{- $toolServers := list "memory" "errands" -}}
@@ -229,9 +232,21 @@ data:
             modelLabel: 'Kevin'
             maxContextTokens: {{ .Values.chat.maxContextTokens }}
             promptPrefix: {{ $mailPromptField }}
+        # For Kevin Calendar. An event can hold words a stranger wrote, as in a
+        # calendar from a link, so NO tools here. Never add a server to it.
+        - name: 'calendar-helper'
+          label: 'Kevin for the calendar (no tools)'
+          preset:
+            endpoint: 'ollama'
+            model: {{ .Values.chat.model | quote }}
+            modelLabel: 'Kevin'
+            maxContextTokens: {{ .Values.chat.maxContextTokens }}
+            promptPrefix: {{ $calendarPromptField }}
 {{- if .Values.chat.promptSecret }}
   locked-phone-prompt.txt: |
     {{- $lockedText | nindent 4 }}
+  calendar-prompt.txt: |
+    {{- $calendarPrompt | nindent 4 }}
   render-config.js: |
     {{- .Files.Get "files/render-config.js" | nindent 4 }}
 {{- end }}

@@ -1,0 +1,65 @@
+{{- if and .Values.calendar.enabled .Values.calendar.webApp }}
+{{- $part := dict "root" . "part" "calendar-web" -}}
+# Kevin Calendar's web app, served on the calendar host. It keeps nothing, and
+# passes only sign-in calls on to the chat server.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # The nginx image's own user.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: kevin-calendar-web
+          image: {{ include "kevin.appImage" (dict "root" . "part" "kevin-calendar-web" "version" .Values.calendar.version) }}
+          imagePullPolicy: {{ .Values.kevinServer.pullPolicy }}
+          ports: [{containerPort: 8080, name: http}]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          env:
+            - {name: KEVIN_CHAT_URL, value: {{ include "kevin.chatUrl" . | quote }}}
+            - {name: KEVIN_INGRESS_NETWORK, value: {{ .Values.calendar.ingressNetwork | quote }}}
+          # nginx writes its config here at start, from the image's template.
+          volumeMounts:
+            - {name: config, mountPath: /etc/nginx/conf.d}
+            - {name: tmp, mountPath: /tmp}
+          readinessProbe:
+            httpGet: {path: /, port: 8080}
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 64Mi}
+      volumes:
+        - name: config
+          emptyDir: {sizeLimit: 1Mi}
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $part | nindent 4 }}
+  ports:
+    - {name: http, port: 8080, targetPort: 8080}
+{{- end }}

@@ -44,7 +44,7 @@ kevinServer:
   pullPolicy: IfNotPresent
 
 # The chat server: "librechat" or "openwebui". The Kevin apps (Kevin,
-# Kevin Texts, Kevin Email) talk to LibreChat, so with Open WebUI only the
+# Kevin Texts, Kevin Email, Kevin Calendar) talk to LibreChat, so with Open WebUI only the
 # web page and the errand API are there.
 chat:
   type: librechat
@@ -62,8 +62,11 @@ chat:
   prompt: ""
   # A second prompt for the Kevin Email app. Empty = Kevin's prompt.
   mailPrompt: ""
+  # The prompt for Kevin Calendar. Empty = the one in files/calendar-prompt.txt.
+  calendarPrompt: ""
   # LibreChat only: a Secret holding the prompts instead, under the keys
-  # "assistant" and, optionally, "mail-helper". Replaces prompt and mailPrompt.
+  # "assistant" and, optionally, "mail-helper" and "calendar-helper". Replaces
+  # prompt and mailPrompt.
   promptSecret: ""
   # Change this whenever the Secret's prompts change, so LibreChat restarts
   # and reads them. They are read only at start.
@@ -206,6 +209,34 @@ mail:
   waitForSharedGpu: false
   storage: 20Gi
 
+# Kevin Calendar (the kevin-calendar repo). Needs LibreChat too. Its images have
+# their own releases.
+calendar:
+  enabled: false
+  version: "0.19.1"
+  # The web app at https://calendar.example.com.
+  webApp: true
+  # The phones reach it here. The app finds it at /.well-known/kevin.
+  host: calendar.example.com
+  # Importing a calendar file needs room for 14 MB. Set your own controller's
+  # annotation when it is not ingress-nginx.
+  ingressAnnotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 14m
+  # A path under /feeds/ is a secret, so it must not get into the ingress's log.
+  feedsIngressAnnotations:
+    nginx.ingress.kubernetes.io/enable-access-log: "false"
+  # Where the ingress's calls come from: your cluster's pod network. If it is
+  # wrong, the whole household shares one limit of sign-in tries.
+  ingressNetwork: 10.0.0.0/8
+  # Whole email addresses of the people who may use the calendar.
+  users: []
+  # Your VPN's client networks, so Settings can say how a phone connected.
+  vpnNets: "10.13.13.0/24"
+  # Hosts at home that a subscribed calendar may come from. All others must be on
+  # the internet. Needs networkPolicies.egress: false.
+  homeHosts: []
+  storage: 5Gi
+
 # Kevin Texts' servers (the kevin-texts repo). Needs LibreChat too.
 texts:
   enabled: false
@@ -250,11 +281,11 @@ networkPolicies:
   # A pod of this release that has no rule of its own accepts no calls.
   defaultDeny: true
   # Outbound limits: the database, memories, group text and Kiwix reach
-  # nothing, and mail, link previews and web search reach the internet but no
-  # address at home or in the cluster. Turn this off if mail or search stops
+  # nothing, and mail, calendar, link previews and web search reach the internet
+  # but no address at home or in the cluster. Turn this off if mail or search stops
   # working on your cluster, or if your mail server is on your home network.
   egress: true
-  # Who may scrape Kevin Email's metrics port (9100), as NetworkPolicy `from`
+  # Who may scrape Kevin Email's and Kevin Calendar's metrics port (9100), as NetworkPolicy `from`
   # entries. Empty keeps the port closed. For Prometheus in `monitoring`:
   #   - namespaceSelector:
   #       matchLabels: {kubernetes.io/metadata.name: monitoring}

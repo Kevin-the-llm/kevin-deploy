@@ -26,6 +26,7 @@ Optional, each turned on in your values:
 | ntfy | `ntfy.enabled` | Nudges and finished errands pushed to phones |
 | Web search | `webSearch.enabled` | A private SearXNG for web answers. Kevin opens only pages his search found or, with LibreChat, a person linked |
 | Kevin Email | `mail.enabled` | The mail service for the [Kevin Email](https://github.com/kevin-the-llm/kevin-email) app |
+| Kevin Calendar | `calendar.enabled` | The calendar service and website for the [Kevin Calendar](https://github.com/kevin-the-llm/kevin-calendar) app |
 | Kevin Texts | `texts.enabled` | The secure chat relay and link previews for the [Kevin Texts](https://github.com/kevin-the-llm/kevin-texts) app |
 | Group text | `texts.groupText.enabled` | Lets Kevin search one SMS group text |
 
@@ -49,14 +50,14 @@ The chart closes Kevin's pods to each other (`networkPolicies.enabled`):
   release with no rule of its own accepts nothing
   (`networkPolicies.defaultDeny`).
 - Outbound (`networkPolicies.egress`): the database, memories, group text
-  and Kiwix reach nothing. Mail, link previews and web search reach the
-  internet, but no address in your home network or cluster.
+  and Kiwix reach nothing. Mail, the calendar, link previews and web search
+  reach the internet, but no address in your home network or cluster.
 
 - Web search goes through `web-guard`, the only part that may call the search
   tool. It refuses an address Kevin wrote himself, so a web page cannot make
   him send private facts out in a link. The words of a search still go out.
-- Kevin Email's metrics port (9100) is closed unless you name who may
-  scrape it in `networkPolicies.metricsFrom`, for example your Prometheus
+- The metrics port (9100) of Kevin Email and Kevin Calendar is closed unless
+  you name who may scrape it in `networkPolicies.metricsFrom`, for example your Prometheus
   namespace.
 
 The outbound rules name address ranges, and clusters differ in how they
@@ -91,6 +92,8 @@ upgrade, or your mail server sits on your home network, set
    | `RELAY_BUILDER_SECRET` | Only with `texts.builder.people`: at least 32 random characters |
 | `KEVINMAIL_STORE_KEY` | Kevin Email: the mail store's encryption key (see below) |
 | `KEVINMAIL_LIBRECHAT_EMAIL`, `KEVINMAIL_LIBRECHAT_PASSWORD` | Optional: Kevin's own LibreChat login for mail help |
+| `KEVINCAL_STORE_KEY` | Kevin Calendar: the calendar store's encryption key (see below) |
+| `KEVINCAL_LIBRECHAT_EMAIL`, `KEVINCAL_LIBRECHAT_PASSWORD` | Optional: Kevin's own LibreChat login for calendar help |
 
 2. Write your values, for example `my-values.yaml`:
 
@@ -107,7 +110,7 @@ upgrade, or your mail server sits on your home network, set
 
    People type only `host` into the Kevin apps. The apps then read
    `https://<host>/.well-known/kevin`, which the chart serves, to learn
-   where the errands, ntfy, mail and link preview servers are. They never
+   where the errands, ntfy, mail, calendar and link preview servers are. They never
    guess a name, so each of those can be any host you own.
 
    Make every account yourself (with Open WebUI: say yes only to people
@@ -141,7 +144,7 @@ Set `chat.type` to `librechat` (the default) or `openwebui`.
 
 | | LibreChat | Open WebUI |
 | --- | --- | --- |
-| Kevin, Kevin Texts and Kevin Email apps | Yes | No: the apps talk to LibreChat |
+| Kevin, Kevin Texts, Kevin Email and Kevin Calendar apps | Yes | No: the apps talk to LibreChat |
 | Kevin's tools on the web page | On in every chat | Turn on per chat with the tools button |
 | Editing a picture you sent | Yes | No: making new pictures works |
 | Accounts | Made by hand | The first sign-up is the admin, who approves the rest |
@@ -158,7 +161,8 @@ Open WebUI support is new: please report what does not work.
 ## Your own prompt
 
 `chat.prompt` replaces Kevin's prompt, and `chat.mailPrompt` gives the Kevin
-Email app its own. Both sit in your values file. To keep a prompt out of your
+Email app its own. Kevin Calendar has a prompt of its own, which
+`chat.calendarPrompt` replaces. All of them sit in your values file. To keep a prompt out of your
 values (and out of git), put it in a Secret instead, with LibreChat:
 
 ```sh
@@ -173,7 +177,7 @@ chat:
   promptVersion: "1"
 ```
 
-`mail-helper` is optional. LibreChat reads the Secret only when it starts, so
+`mail-helper` and `calendar-helper` are optional. LibreChat reads the Secret only when it starts, so
 change `promptVersion` each time you change the prompts.
 
 ## Accounts
@@ -293,10 +297,53 @@ into a volume you make yourself, then name its claim in
 whose email addresses are in `texts.groupText.readers` may read the texts,
 and every message is treated as untrusted text.
 
+## Kevin Calendar
+
+The calendar needs LibreChat too. For example:
+
+```yaml
+calendar:
+  enabled: true
+  host: calendar.example.com
+  users: [jane.doe@example.com, sam.doe@example.com]
+```
+
+Make the store's key and keep a copy offline. Events stored with a lost key
+cannot be read:
+
+```sh
+docker run --rm ghcr.io/kevin-the-llm/kevin-calendar:0.19.1 python -m kevincal.store.crypto
+```
+
+For Kevin's help with the calendar, put a LibreChat account's login in the
+Secret as `KEVINCAL_LIBRECHAT_EMAIL` and `KEVINCAL_LIBRECHAT_PASSWORD`. It can be
+the account that Kevin Email uses. It asks through the `calendar-helper` entry,
+which has no tools.
+
+The website is on the calendar host. The ingress sends `/v1/` and `/feeds/` to
+the service and the rest to the website.
+
+- **Importing files** needs a body size of 14 MB. The default annotation sets
+  that for ingress-nginx. For another controller, set
+  `calendar.ingressAnnotations`.
+- **Secret addresses.** Anyone who has a path under `/feeds/` can read that
+  calendar. The default annotation keeps those paths out of ingress-nginx's log.
+  For another controller, set `calendar.feedsIngressAnnotations`.
+- **Sign-in limits.** Set `calendar.ingressNetwork` to your cluster's pod network
+  when that is not in `10.0.0.0/8`.
+- **Calendars from hosts at home.** Name the hosts in `calendar.homeHosts` and set
+  `networkPolicies.egress: false`, because the outbound rules close your home
+  network.
+
 ## Upgrading
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.8.12 to 0.9.0
+
+Nothing to change. Kevin Calendar is off until you set `calendar.enabled`. See
+"Kevin Calendar". The chart runs kevin-server 0.3.16.
 
 ### From chart 0.8.9 to 0.8.10
 
