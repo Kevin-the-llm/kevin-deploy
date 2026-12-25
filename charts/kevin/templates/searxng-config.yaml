@@ -1,0 +1,23 @@
+{{- if .Values.webSearch.enabled }}
+{{- $searxng := dict "root" . "part" "searxng" -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kevin.name" $searxng }}
+  labels:
+    {{- include "kevin.labels" $searxng | nindent 4 }}
+data:
+  # The secret key comes from SEARXNG_SECRET in your Secret, not this file.
+  settings.yml: |
+    use_default_settings:
+      engines:
+        # TinEye downloads the address it is asked for, so a search could open
+        # an address the web guard would refuse.
+        remove: [tineye]
+    server:
+      limiter: false
+      image_proxy: true
+    search:
+      # The search tool reads JSON. Without it SearXNG answers 403.
+      formats: [html, json]
+{{- end }}
