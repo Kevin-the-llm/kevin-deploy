@@ -16,3 +16,5 @@ for values_file in "$chart_directory"/ci/*-values.yaml; do
     helm template kevin "$chart_directory" --values "$values_file" > /dev/null
 done
 echo "The chart renders with every values file."
+
+node tests/test_pictures.js

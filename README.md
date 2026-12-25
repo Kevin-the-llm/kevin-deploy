@@ -24,7 +24,7 @@ Optional, each turned on in your values:
 | Home Assistant | `homeAssistant.enabled` | Kevin's to-dos and calendar, quick house commands, voice mode, and Home Assistant's own tools |
 | Kiwix | `kiwix.enabled` | Offline Wikipedia answers |
 | ntfy | `ntfy.enabled` | Nudges and finished errands pushed to phones |
-| Web search | `webSearch.enabled` | A private SearXNG for web answers |
+| Web search | `webSearch.enabled` | A private SearXNG for web answers. Kevin opens only pages his search found or, with LibreChat, a person linked |
 | Kevin Email | `mail.enabled` | The mail service for the [Kevin Email](https://github.com/kevin-the-llm/kevin-email) app |
 | Kevin Texts | `texts.enabled` | The secure chat relay and link previews for the [Kevin Texts](https://github.com/kevin-the-llm/kevin-texts) app |
 | Group text | `texts.groupText.enabled` | Lets Kevin search one SMS group text |
@@ -52,6 +52,9 @@ The chart closes Kevin's pods to each other (`networkPolicies.enabled`):
   and Kiwix reach nothing. Mail, link previews and web search reach the
   internet, but no address in your home network or cluster.
 
+- Web search goes through `web-guard`, the only part that may call the search
+  tool. It refuses an address Kevin wrote himself, so a web page cannot make
+  him send private facts out in a link. The words of a search still go out.
 - Kevin Email's metrics port (9100) is closed unless you name who may
   scrape it in `networkPolicies.metricsFrom`, for example your Prometheus
   namespace.

@@ -80,7 +80,7 @@ data:
         - {{ printf "%s:9600" (include "kevin.serviceHost" (dict "root" . "part" "kiwix-mcp")) | quote }}
         {{- end }}
         {{- if .Values.webSearch.enabled }}
-        - {{ printf "%s:9200" (include "kevin.serviceHost" (dict "root" . "part" "search-mcp")) | quote }}
+        - {{ printf "%s:9210" (include "kevin.serviceHost" (dict "root" . "part" "web-guard")) | quote }}
         {{- end }}
         {{- if $groupTextOn }}
         - {{ printf "%s:9700" (include "kevin.serviceHost" (dict "root" . "part" "group-text-mcp")) | quote }}
@@ -115,7 +115,8 @@ data:
           # For edits: which person and which message, so the tool gets the
           # picture sent in THIS chat. The model never names a picture.
           X-User-Id: '{{"{{"}}LIBRECHAT_USER_ID{{"}}"}}'
-          X-Message-Id: '{{"{{"}}LIBRECHAT_BODY_MESSAGEID{{"}}"}}'
+          # The parent: BODY_MESSAGEID is the reply, which is not saved yet.
+          X-Message-Id: '{{"{{"}}LIBRECHAT_BODY_PARENTMESSAGEID{{"}}"}}'
       {{- end }}
       {{- if .Values.homeAssistant.enabled }}
       home:
@@ -137,8 +138,15 @@ data:
       {{- if .Values.webSearch.enabled }}
       web:
         type: streamable-http
-        url: {{ printf "http://%s:9200/mcp" (include "kevin.serviceHost" (dict "root" . "part" "search-mcp")) | quote }}
+        url: {{ printf "http://%s:9210/mcp" (include "kevin.serviceHost" (dict "root" . "part" "web-guard")) | quote }}
         timeout: 60000
+        headers:
+          X-User-Email: '{{"{{"}}LIBRECHAT_USER_EMAIL{{"}}"}}'
+          X-MCP-Secret: '${MCP_SHARED_SECRET}'
+          # Which person and message, so the guard finds links they pasted.
+          X-User-Id: '{{"{{"}}LIBRECHAT_USER_ID{{"}}"}}'
+          # The parent: BODY_MESSAGEID is the reply, which is not saved yet.
+          X-Message-Id: '{{"{{"}}LIBRECHAT_BODY_PARENTMESSAGEID{{"}}"}}'
       {{- end }}
       {{- if $groupTextOn }}
       grouptext:

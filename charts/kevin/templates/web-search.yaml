@@ -10,7 +10,11 @@ metadata:
 data:
   # The secret key comes from SEARXNG_SECRET in your Secret, not this file.
   settings.yml: |
-    use_default_settings: true
+    use_default_settings:
+      engines:
+        # TinEye downloads the address it is asked for, so a search could open
+        # an address the web guard would refuse.
+        remove: [tineye]
     server:
       limiter: false
       image_proxy: true
