@@ -6,5 +6,7 @@ ntfy:
   baseUrl: https://ntfy.example.org
 mail:
   enabled: true
+calendar:
+  enabled: true
 texts:
   enabled: true

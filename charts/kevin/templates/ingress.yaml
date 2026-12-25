@@ -121,6 +121,82 @@ spec:
                 port: {number: 8080}
           {{- end }}
 {{- end }}
+{{- if and .Values.ingress.enabled .Values.calendar.enabled }}
+{{- $calendar := dict "root" . "part" "calendar" }}
+---
+# Kevin Calendar has its own Ingress, like Kevin Email.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "kevin.name" $calendar }}
+  labels:
+    {{- include "kevin.labels" $calendar | nindent 4 }}
+  {{- with .Values.calendar.ingressAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if .Values.ingress.className }}
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  {{- if .Values.ingress.tlsSecret }}
+  tls:
+    - hosts:
+        - {{ .Values.calendar.host }}
+      secretName: {{ .Values.ingress.tlsSecret }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.calendar.host }}
+      http:
+        paths:
+          - path: /v1/
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" $calendar }}
+                port: {number: 8080}
+          {{- if .Values.calendar.webApp }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" (dict "root" . "part" "calendar-web") }}
+                port: {number: 8080}
+          {{- end }}
+---
+# A path under /feeds/ is the secret address of a calendar. It has an Ingress of
+# its own, so its annotations can keep those paths out of the ingress's log.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "kevin.name" $calendar }}-feeds
+  labels:
+    {{- include "kevin.labels" $calendar | nindent 4 }}
+  {{- with .Values.calendar.feedsIngressAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if .Values.ingress.className }}
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  {{- if .Values.ingress.tlsSecret }}
+  tls:
+    - hosts:
+        - {{ .Values.calendar.host }}
+      secretName: {{ .Values.ingress.tlsSecret }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.calendar.host }}
+      http:
+        paths:
+          - path: /feeds/
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" $calendar }}
+                port: {number: 8080}
+{{- end }}
 {{- if and .Values.ingress.enabled .Values.texts.enabled }}
 {{- $relay := dict "root" . "part" "secure-relay" }}
 {{- $links := dict "root" . "part" "link-peek" }}

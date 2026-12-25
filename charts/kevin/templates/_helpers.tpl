@@ -24,15 +24,15 @@ app.kubernetes.io/instance: {{ .root.Release.Name }}
 {{- printf "%s/%s:%s" .root.Values.kevinServer.registry .part $version -}}
 {{- end -}}
 
-{{/* An image from Kevin Email or Kevin Texts, at the version given. */}}
+{{/* An image from Kevin Email, Kevin Calendar or Kevin Texts, at the version given. */}}
 {{- define "kevin.appImage" -}}
 {{- printf "%s/%s:%s" .root.Values.kevinServer.registry .part .version -}}
 {{- end -}}
 
-{{/* Kevin Email and Kevin Texts sign in with LibreChat logins. */}}
+{{/* Kevin Email, Kevin Calendar and Kevin Texts sign in with LibreChat logins. */}}
 {{- define "kevin.appsNeedLibrechat" -}}
-{{- if and (or .Values.mail.enabled .Values.texts.enabled) (not (include "kevin.isLibrechat" .)) -}}
-{{- fail "mail and texts need chat.type librechat" -}}
+{{- if and (or .Values.mail.enabled .Values.calendar.enabled .Values.texts.enabled) (not (include "kevin.isLibrechat" .)) -}}
+{{- fail "mail, calendar and texts need chat.type librechat" -}}
 {{- end -}}
 {{- end -}}
 
