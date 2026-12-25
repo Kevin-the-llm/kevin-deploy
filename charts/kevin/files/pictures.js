@@ -4,7 +4,9 @@
 //    chat, so Kevin can change it. The tool cannot read LibreChat's disk or
 //    database, and it should not: this helper gives out ONE picture, only to
 //    a caller with the shared secret, and only from the caller's own chat.
-// 2. Once a day it deletes the pictures people sent, and every picture in a
+// 2. It gives the web guard the links a person wrote in a chat, so Kevin can
+//    open a pasted link but not one he made up. Only links, never messages.
+// 3. Once a day it deletes the pictures people sent, and every picture in a
 //    chat that had one sent in it, when they are older than KEEP_DAYS.
 //
 // No packages of its own: Node's http module and the Mongo driver that is
@@ -56,15 +58,21 @@ function onDisk(filepath, user) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// The newest picture the person sent in the chat that `messageId` belongs to.
-// The message is normally saved before a tool runs; a short wait covers a
-// slow save. Without it, the person's newest picture of the last 30 minutes.
-async function pictureFor(user, messageId) {
+// This person's message. It is normally saved before a tool runs; a short
+// wait covers a slow save.
+async function savedMessage(user, messageId) {
   let msg = null;
   for (let i = 0; i < 6 && !msg; i++) {
     if (i) await sleep(500);
     msg = await db.collection('messages').findOne({ messageId, user });
   }
+  return msg;
+}
+
+// The newest picture the person sent in the chat that `messageId` belongs to.
+// Without the message, the person's newest picture of the last 30 minutes.
+async function pictureFor(user, messageId) {
+  const msg = await savedMessage(user, messageId);
   const where = { user, isCreatedByUser: true, 'files.0': { $exists: true } };
   if (msg && msg.conversationId) {
     where.conversationId = msg.conversationId;
@@ -79,13 +87,51 @@ async function pictureFor(user, messageId) {
   return null;
 }
 
+// "https://a.example/x" or just "a.example/x". Not the end of an email address.
+const LINK = /(?<![\w@.\/-])(?:https?:\/\/[^\s<>"]+|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[\/?][^\s<>"]*)?)/gi;
+
+// Marks that can stand right after a link and are not part of it.
+const END_MARKS = /[.,;:!?)\]}'*`"”’»…]$/;
+const MOST_MARKS = 10;
+const MOST_LINKS = 500;
+
+// The links in one text. A sentence can end right after a link, so each link is
+// also given with its last punctuation marks taken off, one by one.
+function linksIn(text) {
+  const links = [];
+  for (const found of String(text || '').match(LINK) || []) {
+    let link = /^https?:/i.test(found) ? found : 'https://' + found;
+    links.push(link);
+    for (let taken = 0; taken < MOST_MARKS && END_MARKS.test(link); taken++) {
+      link = link.slice(0, -1);
+      links.push(link);
+    }
+  }
+  return links;
+}
+
+// The links the person wrote in the chat that `messageId` belongs to. Kevin's
+// own messages never count: he could write any address there.
+async function linksFor(user, messageId) {
+  const message = await savedMessage(user, messageId);
+  if (!message || !message.conversationId) return [];
+  const written = db.collection('messages')
+    .find({ user, isCreatedByUser: true, conversationId: message.conversationId })
+    .sort({ createdAt: -1 }).limit(50);
+  const links = new Set();
+  for await (const m of written) {
+    for (const link of linksIn(m.text)) links.add(link);
+  }
+  return [...links].slice(0, MOST_LINKS);
+}
+
 async function answer(req, res) {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/health') {
     res.writeHead(200).end('ok');
     return;
   }
-  if (req.method !== 'GET' || url.pathname !== '/picture') {
+  if (req.method !== 'GET' || !['/picture', '/links'].includes(url.pathname)) {
     res.writeHead(404).end();
     return;
   }
@@ -97,6 +143,11 @@ async function answer(req, res) {
   const messageId = String(url.searchParams.get('message') || '');
   if (!/^[a-f0-9]{24}$/.test(user) || !/^[A-Za-z0-9_-]{1,64}$/.test(messageId)) {
     res.writeHead(400).end();
+    return;
+  }
+  if (url.pathname === '/links') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ links: await linksFor(user, messageId) }));
     return;
   }
   const found = await pictureFor(user, messageId);

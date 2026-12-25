@@ -14,7 +14,7 @@
 {{- $toolServers = append $toolServers (dict "id" "wikipedia" "part" "kiwix-mcp" "port" 9600 "headers" dict) -}}
 {{- end }}
 {{- if .Values.webSearch.enabled }}
-{{- $toolServers = append $toolServers (dict "id" "web" "part" "search-mcp" "port" 9200 "headers" dict) -}}
+{{- $toolServers = append $toolServers (dict "id" "web" "part" "web-guard" "port" 9210 "headers" $headers) -}}
 {{- end }}
 {{- $connections := list -}}
 {{- range $toolServers }}

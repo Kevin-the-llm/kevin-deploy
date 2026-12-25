@@ -1,0 +1,56 @@
+{{- if .Values.webSearch.enabled }}
+{{- $part := dict "root" . "part" "web-guard" -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $part | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        {{- include "kevin.podSecurity" . | nindent 8 }}
+      containers:
+        - name: web-guard
+          image: {{ include "kevin.image" $part }}
+          imagePullPolicy: {{ .Values.kevinServer.pullPolicy }}
+          ports: [{containerPort: 9210, name: mcp}]
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          env:
+            - name: SEARCH_MCP_URL
+              value: {{ printf "http://%s:9200/mcp" (include "kevin.serviceHost" (dict "root" . "part" "search-mcp")) | quote }}
+            {{- if include "kevin.isLibrechat" . }}
+            # Pasted links need LibreChat's helper; Open WebUI has none.
+            - name: LINKS_URL
+              value: {{ printf "http://%s:9800" (include "kevin.serviceHost" (dict "root" . "part" "librechat")) | quote }}
+            {{- end }}
+            {{- include "kevin.trustedSecretEnv" . | nindent 12 }}
+          readinessProbe:
+            httpGet: {path: /healthz, port: 9210}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $part }}
+  labels:
+    {{- include "kevin.labels" $part | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $part | nindent 4 }}
+  ports:
+    - {name: mcp, port: 9210, targetPort: 9210}
+{{- end }}

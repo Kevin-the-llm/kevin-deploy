@@ -69,8 +69,8 @@ spec:
       ports: [{port: 9500}]
     - ports: [{port: 9501}]
 ---
-# The chat port stays open for the ingress. LibreChat's sent-picture helper
-# answers only the picture tool.
+# The chat port stays open for the ingress. LibreChat's helper on 9800 answers
+# only the picture tool and the web guard.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -91,7 +91,14 @@ spec:
               {{- include "kevin.selector" $images | nindent 14 }}
       ports: [{port: 9800}]
     {{- end }}
-{{- range list "home-guard" "kiwix-mcp" "search-mcp" }}
+    {{- if and (include "kevin.isLibrechat" .) .Values.webSearch.enabled }}
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" (dict "root" . "part" "web-guard") | nindent 14 }}
+      ports: [{port: 9800}]
+    {{- end }}
+{{- range list "home-guard" "kiwix-mcp" "web-guard" }}
 {{- $tool := dict "root" $ "part" . }}
 ---
 # A tool server: only the chat server may call it.
@@ -301,6 +308,26 @@ spec:
 {{- end }}
 {{- if .Values.webSearch.enabled }}
 {{- $searxng := dict "root" . "part" "searxng" }}
+{{- $searchMcp := dict "root" . "part" "search-mcp" }}
+---
+# The search tool opens any address, so only the web guard may call it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $searchMcp }}
+  labels:
+    {{- include "kevin.labels" $searchMcp | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $searchMcp | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" (dict "root" . "part" "web-guard") | nindent 14 }}
+      ports: [{port: 9200}]
 ---
 # SearXNG has no login: only the search tool may call it.
 apiVersion: networking.k8s.io/v1
@@ -468,8 +495,37 @@ spec:
     {{- include "kevin.dnsLookups" . | nindent 4 }}
     {{- include "kevin.publicAddresses" . | nindent 4 }}
 {{- $searchMcpOut := dict "root" . "part" "search-mcp" }}
+{{- $webGuardOut := dict "root" . "part" "web-guard" }}
 ---
-# The search tool reads pages the chat names: SearXNG and the internet only.
+# The web guard reaches the search tool and LibreChat's helper, nothing outside.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $webGuardOut }}-egress
+  labels:
+    {{- include "kevin.labels" $webGuardOut | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $webGuardOut | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    {{- include "kevin.dnsLookups" . | nindent 4 }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $searchMcpOut | nindent 14 }}
+      ports: [{port: 9200}]
+    {{- if include "kevin.isLibrechat" . }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $chat | nindent 14 }}
+      ports: [{port: 9800}]
+    {{- end }}
+---
+# The search tool reads pages the web guard lets through: SearXNG and the
+# internet only.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
