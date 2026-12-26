@@ -96,6 +96,9 @@ data:
         type: streamable-http
         url: {{ printf "http://%s:9400/mcp" (include "kevin.serviceHost" (dict "root" . "part" "memory-mcp")) | quote }}
         timeout: 30000
+        # LibreChat adds this to the prompt of every entry that has this server.
+        # Without it the model often answers and never looks.
+        serverInstructions: {{ .Files.Get "files/memory-instructions.txt" | trim | quote }}
         headers:
           X-User-Email: '{{"{{"}}LIBRECHAT_USER_EMAIL{{"}}"}}'
           X-MCP-Secret: '${MCP_SHARED_SECRET}'
