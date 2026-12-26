@@ -90,9 +90,8 @@ mongodb:
 
 errandRunner:
   storage: 1Gi
-  # Hours of the two planned nudges.
-  nudgeHours: "6,17"
-  # The household's quiet hours: no push between these hours.
+  # The household's quiet hours: no push between these hours. Each person's
+  # morning summary comes when theirs end.
   quietFrom: 22
   quietTo: 7
   # Optional: your own F-Droid store's index-v2.json, shown before Google Play.
@@ -224,7 +223,7 @@ mail:
 # their own releases.
 calendar:
   enabled: false
-  version: "0.20.2"
+  version: "0.24.0"
   # The web app at https://calendar.example.com.
   webApp: true
   # The phones reach it here. The app finds it at /.well-known/kevin.

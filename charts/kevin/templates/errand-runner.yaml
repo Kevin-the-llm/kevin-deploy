@@ -43,7 +43,11 @@ spec:
               value: {{ printf "http://%s:9400/mcp" (include "kevin.serviceHost" $memory) | quote }}
             - name: MEMORY_READER_URL
               value: {{ printf "http://%s:9401/mcp" (include "kevin.serviceHost" $memory) | quote }}
-            - {name: NUDGE_HOURS, value: {{ .Values.errandRunner.nudgeHours | quote }}}
+            {{- if .Values.calendar.enabled }}
+            # Each person's plans for today, for their morning summary.
+            - name: CALENDAR_URL
+              value: {{ printf "http://%s:8080" (include "kevin.serviceHost" (dict "root" . "part" "calendar")) | quote }}
+            {{- end }}
             - {name: QUIET_FROM, value: {{ .Values.errandRunner.quietFrom | quote }}}
             - {name: QUIET_TO, value: {{ .Values.errandRunner.quietTo | quote }}}
             - {name: OWN_STORE_INDEX, value: {{ .Values.errandRunner.ownStoreIndex | quote }}}

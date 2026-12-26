@@ -47,6 +47,9 @@ spec:
             {{- if .Values.mail.waitForSharedGpu }}
             - {name: KEVINMAIL_OLLAMA_URL, value: {{ include "kevin.ollamaUrl" . | quote }}}
             {{- end }}
+            {{- if .Values.inbox.enabled }}
+            {{- include "kevin.inboxEnv" (dict "root" . "prefix" "KEVINMAIL") | nindent 12 }}
+            {{- end }}
             - name: KEVINMAIL_STORE_KEY
               valueFrom:
                 secretKeyRef: {name: {{ .Values.existingSecret }}, key: KEVINMAIL_STORE_KEY}

@@ -187,6 +187,16 @@ persistentVolumeClaim:
       key: MCP_TRUSTED_SECRET
 {{- end -}}
 
+{{/* How an app's service reaches the inbox, as env entries: an address and the
+shared secret. `prefix` is what the app's own settings start with. */}}
+{{- define "kevin.inboxEnv" -}}
+- name: {{ .prefix }}_INBOX_URL
+  value: {{ printf "http://%s:9650" (include "kevin.serviceHost" (dict "root" .root "part" "inbox")) | quote }}
+- name: {{ .prefix }}_INBOX_SECRET
+  valueFrom:
+    secretKeyRef: {name: {{ .root.Values.existingSecret }}, key: MCP_TRUSTED_SECRET}
+{{- end -}}
+
 {{/* Outbound rule: any address on the internet, none inside a home or cluster. */}}
 {{- define "kevin.publicAddresses" -}}
 - to:

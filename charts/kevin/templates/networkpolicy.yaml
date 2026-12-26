@@ -523,7 +523,8 @@ spec:
 {{- $fetcher := dict "root" $ "part" . }}
 ---
 # This part opens addresses that people give it. It may reach the chat server
-# (to check a login) and the internet, never the home network or other pods.
+# (to check a login), the inbox and the internet, never the home network or
+# other pods.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -542,6 +543,14 @@ spec:
             matchLabels:
               {{- include "kevin.selector" $chat | nindent 14 }}
       ports: [{port: {{ include "kevin.chatPort" $ }}}]
+    {{- if and $.Values.inbox.enabled (ne . "link-peek") }}
+    # What Kevin may read, for the people who turned that on.
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" (dict "root" $ "part" "inbox") | nindent 14 }}
+      ports: [{port: 9650}]
+    {{- end }}
     {{- if and (eq . "mail") $.Values.mail.waitForSharedGpu $.Values.ollama.enabled }}
     # Only to see if a model is loaded.
     - to:

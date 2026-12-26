@@ -44,6 +44,9 @@ spec:
             - {name: KEVINCAL_OWNERS, value: {{ join "," .Values.calendar.users | quote }}}
             - {name: KEVINCAL_VPN_NETS, value: {{ .Values.calendar.vpnNets | quote }}}
             - {name: KEVINCAL_HOST_ALLOWLIST, value: {{ join "," .Values.calendar.homeHosts | quote }}}
+            {{- if .Values.inbox.enabled }}
+            {{- include "kevin.inboxEnv" (dict "root" . "prefix" "KEVINCAL") | nindent 12 }}
+            {{- end }}
             - name: KEVINCAL_STORE_KEY
               valueFrom:
                 secretKeyRef: {name: {{ .Values.existingSecret }}, key: KEVINCAL_STORE_KEY}
