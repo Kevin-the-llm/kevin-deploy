@@ -24,7 +24,7 @@ Optional, each turned on in your values:
 | Home Assistant | `homeAssistant.enabled` | Kevin's to-dos and calendar, quick house commands, voice mode, and Home Assistant's own tools |
 | Kiwix | `kiwix.enabled` | Offline Wikipedia answers |
 | ntfy | `ntfy.enabled` | Nudges and finished errands pushed to phones |
-| Inbox | `inbox.enabled` | Kevin remembers and reminds on his own, from what people write to him |
+| Inbox | `inbox.enabled`, on by default | Kevin remembers and reminds on his own, for each person who turns it on |
 | Web search | `webSearch.enabled` | A private SearXNG for web answers. Kevin opens only pages his search found or, with LibreChat, a person linked |
 | Kevin Email | `mail.enabled` | The mail service for the [Kevin Email](https://github.com/kevin-the-llm/kevin-email) app |
 | Kevin Calendar | `calendar.enabled` | The calendar service and website for the [Kevin Calendar](https://github.com/kevin-the-llm/kevin-calendar) app |
@@ -255,16 +255,20 @@ an Open WebUI model with no tools. Put its id and an API key in the Secret as
 
 ## What Kevin reads on his own
 
-With `inbox.enabled`, the helper beside LibreChat sends what each person writes
-to Kevin to the inbox. Kevin reads it with no tools, saves lasting facts to that
-person's own memories, and sets reminders for what a plan needs.
+The inbox runs by default, and reads nothing until a person turns on "Kevin's
+memory" in an app's settings, with their own login. The helper beside LibreChat
+sends it what people write to Kevin, and it drops the words of everyone who has it
+off. Kevin reads the rest with no tools, saves lasting facts to that person's own
+memories, and sets reminders for what a plan needs. Set `inbox.enabled: false` to
+run without it.
 
-- Only what is written after you turn it on, and never Kevin's own answers.
+- Only what is written after the person turns it on, and never Kevin's own answers.
 - Chats from a locked phone, temporary chats and the helpers for mail, texts and
   the calendar stay out.
 - A message of more than 1000 letters counts as pasted: a fact in it waits for
   the person's yes.
-- Each person can turn it off with `POST /api/switches`, on `ingress.errandsHost`.
+- The switch is per person and per app: `GET` and `POST /api/switches` on
+  `ingress.errandsHost`.
 
 Give every person their own login first. List a login that several people use in
 `inbox.sharedLogins`: Kevin saves nothing on his own for it. With ingresses of
@@ -363,6 +367,13 @@ the service and the rest to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.10.2 to 0.11.0
+
+The inbox now runs by default, and Kevin's memory starts off for everybody. Each
+person turns it on in the Kevin app's settings. With ingresses of your own, send
+the inbox its paths (see "What Kevin reads on his own"). The images move to
+kevin-server 0.3.25.
 
 ### From chart 0.10.1 to 0.10.2
 
