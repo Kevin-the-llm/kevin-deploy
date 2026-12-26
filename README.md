@@ -382,6 +382,12 @@ the service and the rest to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.12.0 to 0.12.1
+
+Nothing to change. The images move to kevin-server 0.3.28, where emails, texts and
+events from other people can't set a reminder to pay something. LibreChat moves to
+0.8.9, Ollama to 0.40.26 and Kiwix to 4.0.0.
+
 ### From chart 0.11.1 to 0.12.0
 
 Remove `errandRunner.nudgeHours`: the 6 AM and 5 PM nudges are gone. Reminders come
