@@ -12,8 +12,8 @@ Always:
 - **A chat server**: LibreChat (the default, with MongoDB for its data) or
   Open WebUI. See "Choosing the chat server" below.
 - **memory-mcp**, the facts the household asks Kevin to remember.
-- **errand-runner**, for errands, nudges, weather, music, maps, the app finder,
-  timers, alarms and the Kevin app's API.
+- **errand-runner**, for errands, reminders, the morning summary, weather, music,
+  maps, the app finder, timers, alarms and the Kevin app's API.
 
 Optional, each turned on in your values:
 
@@ -263,9 +263,16 @@ off. Kevin reads the rest with no tools, saves lasting facts to that person's ow
 memories, and sets reminders for what a plan needs. Set `inbox.enabled: false` to
 run without it.
 
+Kevin Calendar, Kevin Email and Kevin Texts each have the same switch in their own
+settings, off for everyone. Their servers send him coming events and new email. The
+phone sends him new texts, only from the chats a person picks.
+
 - Only what is written after the person turns it on, and never Kevin's own answers.
-- Chats from a locked phone, temporary chats and the helpers for mail, texts and
-  the calendar stay out.
+- Chats from a locked phone, temporary chats and LibreChat's helpers for mail,
+  texts and the calendar stay out. So do secure and private text chats.
+- Of the calendar he reads the coming events once when it is turned on, never past
+  ones.
+- What other people wrote waits for the person's yes before it becomes a memory.
 - A message of more than 1000 letters counts as pasted: a fact in it waits for
   the person's yes.
 - The switch is per person and per app: `GET` and `POST /api/switches` on
@@ -374,6 +381,15 @@ the service and the rest to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.11.1 to 0.12.0
+
+Remove `errandRunner.nudgeHours`: the 6 AM and 5 PM nudges are gone. Reminders come
+at their own time, and each person gets one short morning summary when their quiet
+hours end. Kevin Calendar and Kevin Email can now send Kevin what he may remember,
+once a person turns that on in the app. The chart runs Kevin Calendar 0.24.0. Kevin
+Email needs 0.13.0 or newer, so set `mail.version` too. The images move to
+kevin-server 0.3.27, where Kevin no longer misses plans in the new year.
 
 ### From chart 0.11.0 to 0.11.1
 
