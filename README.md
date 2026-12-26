@@ -272,6 +272,9 @@ your own, send `/api/items`, `/api/switches` and `/api/held` on the errands host
 to the inbox, port 9650. An errand runner image of your own must be built on
 kevin-server 0.3.20 or later.
 
+Before you rely on it, try made-up hostile texts on your own model. This saves
+nothing: `kubectl exec deploy/kevin-inbox -- python try_reader.py`
+
 ## Kevin Email and Kevin Texts
 
 Both apps need LibreChat as the chat server: they sign in with a LibreChat
@@ -363,7 +366,7 @@ another release without a new chart, set `kevinServer.version`.
 ### From chart 0.9.1 to 0.10.0
 
 The chart can run the inbox. It is off until you set `inbox.enabled`. The images
-move to kevin-server 0.3.20.
+move to kevin-server 0.3.21.
 
 ### From chart 0.9.0 to 0.9.1
 
