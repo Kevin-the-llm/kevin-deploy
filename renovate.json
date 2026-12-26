@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "MongoDB holds the chats. Stay on the release line LibreChat itself uses: its Mongoose 8 does not support MongoDB 9.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mongo"],
+      "allowedVersions": "/^8\\.0\\./"
+    }
+  ]
+}
