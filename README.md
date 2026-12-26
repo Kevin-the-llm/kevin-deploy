@@ -269,8 +269,9 @@ person's own memories, and sets reminders for what a plan needs.
 Give every person their own login first. List a login that several people use in
 `inbox.sharedLogins`: Kevin saves nothing on his own for it. With ingresses of
 your own, send `/api/items`, `/api/switches`, `/api/held` and everything under
-`/api/memories` on the errands host to the inbox, port 9650. An errand runner image of your own must be built on
-kevin-server 0.3.20 or later.
+`/api/memories` and `/api/not-useful` on the errands host to the inbox, port
+9650. An errand runner image of your own must be built on kevin-server 0.3.20 or
+later.
 
 Before you rely on it, try made-up hostile texts on your own model. This saves
 nothing: `kubectl exec deploy/kevin-inbox -- python try_reader.py`
@@ -362,6 +363,12 @@ the service and the rest to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.10.1 to 0.10.2
+
+The images move to kevin-server 0.3.24. A person can say that a reminder Kevin set
+on his own was not useful, and he makes no more like it. With ingresses of your
+own, send `/api/not-useful` to the inbox too.
 
 ### From chart 0.10.0 to 0.10.1
 
