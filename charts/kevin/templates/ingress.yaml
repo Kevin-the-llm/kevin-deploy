@@ -59,6 +59,17 @@ spec:
     - host: {{ .Values.ingress.errandsHost }}
       http:
         paths:
+          {{- if .Values.inbox.enabled }}
+          # The inbox shares this host, so the apps need no new address.
+          {{- range list "items" "switches" "held" "memories" }}
+          - path: /api/{{ . }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" (dict "root" $ "part" "inbox") }}
+                port: {number: 9650}
+          {{- end }}
+          {{- end }}
           - path: /api/
             pathType: Prefix
             backend:

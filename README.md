@@ -24,6 +24,7 @@ Optional, each turned on in your values:
 | Home Assistant | `homeAssistant.enabled` | Kevin's to-dos and calendar, quick house commands, voice mode, and Home Assistant's own tools |
 | Kiwix | `kiwix.enabled` | Offline Wikipedia answers |
 | ntfy | `ntfy.enabled` | Nudges and finished errands pushed to phones |
+| Inbox | `inbox.enabled` | Kevin remembers and reminds on his own, from what people write to him |
 | Web search | `webSearch.enabled` | A private SearXNG for web answers. Kevin opens only pages his search found or, with LibreChat, a person linked |
 | Kevin Email | `mail.enabled` | The mail service for the [Kevin Email](https://github.com/kevin-the-llm/kevin-email) app |
 | Kevin Calendar | `calendar.enabled` | The calendar service and website for the [Kevin Calendar](https://github.com/kevin-the-llm/kevin-calendar) app |
@@ -252,6 +253,28 @@ can ask the chat server to reword them: a LibreChat agent with no tools, or
 an Open WebUI model with no tools. Put its id and an API key in the Secret as
 `NUDGE_AGENT_ID` and `NUDGE_API_KEY`. The chart does not make it yet.
 
+## What Kevin reads on his own
+
+With `inbox.enabled`, the helper beside LibreChat sends what each person writes
+to Kevin to the inbox. Kevin reads it with no tools, saves lasting facts to that
+person's own memories, and sets reminders for what a plan needs.
+
+- Only what is written after you turn it on, and never Kevin's own answers.
+- Chats from a locked phone, temporary chats and the helpers for mail, texts and
+  the calendar stay out.
+- A message of more than 1000 letters counts as pasted: a fact in it waits for
+  the person's yes.
+- Each person can turn it off with `POST /api/switches`, on `ingress.errandsHost`.
+
+Give every person their own login first. List a login that several people use in
+`inbox.sharedLogins`: Kevin saves nothing on his own for it. With ingresses of
+your own, send `/api/items`, `/api/switches`, `/api/held` and everything under
+`/api/memories` on the errands host to the inbox, port 9650. An errand runner image of your own must be built on
+kevin-server 0.3.20 or later.
+
+Before you rely on it, try made-up hostile texts on your own model. This saves
+nothing: `kubectl exec deploy/kevin-inbox -- python try_reader.py`
+
 ## Kevin Email and Kevin Texts
 
 Both apps need LibreChat as the chat server: they sign in with a LibreChat
@@ -339,6 +362,11 @@ the service and the rest to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.9.1 to 0.10.0
+
+The chart can run the inbox. It is off until you set `inbox.enabled`. The images
+move to kevin-server 0.3.22.
 
 ### From chart 0.9.0 to 0.9.1
 

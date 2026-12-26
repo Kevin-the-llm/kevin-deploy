@@ -208,7 +208,8 @@ data:
           preset:
             endpoint: 'ollama'
             model: {{ .Values.chat.model | quote }}
-            modelLabel: 'Kevin'
+            # files/chats.js knows a locked chat by this name.
+            modelLabel: 'Kevin, phone locked'
             maxContextTokens: {{ .Values.chat.maxContextTokens }}
             promptPrefix: {{ $lockedPromptField }}
         # The locked phone's Kevin without the thinking, for an easy ask. NO
@@ -218,7 +219,8 @@ data:
           preset:
             endpoint: 'ollama'
             model: {{ .Values.chat.model | quote }}
-            modelLabel: 'Kevin'
+            # files/chats.js knows a locked chat by this name.
+            modelLabel: 'Kevin, phone locked'
             maxContextTokens: {{ .Values.chat.maxContextTokens }}
             reasoning_effort: 'none'
             promptPrefix: {{ $lockedPromptField }}
@@ -262,4 +264,8 @@ metadata:
 data:
   pictures.js: |
     {{- .Files.Get "files/pictures.js" | nindent 4 }}
+  {{- if .Values.inbox.enabled }}
+  chats.js: |
+    {{- .Files.Get "files/chats.js" | nindent 4 }}
+  {{- end }}
 {{- end }}

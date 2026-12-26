@@ -18,3 +18,4 @@ done
 echo "The chart renders with every values file."
 
 node tests/test_pictures.js
+node tests/test_chats.js

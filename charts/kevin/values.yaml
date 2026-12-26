@@ -112,6 +112,16 @@ memory:
   # email at the next start. Owners are moved without being listed here.
   movePeople: []
 
+# The inbox: Kevin reads what comes in from the apps, starting with what people
+# write to him, then saves facts and sets reminders on his own. Off = he only
+# does what somebody asks. See "What Kevin reads on his own" in the README.
+inbox:
+  enabled: false
+  storage: 1Gi
+  # Whole email addresses of logins that several people use, like the one on a
+  # kitchen tablet. Kevin saves nothing on his own for them.
+  sharedLogins: []
+
 # Ollama runs the chat model. Turn it off to use one you already run.
 ollama:
   enabled: true
