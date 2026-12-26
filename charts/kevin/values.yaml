@@ -85,7 +85,7 @@ openWebui:
   storage: 5Gi
 
 mongodb:
-  image: mongo:8.0.20@sha256:098862b1339f031900ca66cf8fef799e616d6324fa41b9a263f2ec899552c1ef
+  image: mongo:9.0.9@sha256:798193aa1672bb8afd04afd2d1cca5db88e9f2f4a269215e984fbb9ecebcdee5
   storage: 10Gi
 
 errandRunner:
@@ -179,7 +179,7 @@ homeAssistant:
 # Offline Wikipedia. Put a .zim file in the volume (see the README).
 kiwix:
   enabled: false
-  image: ghcr.io/kiwix/kiwix-serve:3.8.2@sha256:e478554a9920412eeb5ce1d73f24e4b28445ebed233187cdd03c623c32be46a5
+  image: ghcr.io/kiwix/kiwix-serve:4.0.0@sha256:7fb50a2b81e5806c63393c51d5777c71f18611b099ce90695e5cb973447a4ee3
   zimFile: wikipedia.zim
   storage: 150Gi
 
