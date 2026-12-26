@@ -17,6 +17,7 @@ const conversations = [
   { conversationId: 'kevin', user: ALEX, spec: 'assistant' },
   { conversationId: 'mail', user: ALEX, spec: 'mail-helper' },
   { conversationId: 'locked', user: ALEX, spec: 'locked-phone' },
+  { conversationId: 'just-unlocked', user: ALEX, spec: 'assistant' },
   { conversationId: 'temporary', user: ALEX, spec: 'assistant', expiredAt: new Date(NOW) },
 ];
 const users = [{ _id: ALEX, email: 'alex@example.com' }];
@@ -31,6 +32,10 @@ const messages = [
   message('answer', 'kevin', 29, 'I will remember that', false),
   message('mail', 'mail', 28, 'A letter from somebody'),
   message('locked', 'locked', 27, 'Said on a locked phone'),
+  message('before-unlock', 'just-unlocked', 27, 'Said while the phone was still locked'),
+  { ...message('locked-answer', 'just-unlocked', 27, 'Hello', false), sender: 'Kevin, phone locked' },
+  { ...message('locked-answer-2', 'locked', 26, 'Hello', false), sender: 'Kevin, phone locked' },
+  message('after-unlock', 'just-unlocked', 25, 'More, after the unlock'),
   message('temporary', 'temporary', 26, 'Keep this off the record'),
   message('nobody', 'gone', 25, 'A chat that is not there'),
   message('pasted', 'kevin', 24, 'x'.repeat(2000)),
@@ -45,9 +50,13 @@ function found(wanted) {
   return list;
 }
 
+async function answerFrom({ conversationId, sender }) {
+  return messages.find((one) => one.conversationId === conversationId && one.sender === sender);
+}
+
 const db = {
   collection: (name) => {
-    if (name === 'messages') return { find: found };
+    if (name === 'messages') return { find: found, findOne: answerFrom };
     if (name === 'users') return { findOne: async (wanted) => users.find((one) => one._id === wanted._id.id) };
     return {
       findOne: async (wanted) => conversations.find((one) => one.conversationId === wanted.conversationId),

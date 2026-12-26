@@ -119,6 +119,12 @@ a whole email address: a short name would match nobody, without a word.
 {{- join "," $emails -}}
 {{- end -}}
 
+{{/* The logins that several people use, as one comma-separated list. */}}
+{{- define "kevin.sharedLogins" -}}
+{{- $emails := include "kevin.emailList" (dict "name" "inbox.sharedLogins" "list" .Values.inbox.sharedLogins) | fromYamlArray -}}
+{{- join "," $emails -}}
+{{- end -}}
+
 {{/* Everyone whose old memories move to their email: the owners and memory.movePeople. */}}
 {{- define "kevin.peopleToMove" -}}
 {{- $owners := include "kevin.emailList" (dict "name" "owners" "list" .Values.owners) | fromYamlArray -}}

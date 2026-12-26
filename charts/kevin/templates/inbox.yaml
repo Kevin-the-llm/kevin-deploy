@@ -36,7 +36,7 @@ spec:
             - {name: TZ, value: {{ .Values.timeZone | quote }}}
             - {name: CHAT_URL, value: {{ include "kevin.chatUrl" . | quote }}}
             - {name: CHAT_SERVER, value: {{ include "kevin.chatPart" . | quote }}}
-            - {name: INBOX_SHARED_LOGINS, value: {{ join "," .Values.inbox.sharedLogins | quote }}}
+            - {name: INBOX_SHARED_LOGINS, value: {{ include "kevin.sharedLogins" . | quote }}}
             - {name: OLLAMA_URL, value: {{ include "kevin.ollamaUrl" . | quote }}}
             # Always the chat's own model: another one could push it off the
             # graphics card.

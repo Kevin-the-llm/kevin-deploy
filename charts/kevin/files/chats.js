@@ -9,7 +9,9 @@
 
 const INBOX_URL = process.env.INBOX_URL || '';
 const KEVIN_ENTRIES = ['assistant', 'assistant-quick'];
-const LOCKED_ENTRIES = ['locked-phone', 'locked-phone-quick'];
+// The modelLabel of the locked phone's entries in librechat-config.yaml. LibreChat keeps it as
+// the sender of each answer, and an unlock does not change it.
+const LOCKED_SENDER = 'Kevin, phone locked';
 const MINUTE = 60 * 1000;
 // By then LibreChat has saved the whole chat, and Kevin what he was told to
 // remember in it.
@@ -26,20 +28,20 @@ const PASTED_LENGTH = 1000;
 const SPOKEN_HINT = /\s*\(Spoken conversation:[^)]*\)\s*$/;
 
 let sentUntil = null;
-const lockedChats = new Set();
 
 function ownWords(message) {
   const text = String(message.text || '').replace(SPOKEN_HINT, '');
   return text.trim().slice(0, MAX_TEXT);
 }
 
-// True for a chat with Kevin himself that is kept. One that began on a locked
-// phone stays out, also when it goes on unlocked: anyone may have begun it.
-function isKevinChat(chat) {
+// True for a chat with Kevin himself that is kept. One that was ever on a locked
+// phone stays out, also after the unlock: anyone may have written in it.
+async function isKevinChat(db, chat) {
   if (!chat || chat.expiredAt) return false;
-  if (LOCKED_ENTRIES.includes(chat.spec)) lockedChats.add(chat.conversationId);
-  if (lockedChats.has(chat.conversationId)) return false;
-  return KEVIN_ENTRIES.includes(chat.spec);
+  if (!KEVIN_ENTRIES.includes(chat.spec)) return false;
+  const lockedAnswer = await db.collection('messages')
+    .findOne({ conversationId: chat.conversationId, sender: LOCKED_SENDER });
+  return !lockedAnswer;
 }
 
 async function emailOf(db, ObjectId, user) {
@@ -86,7 +88,7 @@ async function pass(db, ObjectId, secret, log, now = Date.now()) {
     const chat = await db.collection('conversations')
       .findOne({ conversationId: message.conversationId, user: message.user });
     const text = ownWords(message);
-    if (text && isKevinChat(chat)) {
+    if (text && await isKevinChat(db, chat)) {
       const email = await emailOf(db, ObjectId, message.user);
       if (email) await send(message, text, email, secret, log);
     }
