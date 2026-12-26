@@ -312,7 +312,7 @@ Make the store's key and keep a copy offline. Events stored with a lost key
 cannot be read:
 
 ```sh
-docker run --rm ghcr.io/kevin-the-llm/kevin-calendar:0.19.1 python -m kevincal.store.crypto
+docker run --rm ghcr.io/kevin-the-llm/kevin-calendar:0.20.2 python -m kevincal.store.crypto
 ```
 
 For Kevin's help with the calendar, put a LibreChat account's login in the
@@ -339,6 +339,12 @@ the service and the rest to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.9.0 to 0.9.1
+
+Nothing to change. Kevin answers the calendar without thinking first, which
+takes a second or two. The upgrade restarts LibreChat once. The chart runs
+Kevin Calendar 0.20.2.
 
 ### From chart 0.8.12 to 0.9.0
 
