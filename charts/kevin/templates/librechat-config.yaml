@@ -234,6 +234,7 @@ data:
             promptPrefix: {{ $mailPromptField }}
         # For Kevin Calendar. An event can hold words a stranger wrote, as in a
         # calendar from a link, so NO tools here. Never add a server to it.
+        # No thinking: that took up to 3 minutes, and the calendar waits 55 s.
         - name: 'calendar-helper'
           label: 'Kevin for the calendar (no tools)'
           preset:
@@ -241,6 +242,7 @@ data:
             model: {{ .Values.chat.model | quote }}
             modelLabel: 'Kevin'
             maxContextTokens: {{ .Values.chat.maxContextTokens }}
+            reasoning_effort: 'none'
             promptPrefix: {{ $calendarPromptField }}
 {{- if .Values.chat.promptSecret }}
   locked-phone-prompt.txt: |

@@ -213,7 +213,7 @@ mail:
 # their own releases.
 calendar:
   enabled: false
-  version: "0.19.1"
+  version: "0.20.2"
   # The web app at https://calendar.example.com.
   webApp: true
   # The phones reach it here. The app finds it at /.well-known/kevin.
