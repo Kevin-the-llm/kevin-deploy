@@ -93,6 +93,7 @@ upgrade, or your mail server sits on your home network, set
    | `RELAY_BUILDER_SECRET` | Only with `texts.builder.people`: at least 32 random characters |
 | `KEVINMAIL_STORE_KEY` | Kevin Email: the mail store's encryption key (see below) |
 | `KEVINMAIL_LIBRECHAT_EMAIL`, `KEVINMAIL_LIBRECHAT_PASSWORD` | Optional: Kevin's own LibreChat login for mail help |
+| `KEVINMAIL_GOOGLE_CLIENT_ID`, `KEVINMAIL_GOOGLE_CLIENT_SECRET` | Optional: Kevin Email's own client at Google, for "Sign in with Google". Set both or none (see below) |
 | `KEVINCAL_STORE_KEY` | Kevin Calendar: the calendar store's encryption key (see below) |
 | `KEVINCAL_LIBRECHAT_EMAIL`, `KEVINCAL_LIBRECHAT_PASSWORD` | Optional: Kevin's own LibreChat login for calendar help |
 
@@ -310,6 +311,12 @@ account for Kevin and put its login in the Secret as
 `mail-helper` entry, which has no tools, because mail holds text strangers
 wrote.
 
+Gmail works with an app password. To use Google's own sign-in in the Android
+app instead, make a client at Google as Kevin Email's README says under
+[Sign in with Google](https://github.com/kevin-the-llm/kevin-email#sign-in-with-google).
+Put its ID and secret in the Secret as `KEVINMAIL_GOOGLE_CLIENT_ID` and
+`KEVINMAIL_GOOGLE_CLIENT_SECRET`, and restart the mail service.
+
 The web app is on the mail host too: open `https://mail.example.com` on a
 computer and sign in with the Kevin login. The ingress sends `/v1/` to the
 mail service and the rest to the web app, which passes sign-in on to
@@ -367,6 +374,12 @@ the service and the rest to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.11.0 to 0.11.1
+
+Nothing to change. Kevin Email can use Google's own sign-in once its two Google
+keys are in the Secret (see "Kevin Email and Kevin Texts"). It needs Kevin Email
+0.12.0 or newer, so set `mail.version` too.
 
 ### From chart 0.10.2 to 0.11.0
 
