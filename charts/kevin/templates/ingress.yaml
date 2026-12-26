@@ -61,9 +61,9 @@ spec:
         paths:
           {{- if .Values.inbox.enabled }}
           # The inbox shares this host, so the apps need no new address.
-          {{- range list "items" "switches" "held" }}
+          {{- range list "items" "switches" "held" "memories" }}
           - path: /api/{{ . }}
-            pathType: Exact
+            pathType: Prefix
             backend:
               service:
                 name: {{ include "kevin.name" (dict "root" $ "part" "inbox") }}

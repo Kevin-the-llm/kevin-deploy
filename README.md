@@ -268,8 +268,8 @@ person's own memories, and sets reminders for what a plan needs.
 
 Give every person their own login first. List a login that several people use in
 `inbox.sharedLogins`: Kevin saves nothing on his own for it. With ingresses of
-your own, send `/api/items`, `/api/switches` and `/api/held` on the errands host
-to the inbox, port 9650. An errand runner image of your own must be built on
+your own, send `/api/items`, `/api/switches`, `/api/held` and everything under
+`/api/memories` on the errands host to the inbox, port 9650. An errand runner image of your own must be built on
 kevin-server 0.3.20 or later.
 
 Before you rely on it, try made-up hostile texts on your own model. This saves
@@ -366,7 +366,7 @@ another release without a new chart, set `kevinServer.version`.
 ### From chart 0.9.1 to 0.10.0
 
 The chart can run the inbox. It is off until you set `inbox.enabled`. The images
-move to kevin-server 0.3.21.
+move to kevin-server 0.3.22.
 
 ### From chart 0.9.0 to 0.9.1
 
