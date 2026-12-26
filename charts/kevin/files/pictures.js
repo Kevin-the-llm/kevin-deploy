@@ -8,6 +8,8 @@
 //    open a pasted link but not one he made up. Only links, never messages.
 // 3. Once a day it deletes the pictures people sent, and every picture in a
 //    chat that had one sent in it, when they are older than KEEP_DAYS.
+// 4. With INBOX_URL set, it starts chats.js, which sends what people write to
+//    Kevin to the inbox.
 //
 // No packages of its own: Node's http module and the Mongo driver that is
 // already in the LibreChat image.
@@ -16,7 +18,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { MongoClient } = require('/app/node_modules/mongodb');
+const { MongoClient, ObjectId } = require('/app/node_modules/mongodb');
 
 const PORT = Number(process.env.PICTURES_PORT || 9800);
 const ROOT = process.env.PICTURES_ROOT || '/app/client/public';
@@ -226,6 +228,7 @@ async function main() {
   const run = () => clean().catch((e) => log('clean-up failed: ' + e.message));
   setTimeout(run, 60 * 1000);
   setInterval(run, DAY);
+  if (process.env.INBOX_URL) require('./chats.js').start(db, ObjectId, SECRET, log);
 }
 
 main().catch((e) => {

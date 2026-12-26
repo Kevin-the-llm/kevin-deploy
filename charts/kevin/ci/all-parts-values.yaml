@@ -7,6 +7,9 @@ ingress:
   enabled: true
   className: nginx
   tlsSecret: kevin-tls
+inbox:
+  enabled: true
+  sharedLogins: [tablet@example.com]
 comfyui:
   enabled: true
 homeAssistant:

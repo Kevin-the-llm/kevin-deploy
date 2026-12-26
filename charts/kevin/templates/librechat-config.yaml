@@ -262,4 +262,8 @@ metadata:
 data:
   pictures.js: |
     {{- .Files.Get "files/pictures.js" | nindent 4 }}
+  {{- if .Values.inbox.enabled }}
+  chats.js: |
+    {{- .Files.Get "files/chats.js" | nindent 4 }}
+  {{- end }}
 {{- end }}

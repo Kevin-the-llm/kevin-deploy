@@ -25,7 +25,8 @@ spec:
       ports: [{port: 27017}]
 {{- end }}
 ---
-# Memories: the chat server calls the tools, the errand runner reads for nudges.
+# Memories: the chat server calls the tools, the errand runner reads for nudges,
+# and the inbox adds what Kevin found.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -48,6 +49,13 @@ spec:
             matchLabels:
               {{- include "kevin.selector" $errands | nindent 14 }}
       ports: [{port: 9400}, {port: 9401}]
+    {{- if .Values.inbox.enabled }}
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" (dict "root" . "part" "inbox") | nindent 14 }}
+      ports: [{port: 9400}]
+    {{- end }}
 ---
 # The tool port is for the chat server only. The app API is open to the ingress.
 apiVersion: networking.k8s.io/v1
@@ -98,6 +106,24 @@ spec:
               {{- include "kevin.selector" (dict "root" . "part" "web-guard") | nindent 14 }}
       ports: [{port: 9800}]
     {{- end }}
+{{- if .Values.inbox.enabled }}
+{{- $inbox := dict "root" . "part" "inbox" }}
+---
+# The inbox: its one port is open for the ingress. It asks for a login itself.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $inbox }}
+  labels:
+    {{- include "kevin.labels" $inbox | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $inbox | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{port: 9650}]
+{{- end }}
 {{- range list "home-guard" "kiwix-mcp" "web-guard" }}
 {{- $tool := dict "root" $ "part" . }}
 ---
@@ -292,8 +318,8 @@ spec:
 ---
 # Ollama has no login: only the chat server, the errand runner (to sort asks
 # into easy and hard), the picture tool (to unload the models while it draws)
-# and the job that makes Kevin's model may call it, and with
-# mail.waitForSharedGpu Kevin Email, to see if a model is loaded.
+# and the job that makes Kevin's model may call it, the inbox (to read), and
+# with mail.waitForSharedGpu Kevin Email, to see if a model is loaded.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -319,6 +345,11 @@ spec:
         - podSelector:
             matchLabels:
               {{- include "kevin.selector" (dict "root" . "part" "kevin-model") | nindent 14 }}
+        {{- if .Values.inbox.enabled }}
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" (dict "root" . "part" "inbox") | nindent 14 }}
+        {{- end }}
         {{- if and .Values.mail.enabled .Values.mail.waitForSharedGpu }}
         - podSelector:
             matchLabels:
@@ -520,6 +551,45 @@ spec:
       ports: [{port: 11434}]
     {{- end }}
     {{- include "kevin.publicAddresses" $ | nindent 4 }}
+{{- end }}
+{{- if and .Values.inbox.enabled .Values.ollama.enabled }}
+{{- $inboxOut := dict "root" . "part" "inbox" }}
+---
+# The inbox holds everybody's items. It reaches Kevin's other parts, nothing
+# outside. With an Ollama elsewhere its address is not known here: no rule then.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $inboxOut }}-egress
+  labels:
+    {{- include "kevin.labels" $inboxOut | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $inboxOut | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    {{- include "kevin.dnsLookups" . | nindent 4 }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $chat | nindent 14 }}
+      ports: [{port: {{ include "kevin.chatPort" . }}}]
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $memory | nindent 14 }}
+      ports: [{port: 9400}]
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $errands | nindent 14 }}
+      ports: [{port: 9501}]
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" (dict "root" . "part" "ollama") | nindent 14 }}
+      ports: [{port: 11434}]
 {{- end }}
 {{- if .Values.webSearch.enabled }}
 {{- $searxngOut := dict "root" . "part" "searxng" }}
