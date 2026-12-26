@@ -363,6 +363,13 @@ the service and the rest to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.10.0 to 0.10.1
+
+With LibreChat, Kevin now looks at a person's memories at the start of each chat,
+also when you use prompts of your own. The first answer takes a little longer.
+The images move to kevin-server 0.3.23, which lets people add and change memories
+in the Kevin app.
+
 ### From chart 0.9.1 to 0.10.0
 
 The chart can run the inbox. It is off until you set `inbox.enabled`. The images
