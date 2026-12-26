@@ -73,7 +73,7 @@ chat:
   promptVersion: ""
 
 librechat:
-  image: librechat/librechat:v0.8.8@sha256:5b706bcee1ca154a1e2987303aaeca0eb27f97919cccee4bb604226c2f8abf61
+  image: librechat/librechat:v0.8.9@sha256:4a3967a47031c1fdba8302a6a341be7671101e40b617f7934ba25aac69fcea2b
   storage: 5Gi
   # How long a sent picture is kept before the helper deletes it.
   keepPictureDays: 30
@@ -125,7 +125,7 @@ inbox:
 # Ollama runs the chat model. Turn it off to use one you already run.
 ollama:
   enabled: true
-  image: ollama/ollama:0.40.6@sha256:265409e1d931028a8f7d5a32bcbafddd7bffbc6cc629d77efe9560adf692a5e7
+  image: ollama/ollama:0.40.26@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
   # Used when enabled is false, like http://ollama.example:11434
   externalUrl: ""
   # The context length every model loads with.
