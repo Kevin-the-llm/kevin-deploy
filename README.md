@@ -413,6 +413,12 @@ docker run --rm ghcr.io/kevin-the-llm/kevin-tasks:0.7.0 python -m kevintasks.sto
 The website is on the tasks host. The ingress sends `/v1/` to the service and the
 rest to the website.
 
+- **Kevin and the calendar.** With `tasks.enabled`, "add milk to my to-do list" and the
+  morning summary use Kevin Tasks in place of the Home Assistant list. Kevin Calendar
+  shows each person's own tasks between their events.
+- **Habitica.** Set `tasks.habiticaClient` to `<your Habitica user ID>-KevinTasks`. Each
+  person can then connect their own account in the app's settings. A repeating task
+  becomes a Daily, so a missed one costs health.
 - **Backup.** Everything is in one file, `/data/kevintasks.db`, on the volume of the
   tasks service. Add that volume to your backup.
 - **Import from Google.** Bringing in one list can take two minutes. The default
@@ -429,7 +435,8 @@ another release without a new chart, set `kevinServer.version`.
 ### From chart 0.15.0 to 0.16.0
 
 Nothing to change. Kevin Tasks, a to-do app, is off until you set `tasks.enabled`.
-See "Kevin Tasks". The images move to kevin-server 0.3.33.
+See "Kevin Tasks". The images move to kevin-server 0.3.35, and
+Kevin Calendar to 0.25.0.
 
 ### From chart 0.14.0 to 0.15.0
 

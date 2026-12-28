@@ -197,6 +197,11 @@ shared secret. `prefix` is what the app's own settings start with. */}}
     secretKeyRef: {name: {{ .root.Values.existingSecret }}, key: MCP_TRUSTED_SECRET}
 {{- end -}}
 
+{{/* Where Kevin's other parts reach Kevin Tasks. */}}
+{{- define "kevin.tasksUrl" -}}
+{{- printf "http://%s:8080" (include "kevin.serviceHost" (dict "root" . "part" "tasks")) -}}
+{{- end -}}
+
 {{/* Outbound rule: any address on the internet, none inside a home or cluster. */}}
 {{- define "kevin.publicAddresses" -}}
 - to:

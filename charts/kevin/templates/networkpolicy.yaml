@@ -568,8 +568,8 @@ spec:
 {{- $fetcher := dict "root" $ "part" . }}
 ---
 # This part opens addresses on the internet. It may reach the chat server
-# (to check a login), the inbox and the internet, never the home network or
-# other pods.
+# (to check a login), the inbox and the internet, and the calendar Kevin Tasks.
+# Never the home network or other pods.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -595,6 +595,14 @@ spec:
             matchLabels:
               {{- include "kevin.selector" (dict "root" $ "part" "inbox") | nindent 14 }}
       ports: [{port: 9650}]
+    {{- end }}
+    {{- if and (eq . "calendar") $.Values.tasks.enabled }}
+    # The person's tasks, between their events.
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" (dict "root" $ "part" "tasks") | nindent 14 }}
+      ports: [{port: 8080}]
     {{- end }}
     {{- if and (eq . "mail") $.Values.mail.waitForSharedGpu $.Values.ollama.enabled }}
     # Only to see if a model is loaded.

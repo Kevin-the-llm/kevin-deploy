@@ -47,6 +47,15 @@ spec:
             {{- if .Values.inbox.enabled }}
             {{- include "kevin.inboxEnv" (dict "root" . "prefix" "KEVINCAL") | nindent 12 }}
             {{- end }}
+            {{- if .Values.tasks.enabled }}
+            - {name: KEVINCAL_TASKS_URL, value: {{ include "kevin.tasksUrl" . | quote }}}
+            - name: KEVINCAL_TASKS_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: MCP_TRUSTED_SECRET}
+            {{- if .Values.tasks.webApp }}
+            - {name: KEVINCAL_TASKS_WEBSITE, value: {{ printf "https://%s" .Values.tasks.host | quote }}}
+            {{- end }}
+            {{- end }}
             - name: KEVINCAL_STORE_KEY
               valueFrom:
                 secretKeyRef: {name: {{ .Values.existingSecret }}, key: KEVINCAL_STORE_KEY}
