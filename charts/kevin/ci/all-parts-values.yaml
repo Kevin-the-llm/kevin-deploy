@@ -30,6 +30,7 @@ calendar:
   enabled: true
   users: [owner-one@example.com]
   homeHosts: [calendars.home.example]
+  kevinCanAct: true
 texts:
   enabled: true
   oldAccountDomains: [example.com]

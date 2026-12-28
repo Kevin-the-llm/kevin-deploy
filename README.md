@@ -362,6 +362,12 @@ Secret as `KEVINCAL_LIBRECHAT_EMAIL` and `KEVINCAL_LIBRECHAT_PASSWORD`. It can b
 the account that Kevin Email uses. It asks through the `calendar-helper` entry,
 which has no tools.
 
+With `calendar.kevinCanAct: true`, people can ask Kevin in a chat to add an event.
+The Kevin app on their phone adds it with their own login and shows a card with
+Undo. It asks first when other people see that calendar. Update the Kevin app to
+0.12.0 on every phone before you turn this on. Everybody in `calendar.users` gets
+it, and Kevin then no longer puts their events in Home Assistant's calendar.
+
 The website is on the calendar host. The ingress sends `/v1/` and `/feeds/` to
 the service and the rest to the website.
 
@@ -381,6 +387,13 @@ the service and the rest to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.12.1 to 0.13.0
+
+Nothing to change. Kevin can now add events to people's own calendars, once you set
+`calendar.kevinCanAct` (see "Kevin Calendar"). The images move to kevin-server
+0.3.30, where Kevin asks before he keeps an important fact and drops the rest. His
+own calendar in Home Assistant now refuses an event without a start time.
 
 ### From chart 0.12.0 to 0.12.1
 

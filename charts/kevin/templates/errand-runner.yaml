@@ -47,6 +47,9 @@ spec:
             # Each person's plans for today, for their morning summary.
             - name: CALENDAR_URL
               value: {{ printf "http://%s:8080" (include "kevin.serviceHost" (dict "root" . "part" "calendar")) | quote }}
+            {{- if .Values.calendar.kevinCanAct }}
+            - {name: CALENDAR_ACTION_PEOPLE, value: {{ join "," .Values.calendar.users | quote }}}
+            {{- end }}
             {{- end }}
             - {name: QUIET_FROM, value: {{ .Values.errandRunner.quietFrom | quote }}}
             - {name: QUIET_TO, value: {{ .Values.errandRunner.quietTo | quote }}}
