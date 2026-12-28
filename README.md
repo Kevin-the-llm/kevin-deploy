@@ -92,6 +92,7 @@ upgrade, or your mail server sits on your home network, set
    | `PUSH_TOPICS_JSON` | ntfy: each owner's topic and login (see below) |
    | `NUDGE_AGENT_ID`, `NUDGE_API_KEY` | Optional: friendlier nudge wording (see below) |
    | `RELAY_BUILDER_SECRET` | Only with `texts.builder.people`: at least 32 random characters |
+   | `RELAY_SECURITY_SECRET` | Only with `texts.security.people`: at least 32 random characters, not the same as the builder's |
 | `KEVINMAIL_STORE_KEY` | Kevin Email: the mail store's encryption key (see below) |
 | `KEVINMAIL_LIBRECHAT_EMAIL`, `KEVINMAIL_LIBRECHAT_PASSWORD` | Optional: Kevin's own LibreChat login for mail help |
 | `KEVINMAIL_GOOGLE_CLIENT_ID`, `KEVINMAIL_GOOGLE_CLIENT_SECRET` | Optional: Kevin Email's own client at Google, for "Sign in with Google". Set both or none (see below) |
@@ -431,6 +432,13 @@ rest to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.16.2 to 0.17.0
+
+Nothing to change. The chart runs Kevin Texts 0.10.0. If you run your own
+security agent for your devices, `texts.security.people` lets those people chat
+with it in Kevin Texts. The agent itself is not part of the chart. If you set
+`texts.version` yourself, it needs 0.10.0 or newer.
 
 ### From chart 0.16.1 to 0.16.2
 
