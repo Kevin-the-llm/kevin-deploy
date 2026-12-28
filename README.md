@@ -432,6 +432,12 @@ rest to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.16.0 to 0.16.1
+
+Nothing to change. Kevin Tasks moves to 0.8.0, which adds Habitica once you set
+`tasks.habiticaClient`. See "Kevin Tasks". If you set `tasks.version` yourself,
+Habitica needs 0.8.0 or newer.
+
 ### From chart 0.15.0 to 0.16.0
 
 Nothing to change. Kevin Tasks, a to-do app, is off until you set `tasks.enabled`.
