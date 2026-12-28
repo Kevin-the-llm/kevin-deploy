@@ -407,7 +407,7 @@ Make the store's key, put it in the Secret as `KEVINTASKS_STORE_KEY`, and keep a
 copy offline. Tasks stored with a lost key cannot be read:
 
 ```sh
-docker run --rm ghcr.io/kevin-the-llm/kevin-tasks:0.8.0 python -m kevintasks.store.crypto
+docker run --rm ghcr.io/kevin-the-llm/kevin-tasks:0.9.1 python -m kevintasks.store.crypto
 ```
 
 The website is on the tasks host. The ingress sends `/v1/` to the service and the
@@ -418,7 +418,7 @@ rest to the website.
   shows each person's own tasks between their events.
 - **Habitica.** Set `tasks.habiticaClient` to `<your Habitica user ID>-KevinTasks`. Each
   person can then connect their own account in the app's settings. A repeating task
-  becomes a Daily, so a missed one costs health.
+  becomes a Daily, so a missed one costs health. Their Habits get a tab of their own.
 - **Backup.** Everything is in one file, `/data/kevintasks.db`, on the volume of the
   tasks service. Add that volume to your backup.
 - **Import from Google.** Bringing in one list can take two minutes. The default
@@ -431,6 +431,12 @@ rest to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.16.1 to 0.16.2
+
+Nothing to change. Kevin Tasks moves to 0.9.1, which adds a tab for the Habits
+of a connected Habitica account. If you set `tasks.version` yourself, the tab
+needs 0.9.0 or newer. With an older one it says that it can't get the Habits.
 
 ### From chart 0.16.0 to 0.16.1
 
