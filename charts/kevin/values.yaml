@@ -240,6 +240,10 @@ calendar:
   ingressNetwork: 10.0.0.0/8
   # Whole email addresses of the people who may use the calendar.
   users: []
+  # true lets Kevin add events to the calendars of the people in `users`, when they
+  # ask in a chat. Their phones need the Kevin app 0.12.0 first: an older one adds
+  # nothing and shows nothing.
+  kevinCanAct: false
   # Your VPN's client networks, so Settings can say how a phone connected.
   vpnNets: "10.13.13.0/24"
   # Hosts at home that a subscribed calendar may come from. All others must be on
