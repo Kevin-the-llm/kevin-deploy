@@ -318,6 +318,12 @@ account for Kevin and put its login in the Secret as
 `mail-helper` entry, which has no tools, because mail holds text strangers
 wrote.
 
+With `mail.kevinCanAct: true`, people can ask Kevin in a chat to write or answer an
+email. A card in the Kevin app on their phone shows the whole email, and they can
+change it. Only their tap on Send sends it, with their own login. It needs Kevin Email
+0.17.1 or newer, because an older one could send an email twice. Update the Kevin app
+to 0.14.0 on every phone before you turn this on. Everybody in `mail.users` gets it.
+
 Gmail works with an app password. To use Google's own sign-in in the Android
 app instead, make a client at Google as Kevin Email's README says under
 [Sign in with Google](https://github.com/kevin-the-llm/kevin-email#sign-in-with-google).
@@ -388,6 +394,17 @@ the service and the rest to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.14.0 to 0.15.0
+
+The chart now runs Kevin Email 0.17.1 when you don't set `mail.version`. It was 0.2.1.
+An older store is brought up to date by itself at the first start, and an older Kevin
+Email can't read it after that, so back up the mail volume first. If you set
+`mail.version` yourself, there is nothing to change.
+
+Kevin can now write emails that wait for a tap on Send, once you set
+`mail.kevinCanAct` (see "Kevin Email and Kevin Texts"). The images move to
+kevin-server 0.3.32.
 
 ### From chart 0.13.0 to 0.14.0
 

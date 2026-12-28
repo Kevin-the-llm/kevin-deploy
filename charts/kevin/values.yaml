@@ -201,7 +201,7 @@ webSearch:
 # app signs in with a LibreChat login. Its images have their own releases.
 mail:
   enabled: false
-  version: "0.2.1"
+  version: "0.17.1"
   # The web app at https://mail.example.com, for reading mail on a computer.
   webApp: true
   # The phones reach it here.
@@ -211,6 +211,10 @@ mail:
   ingressAnnotations: {}
   # Whole email addresses of the people who may use mail.
   users: []
+  # true lets Kevin write emails for the people in `users`, when they ask in a
+  # chat. Nothing is sent before they tap Send in the Kevin app. Needs Kevin Email
+  # 0.17.1, and the Kevin app 0.14.0 on their phones: an older one shows nothing.
+  kevinCanAct: false
   # Your VPN's client networks, so Settings can say how a phone connected.
   vpnNets: "10.13.13.0/24"
   # On when another program of yours takes turns with Ollama on the graphics
