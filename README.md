@@ -407,7 +407,7 @@ Make the store's key, put it in the Secret as `KEVINTASKS_STORE_KEY`, and keep a
 copy offline. Tasks stored with a lost key cannot be read:
 
 ```sh
-docker run --rm ghcr.io/kevin-the-llm/kevin-tasks:0.7.0 python -m kevintasks.store.crypto
+docker run --rm ghcr.io/kevin-the-llm/kevin-tasks:0.8.0 python -m kevintasks.store.crypto
 ```
 
 The website is on the tasks host. The ingress sends `/v1/` to the service and the
@@ -431,6 +431,12 @@ rest to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.16.0 to 0.16.1
+
+Nothing to change. Kevin Tasks moves to 0.8.0, which adds Habitica once you set
+`tasks.habiticaClient`. See "Kevin Tasks". If you set `tasks.version` yourself,
+Habitica needs 0.8.0 or newer.
 
 ### From chart 0.15.0 to 0.16.0
 
