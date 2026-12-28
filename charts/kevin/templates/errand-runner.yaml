@@ -77,6 +77,9 @@ spec:
             {{- if .Values.calendar.enabled }}
             - {name: KEVIN_CALENDAR_URL, value: {{ printf "https://%s" .Values.calendar.host | quote }}}
             {{- end }}
+            {{- if .Values.tasks.enabled }}
+            - {name: KEVIN_TASKS_URL, value: {{ printf "https://%s" .Values.tasks.host | quote }}}
+            {{- end }}
             {{- if .Values.texts.enabled }}
             - {name: KEVIN_LINKS_URL, value: {{ printf "https://%s" .Values.texts.linksHost | quote }}}
             - {name: KEVIN_SECURE_URL, value: {{ printf "https://%s" .Values.texts.relayHost | quote }}}

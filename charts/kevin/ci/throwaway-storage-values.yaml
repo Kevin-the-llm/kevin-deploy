@@ -8,5 +8,7 @@ mail:
   enabled: true
 calendar:
   enabled: true
+tasks:
+  enabled: true
 texts:
   enabled: true

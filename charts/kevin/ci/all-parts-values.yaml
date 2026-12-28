@@ -32,6 +32,9 @@ calendar:
   users: [owner-one@example.com]
   homeHosts: [calendars.home.example]
   kevinCanAct: true
+tasks:
+  enabled: true
+  users: [owner-one@example.com]
 texts:
   enabled: true
   oldAccountDomains: [example.com]
