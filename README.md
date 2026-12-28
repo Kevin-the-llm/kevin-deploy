@@ -408,7 +408,7 @@ Make the store's key, put it in the Secret as `KEVINTASKS_STORE_KEY`, and keep a
 copy offline. Tasks stored with a lost key cannot be read:
 
 ```sh
-docker run --rm ghcr.io/kevin-the-llm/kevin-tasks:0.9.1 python -m kevintasks.store.crypto
+docker run --rm ghcr.io/kevin-the-llm/kevin-tasks:0.11.0 python -m kevintasks.store.crypto
 ```
 
 The website is on the tasks host. The ingress sends `/v1/` to the service and the
@@ -418,7 +418,8 @@ rest to the website.
   morning summary use Kevin Tasks in place of the Home Assistant list. Kevin Calendar
   shows each person's own tasks between their events.
 - **Habitica.** Set `tasks.habiticaClient` to `<your Habitica user ID>-KevinTasks`. Each
-  person can then connect their own account in the app's settings. A repeating task
+  person can then log in with their own Habitica username and password in the app's
+  settings. The server keeps the API token it gets, not the password. A repeating task
   becomes a Daily, so a missed one costs health. Their Habits get a tab of their own.
 - **Backup.** Everything is in one file, `/data/kevintasks.db`, on the volume of the
   tasks service. Add that volume to your backup.
@@ -432,6 +433,12 @@ rest to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.17.0 to 0.17.1
+
+Nothing to change. Kevin Tasks moves to 0.11.0, where a person connects Habitica
+with their username and password. If you set `tasks.version` yourself, that needs
+0.11.0 or newer. With an older one the app asks for an API token instead.
 
 ### From chart 0.16.2 to 0.17.0
 
