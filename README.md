@@ -404,8 +404,7 @@ Email can't read it after that, so back up the mail volume first. If you set
 
 Kevin can now write emails that wait for a tap on Send, once you set
 `mail.kevinCanAct` (see "Kevin Email and Kevin Texts"). The images move to
-kevin-server 0.3.32. If you replaced Kevin's prompt with your own, tell him in it that
-he can write an email but never sends one.
+kevin-server 0.3.32.
 
 ### From chart 0.13.0 to 0.14.0
 
