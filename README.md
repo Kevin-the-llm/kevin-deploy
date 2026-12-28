@@ -407,7 +407,7 @@ Make the store's key, put it in the Secret as `KEVINTASKS_STORE_KEY`, and keep a
 copy offline. Tasks stored with a lost key cannot be read:
 
 ```sh
-docker run --rm ghcr.io/kevin-the-llm/kevin-tasks:0.7.0 python -m kevintasks.store.crypto
+docker run --rm ghcr.io/kevin-the-llm/kevin-tasks:0.8.0 python -m kevintasks.store.crypto
 ```
 
 The website is on the tasks host. The ingress sends `/v1/` to the service and the
