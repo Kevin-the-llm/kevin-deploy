@@ -44,7 +44,7 @@ kevinServer:
   pullPolicy: IfNotPresent
 
 # The chat server: "librechat" or "openwebui". The Kevin apps (Kevin,
-# Kevin Texts, Kevin Email, Kevin Calendar) talk to LibreChat, so with Open WebUI only the
+# Kevin Texts, Kevin Email, Kevin Calendar, Kevin Tasks) talk to LibreChat, so with Open WebUI only the
 # web page and the errand API are there.
 chat:
   type: librechat
@@ -227,7 +227,7 @@ mail:
 # their own releases.
 calendar:
   enabled: false
-  version: "0.24.0"
+  version: "0.25.0"
   # The web app at https://calendar.example.com.
   webApp: true
   # The phones reach it here. The app finds it at /.well-known/kevin.
@@ -254,6 +254,32 @@ calendar:
   # the internet. Needs networkPolicies.egress: false.
   homeHosts: []
   storage: 5Gi
+
+# Kevin Tasks (the kevin-tasks repo), a to-do app. Needs LibreChat too. Its images
+# have their own releases.
+tasks:
+  enabled: false
+  version: "0.7.0"
+  # The web app at https://tasks.example.com.
+  webApp: true
+  # The phones reach it here. The app finds it at /.well-known/kevin.
+  host: tasks.example.com
+  # Bringing in one list from Google can take two minutes. Set your own
+  # controller's annotations when it is not ingress-nginx.
+  ingressAnnotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 2m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "150"
+  # Where the ingress's calls come from: your cluster's pod network. If it is
+  # wrong, the whole household shares one limit of sign-in tries.
+  ingressNetwork: 10.0.0.0/8
+  # Whole email addresses of the people who may use the app.
+  users: []
+  # Your VPN's client networks, so the app can say how a phone connected.
+  vpnNets: "10.13.13.0/24"
+  # Turns on Habitica in the app: "<your Habitica user ID>-KevinTasks". Habitica asks
+  # every program for the user ID of who runs it. Empty leaves Habitica out.
+  habiticaClient: ""
+  storage: 2Gi
 
 # Kevin Texts' servers (the kevin-texts repo). Needs LibreChat too.
 texts:
@@ -299,12 +325,12 @@ networkPolicies:
   # A pod of this release that has no rule of its own accepts no calls.
   defaultDeny: true
   # Outbound limits: the database, memories, group text and Kiwix reach
-  # nothing, and mail, calendar, link previews and web search reach the internet
+  # nothing, and mail, calendar, tasks, link previews and web search reach the internet
   # but no address at home or in the cluster. Turn this off if mail or search stops
   # working on your cluster, or if your mail server is on your home network.
   egress: true
-  # Who may scrape Kevin Email's and Kevin Calendar's metrics port (9100), as NetworkPolicy `from`
-  # entries. Empty keeps the port closed. For Prometheus in `monitoring`:
+  # Who may scrape Kevin Email's, Kevin Calendar's and Kevin Tasks' metrics port (9100),
+  # as NetworkPolicy `from` entries. Empty keeps the port closed. For Prometheus in `monitoring`:
   #   - namespaceSelector:
   #       matchLabels: {kubernetes.io/metadata.name: monitoring}
   metricsFrom: []

@@ -32,6 +32,10 @@ calendar:
   users: [owner-one@example.com]
   homeHosts: [calendars.home.example]
   kevinCanAct: true
+tasks:
+  enabled: true
+  users: [owner-one@example.com]
+  habiticaClient: 00000000-0000-4000-8000-000000000000-KevinTasks
 texts:
   enabled: true
   oldAccountDomains: [example.com]

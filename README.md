@@ -28,6 +28,7 @@ Optional, each turned on in your values:
 | Web search | `webSearch.enabled` | A private SearXNG for web answers. Kevin opens only pages his search found or, with LibreChat, a person linked |
 | Kevin Email | `mail.enabled` | The mail service for the [Kevin Email](https://github.com/kevin-the-llm/kevin-email) app |
 | Kevin Calendar | `calendar.enabled` | The calendar service and website for the [Kevin Calendar](https://github.com/kevin-the-llm/kevin-calendar) app |
+| Kevin Tasks | `tasks.enabled` | The service and website for [Kevin Tasks](https://github.com/kevin-the-llm/kevin-tasks), a to-do app |
 | Kevin Texts | `texts.enabled` | The secure chat relay and link previews for the [Kevin Texts](https://github.com/kevin-the-llm/kevin-texts) app |
 | Group text | `texts.groupText.enabled` | Lets Kevin search one SMS group text |
 
@@ -51,13 +52,13 @@ The chart closes Kevin's pods to each other (`networkPolicies.enabled`):
   release with no rule of its own accepts nothing
   (`networkPolicies.defaultDeny`).
 - Outbound (`networkPolicies.egress`): the database, memories, group text
-  and Kiwix reach nothing. Mail, the calendar, link previews and web search
+  and Kiwix reach nothing. Mail, the calendar, tasks, link previews and web search
   reach the internet, but no address in your home network or cluster.
 
 - Web search goes through `web-guard`, the only part that may call the search
   tool. It refuses an address Kevin wrote himself, so a web page cannot make
   him send private facts out in a link. The words of a search still go out.
-- The metrics port (9100) of Kevin Email and Kevin Calendar is closed unless
+- The metrics port (9100) of Kevin Email, Kevin Calendar and Kevin Tasks is closed unless
   you name who may scrape it in `networkPolicies.metricsFrom`, for example your Prometheus
   namespace.
 
@@ -96,6 +97,7 @@ upgrade, or your mail server sits on your home network, set
 | `KEVINMAIL_GOOGLE_CLIENT_ID`, `KEVINMAIL_GOOGLE_CLIENT_SECRET` | Optional: Kevin Email's own client at Google, for "Sign in with Google". Set both or none (see below) |
 | `KEVINCAL_STORE_KEY` | Kevin Calendar: the calendar store's encryption key (see below) |
 | `KEVINCAL_LIBRECHAT_EMAIL`, `KEVINCAL_LIBRECHAT_PASSWORD` | Optional: Kevin's own LibreChat login for calendar help |
+| `KEVINTASKS_STORE_KEY` | Kevin Tasks: the store's encryption key (see below) |
 
 2. Write your values, for example `my-values.yaml`:
 
@@ -112,7 +114,7 @@ upgrade, or your mail server sits on your home network, set
 
    People type only `host` into the Kevin apps. The apps then read
    `https://<host>/.well-known/kevin`, which the chart serves, to learn
-   where the errands, ntfy, mail, calendar and link preview servers are. They never
+   where the errands, ntfy, mail, calendar, tasks and link preview servers are. They never
    guess a name, so each of those can be any host you own.
 
    Make every account yourself (with Open WebUI: say yes only to people
@@ -146,7 +148,7 @@ Set `chat.type` to `librechat` (the default) or `openwebui`.
 
 | | LibreChat | Open WebUI |
 | --- | --- | --- |
-| Kevin, Kevin Texts, Kevin Email and Kevin Calendar apps | Yes | No: the apps talk to LibreChat |
+| Kevin, Kevin Texts, Kevin Email, Kevin Calendar and Kevin Tasks apps | Yes | No: the apps talk to LibreChat |
 | Kevin's tools on the web page | On in every chat | Turn on per chat with the tools button |
 | Editing a picture you sent | Yes | No: making new pictures works |
 | Accounts | Made by hand | The first sign-up is the admin, who approves the rest |
@@ -390,10 +392,51 @@ the service and the rest to the website.
   `networkPolicies.egress: false`, because the outbound rules close your home
   network.
 
+## Kevin Tasks
+
+The to-do app needs LibreChat too. For example:
+
+```yaml
+tasks:
+  enabled: true
+  host: tasks.example.com
+  users: [jane.doe@example.com, sam.doe@example.com]
+```
+
+Make the store's key, put it in the Secret as `KEVINTASKS_STORE_KEY`, and keep a
+copy offline. Tasks stored with a lost key cannot be read:
+
+```sh
+docker run --rm ghcr.io/kevin-the-llm/kevin-tasks:0.7.0 python -m kevintasks.store.crypto
+```
+
+The website is on the tasks host. The ingress sends `/v1/` to the service and the
+rest to the website.
+
+- **Kevin and the calendar.** With `tasks.enabled`, "add milk to my to-do list" and the
+  morning summary use Kevin Tasks in place of the Home Assistant list. Kevin Calendar
+  shows each person's own tasks between their events.
+- **Habitica.** Set `tasks.habiticaClient` to `<your Habitica user ID>-KevinTasks`. Each
+  person can then connect their own account in the app's settings. A repeating task
+  becomes a Daily, so a missed one costs health.
+- **Backup.** Everything is in one file, `/data/kevintasks.db`, on the volume of the
+  tasks service. Add that volume to your backup.
+- **Import from Google.** Bringing in one list can take two minutes. The default
+  annotation lets ingress-nginx wait that long. For another controller, set
+  `tasks.ingressAnnotations`.
+- **Sign-in limits.** Set `tasks.ingressNetwork` to your cluster's pod network when
+  that is not in `10.0.0.0/8`.
+
 ## Upgrading
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.15.0 to 0.16.0
+
+Nothing to change. Kevin Tasks, a to-do app, is off until you set `tasks.enabled`.
+See "Kevin Tasks". The images move to kevin-server 0.3.35, and
+Kevin Calendar to 0.25.0.
 
 ### From chart 0.14.0 to 0.15.0
 

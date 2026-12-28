@@ -270,6 +270,48 @@ spec:
     - ports: [{port: 8080}]
 {{- end }}
 {{- end }}
+{{- if .Values.tasks.enabled }}
+{{- $tasks := dict "root" . "part" "tasks" }}
+---
+# Kevin Tasks: the app API is open, for the ingress. The metrics port is open
+# only to networkPolicies.metricsFrom.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $tasks }}
+  labels:
+    {{- include "kevin.labels" $tasks | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $tasks | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{port: 8080}]
+    {{- with .Values.networkPolicies.metricsFrom }}
+    - from:
+        {{- toYaml . | nindent 8 }}
+      ports: [{port: 9100}]
+    {{- end }}
+{{- if .Values.tasks.webApp }}
+{{- $tasksWeb := dict "root" . "part" "tasks-web" }}
+---
+# Kevin Tasks's web app: static files for the ingress.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $tasksWeb }}
+  labels:
+    {{- include "kevin.labels" $tasksWeb | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $tasksWeb | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{port: 8080}]
+{{- end }}
+{{- end }}
 {{- if .Values.texts.enabled }}
 {{- range list (list "secure-relay" 9800) (list "link-peek" 9910) }}
 {{- $texts := dict "root" $ "part" (index . 0) }}
@@ -519,12 +561,15 @@ spec:
 {{- if .Values.calendar.enabled }}
 {{- $fetchers = append $fetchers "calendar" }}
 {{- end }}
+{{- if .Values.tasks.enabled }}
+{{- $fetchers = append $fetchers "tasks" }}
+{{- end }}
 {{- range $fetchers }}
 {{- $fetcher := dict "root" $ "part" . }}
 ---
-# This part opens addresses that people give it. It may reach the chat server
-# (to check a login), the inbox and the internet, never the home network or
-# other pods.
+# This part opens addresses on the internet. It may reach the chat server
+# (to check a login), the inbox and the internet, and the calendar Kevin Tasks.
+# Never the home network or other pods.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -543,13 +588,21 @@ spec:
             matchLabels:
               {{- include "kevin.selector" $chat | nindent 14 }}
       ports: [{port: {{ include "kevin.chatPort" $ }}}]
-    {{- if and $.Values.inbox.enabled (ne . "link-peek") }}
+    {{- if and $.Values.inbox.enabled (ne . "link-peek") (ne . "tasks") }}
     # What Kevin may read, for the people who turned that on.
     - to:
         - podSelector:
             matchLabels:
               {{- include "kevin.selector" (dict "root" $ "part" "inbox") | nindent 14 }}
       ports: [{port: 9650}]
+    {{- end }}
+    {{- if and (eq . "calendar") $.Values.tasks.enabled }}
+    # The person's tasks, between their events.
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" (dict "root" $ "part" "tasks") | nindent 14 }}
+      ports: [{port: 8080}]
     {{- end }}
     {{- if and (eq . "mail") $.Values.mail.waitForSharedGpu $.Values.ollama.enabled }}
     # Only to see if a model is loaded.

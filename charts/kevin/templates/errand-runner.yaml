@@ -51,6 +51,10 @@ spec:
             - {name: CALENDAR_ACTION_PEOPLE, value: {{ join "," .Values.calendar.users | quote }}}
             {{- end }}
             {{- end }}
+            {{- if .Values.tasks.enabled }}
+            # "Add milk to my to-do list" then goes to Kevin Tasks, not to Home Assistant.
+            - {name: TASKS_URL, value: {{ include "kevin.tasksUrl" . | quote }}}
+            {{- end }}
             {{- if and .Values.mail.enabled .Values.mail.kevinCanAct }}
             - {name: MAIL_ACTION_PEOPLE, value: {{ join "," .Values.mail.users | quote }}}
             {{- end }}
@@ -76,6 +80,9 @@ spec:
             {{- end }}
             {{- if .Values.calendar.enabled }}
             - {name: KEVIN_CALENDAR_URL, value: {{ printf "https://%s" .Values.calendar.host | quote }}}
+            {{- end }}
+            {{- if .Values.tasks.enabled }}
+            - {name: KEVIN_TASKS_URL, value: {{ printf "https://%s" .Values.tasks.host | quote }}}
             {{- end }}
             {{- if .Values.texts.enabled }}
             - {name: KEVIN_LINKS_URL, value: {{ printf "https://%s" .Values.texts.linksHost | quote }}}

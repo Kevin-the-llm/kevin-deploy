@@ -208,6 +208,49 @@ spec:
                 name: {{ include "kevin.name" $calendar }}
                 port: {number: 8080}
 {{- end }}
+{{- if and .Values.ingress.enabled .Values.tasks.enabled }}
+{{- $tasks := dict "root" . "part" "tasks" }}
+---
+# Kevin Tasks has its own Ingress, like Kevin Email.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "kevin.name" $tasks }}
+  labels:
+    {{- include "kevin.labels" $tasks | nindent 4 }}
+  {{- with .Values.tasks.ingressAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if .Values.ingress.className }}
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  {{- if .Values.ingress.tlsSecret }}
+  tls:
+    - hosts:
+        - {{ .Values.tasks.host }}
+      secretName: {{ .Values.ingress.tlsSecret }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.tasks.host }}
+      http:
+        paths:
+          - path: /v1/
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" $tasks }}
+                port: {number: 8080}
+          {{- if .Values.tasks.webApp }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" (dict "root" . "part" "tasks-web") }}
+                port: {number: 8080}
+          {{- end }}
+{{- end }}
 {{- if and .Values.ingress.enabled .Values.texts.enabled }}
 {{- $relay := dict "root" . "part" "secure-relay" }}
 {{- $links := dict "root" . "part" "link-peek" }}

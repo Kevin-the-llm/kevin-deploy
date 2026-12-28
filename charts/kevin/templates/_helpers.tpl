@@ -24,15 +24,15 @@ app.kubernetes.io/instance: {{ .root.Release.Name }}
 {{- printf "%s/%s:%s" .root.Values.kevinServer.registry .part $version -}}
 {{- end -}}
 
-{{/* An image from Kevin Email, Kevin Calendar or Kevin Texts, at the version given. */}}
+{{/* An image from Kevin Email, Kevin Calendar, Kevin Tasks or Kevin Texts, at the version given. */}}
 {{- define "kevin.appImage" -}}
 {{- printf "%s/%s:%s" .root.Values.kevinServer.registry .part .version -}}
 {{- end -}}
 
-{{/* Kevin Email, Kevin Calendar and Kevin Texts sign in with LibreChat logins. */}}
+{{/* Kevin Email, Kevin Calendar, Kevin Tasks and Kevin Texts sign in with LibreChat logins. */}}
 {{- define "kevin.appsNeedLibrechat" -}}
-{{- if and (or .Values.mail.enabled .Values.calendar.enabled .Values.texts.enabled) (not (include "kevin.isLibrechat" .)) -}}
-{{- fail "mail, calendar and texts need chat.type librechat" -}}
+{{- if and (or .Values.mail.enabled .Values.calendar.enabled .Values.tasks.enabled .Values.texts.enabled) (not (include "kevin.isLibrechat" .)) -}}
+{{- fail "mail, calendar, tasks and texts need chat.type librechat" -}}
 {{- end -}}
 {{- end -}}
 
@@ -195,6 +195,11 @@ shared secret. `prefix` is what the app's own settings start with. */}}
 - name: {{ .prefix }}_INBOX_SECRET
   valueFrom:
     secretKeyRef: {name: {{ .root.Values.existingSecret }}, key: MCP_TRUSTED_SECRET}
+{{- end -}}
+
+{{/* Where Kevin's other parts reach Kevin Tasks. */}}
+{{- define "kevin.tasksUrl" -}}
+{{- printf "http://%s:8080" (include "kevin.serviceHost" (dict "root" . "part" "tasks")) -}}
 {{- end -}}
 
 {{/* Outbound rule: any address on the internet, none inside a home or cluster. */}}
