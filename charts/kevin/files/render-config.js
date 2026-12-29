@@ -10,6 +10,9 @@ const CALENDAR_PROMPT_FILE = '/template/calendar-prompt.txt';
 const PROMPTS_DIRECTORY = '/prompts';
 const OUTPUT_FILE = '/config/librechat.yaml';
 
+// LibreChat fills in the date for each message, in the pod's time zone.
+const TODAY_LINE = 'Today is {{current_date}}. Work out every date and year from this.';
+
 /** Reads one prompt from the Secret, or '' when the key is missing. */
 function readPrompt(key) {
   const promptFile = `${PROMPTS_DIRECTORY}/${key}`;
@@ -27,6 +30,11 @@ function fillMarker(template, marker, text, count) {
     throw new Error(`expected ${marker} ${count} times in the config, found ${found}`);
   }
   return pieces.join(JSON.stringify(text));
+}
+
+/** Adds today's date at the end, so the part before it stays the same every day. */
+function addToday(prompt) {
+  return `${prompt}\n\n${TODAY_LINE}`;
 }
 
 /** Builds the config from the template and the Secret's prompts. */
@@ -50,8 +58,8 @@ function main() {
   const lockedPrompt = `${kevinPrompt}\n\n${lockedText}`;
 
   let config = fs.readFileSync(TEMPLATE_FILE, 'utf8');
-  config = fillMarker(config, '__KEVIN_PROMPT__', kevinPrompt, 3);
-  config = fillMarker(config, '__LOCKED_PHONE_PROMPT__', lockedPrompt, 2);
+  config = fillMarker(config, '__KEVIN_PROMPT__', addToday(kevinPrompt), 3);
+  config = fillMarker(config, '__LOCKED_PHONE_PROMPT__', addToday(lockedPrompt), 2);
   config = fillMarker(config, '__MAIL_PROMPT__', mailPrompt, 1);
   config = fillMarker(config, '__CALENDAR_PROMPT__', calendarPrompt, 1);
   fs.writeFileSync(OUTPUT_FILE, config);

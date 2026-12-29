@@ -59,6 +59,8 @@ spec:
             - {name: HOST, value: "0.0.0.0"}
             - {name: PORT, value: "3080"}
             - {name: HOME, value: /tmp}
+            # Kevin's prompt says today's date, which must not change at UTC midnight.
+            - {name: TZ, value: {{ .Values.timeZone | quote }}}
             - {name: CONFIG_PATH, value: /config/librechat.yaml}
             - {name: MONGO_URI, value: {{ $mongoUri | quote }}}
             - {name: DOMAIN_CLIENT, value: {{ $publicUrl | quote }}}
