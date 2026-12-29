@@ -197,6 +197,18 @@ shared secret. `prefix` is what the app's own settings start with. */}}
     secretKeyRef: {name: {{ .root.Values.existingSecret }}, key: MCP_TRUSTED_SECRET}
 {{- end -}}
 
+{{/* This home's one client at Google, for each app that asks there. Its keys are
+named after the mail service, which had it first.
+Usage: include "kevin.googleEnv" (dict "root" . "prefix" "KEVINCAL") */}}
+{{- define "kevin.googleEnv" -}}
+- name: {{ .prefix }}_GOOGLE_CLIENT_ID
+  valueFrom:
+    secretKeyRef: {name: {{ .root.Values.existingSecret }}, key: KEVINMAIL_GOOGLE_CLIENT_ID, optional: true}
+- name: {{ .prefix }}_GOOGLE_CLIENT_SECRET
+  valueFrom:
+    secretKeyRef: {name: {{ .root.Values.existingSecret }}, key: KEVINMAIL_GOOGLE_CLIENT_SECRET, optional: true}
+{{- end }}
+
 {{/* Where Kevin's other parts reach Kevin Tasks. */}}
 {{- define "kevin.tasksUrl" -}}
 {{- printf "http://%s:8080" (include "kevin.serviceHost" (dict "root" . "part" "tasks")) -}}

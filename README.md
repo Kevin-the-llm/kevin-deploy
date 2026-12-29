@@ -95,7 +95,7 @@ upgrade, or your mail server sits on your home network, set
    | `RELAY_SECURITY_SECRET` | Only with `texts.security.people`: at least 32 random characters, not the same as the builder's |
 | `KEVINMAIL_STORE_KEY` | Kevin Email: the mail store's encryption key (see below) |
 | `KEVINMAIL_LIBRECHAT_EMAIL`, `KEVINMAIL_LIBRECHAT_PASSWORD` | Optional: Kevin's own LibreChat login for mail help |
-| `KEVINMAIL_GOOGLE_CLIENT_ID`, `KEVINMAIL_GOOGLE_CLIENT_SECRET` | Optional: Kevin Email's own client at Google, for "Log into Google". Set both or none (see below) |
+| `KEVINMAIL_GOOGLE_CLIENT_ID`, `KEVINMAIL_GOOGLE_CLIENT_SECRET` | Optional: your own client at Google, for "Log into Google" in Kevin Email and "Import from Google" in Kevin Calendar and Kevin Tasks. Set both or none (see below) |
 | `KEVINCAL_STORE_KEY` | Kevin Calendar: the calendar store's encryption key (see below) |
 | `KEVINCAL_LIBRECHAT_EMAIL`, `KEVINCAL_LIBRECHAT_PASSWORD` | Optional: Kevin's own LibreChat login for calendar help |
 | `KEVINTASKS_STORE_KEY` | Kevin Tasks: the store's encryption key (see below) |
@@ -426,7 +426,10 @@ rest to the website.
   becomes a Daily, so a missed one costs health. Their Habits get a tab of their own.
 - **Backup.** Everything is in one file, `/data/kevintasks.db`, on the volume of the
   tasks service. Add that volume to your backup.
-- **Import from Google.** Bringing in one list can take two minutes. The default
+- **Import from Google.** The apps show it once the Secret has the Google client that
+  Kevin Email uses too, `KEVINMAIL_GOOGLE_CLIENT_ID` and
+  `KEVINMAIL_GOOGLE_CLIENT_SECRET`. [Kevin Tasks' README](https://github.com/kevin-the-llm/kevin-tasks#import-from-google)
+  says how to make it. Bringing in one list can take two minutes. The default
   annotation lets ingress-nginx wait that long. For another controller, set
   `tasks.ingressAnnotations`.
 - **Sign-in limits.** Set `tasks.ingressNetwork` to your cluster's pod network when
@@ -436,6 +439,16 @@ rest to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.17.3 to 0.18.0
+
+Kevin Calendar moves to 0.27.0 and Kevin Tasks to 0.12.0. Their "Import from Google"
+now needs your own client at Google, so that nobody else's server can use it. Both
+take the ID and secret that Kevin Email has: `KEVINMAIL_GOOGLE_CLIENT_ID` and
+`KEVINMAIL_GOOGLE_CLIENT_SECRET`. If they are in your Secret, there is nothing to
+change. Without them, the new apps hide the import. Upgrade the chart before the apps
+on the phones. If you set `calendar.version` or `tasks.version` yourself, the import
+needs these versions or newer.
 
 ### From chart 0.17.2 to 0.17.3
 
