@@ -85,7 +85,7 @@ openWebui:
   storage: 5Gi
 
 mongodb:
-  image: mongo:8.0.20@sha256:098862b1339f031900ca66cf8fef799e616d6324fa41b9a263f2ec899552c1ef
+  image: mongo:8.0.40@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
   storage: 10Gi
 
 errandRunner:
