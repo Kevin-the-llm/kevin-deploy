@@ -440,6 +440,11 @@ rest to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.18.1 to 0.18.2
+
+Nothing to change. MongoDB moves from 8.0.20 to 8.0.40 and SearXNG from 2026.7.11 to
+2026.12.26. The new SearXNG has no `command` engine any more, for security reasons.
+
 ### From chart 0.17.3 to 0.18.0
 
 Kevin Calendar moves to 0.27.0 and Kevin Tasks to 0.12.0. Their "Import from Google"
