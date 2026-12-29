@@ -21,6 +21,7 @@ const TEMPLATE = [
 const files = {
   '/template/librechat.yaml': TEMPLATE,
   '/template/locked-phone-prompt.txt': 'The phone is locked.\n',
+  '/template/today-line.txt': `${TODAY}\n`,
   '/template/calendar-prompt.txt': 'You help in the calendar.\n',
   '/prompts/assistant': 'You are Kevin.\n',
   '/prompts/mail-helper': 'You help with mail.\n',
@@ -40,10 +41,10 @@ function promptOf(field) {
 vm.runInNewContext(fs.readFileSync(FILE, 'utf8'), { require: () => fakeFileSystem, JSON });
 
 for (const field of ['assistant', 'quick', 'texts']) {
-  assert.ok(promptOf(field).startsWith(`You are Kevin.\n\n${TODAY}`), field);
+  assert.strictEqual(promptOf(field), `You are Kevin.\n\n${TODAY}`);
 }
 for (const field of ['locked', 'locked-quick']) {
-  assert.ok(promptOf(field).startsWith(`You are Kevin.\n\nThe phone is locked.\n\n${TODAY}`), field);
+  assert.strictEqual(promptOf(field), `You are Kevin.\n\nThe phone is locked.\n\n${TODAY}`);
 }
 assert.strictEqual(promptOf('mail'), 'You help with mail.');
 assert.strictEqual(promptOf('calendar'), 'You help in the calendar.');
