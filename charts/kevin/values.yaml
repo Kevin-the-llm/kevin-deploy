@@ -5,7 +5,7 @@
 # jane.doe@example.com. They get errands, nudges, videos and the to-do tools.
 owners: []
 
-# Your time zone. Reminders, nudges and quiet hours use local time.
+# Your time zone. Kevin's date, reminders, nudges and quiet hours use local time.
 timeZone: UTC
 
 # A Secret you create before installing (see the README). The chart never

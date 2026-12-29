@@ -5,8 +5,10 @@
 {{- $calendarPrompt := .Values.chat.calendarPrompt | default (.Files.Get "files/calendar-prompt.txt") | trim -}}
 {{- $lockedText := .Files.Get "files/locked-phone-prompt.txt" | trim -}}
 {{- $lockedPrompt := printf "%s\n\n%s" $kevinPrompt $lockedText -}}
-{{- $kevinPromptField := $kevinPrompt | toJson -}}
-{{- $lockedPromptField := $lockedPrompt | toJson -}}
+{{- /* LibreChat fills in the date for each message, in the pod's time zone. */ -}}
+{{- $todayLine := .Files.Get "files/today-line.txt" | trim -}}
+{{- $kevinPromptField := printf "%s\n\n%s" $kevinPrompt $todayLine | toJson -}}
+{{- $lockedPromptField := printf "%s\n\n%s" $lockedPrompt $todayLine | toJson -}}
 {{- $mailPromptField := $mailPrompt | toJson -}}
 {{- $calendarPromptField := $calendarPrompt | toJson -}}
 {{- if .Values.chat.promptSecret }}
@@ -252,6 +254,8 @@ data:
 {{- if .Values.chat.promptSecret }}
   locked-phone-prompt.txt: |
     {{- $lockedText | nindent 4 }}
+  today-line.txt: |
+    {{- $todayLine | nindent 4 }}
   calendar-prompt.txt: |
     {{- $calendarPrompt | nindent 4 }}
   render-config.js: |
