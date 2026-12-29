@@ -437,6 +437,13 @@ rest to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.17.2 to 0.17.3
+
+Nothing to change. ntfy moves from 2.11.0 to 2.39.0 and the web search helper from
+2.6.0 to 2.15.0, both with security fixes. ntfy updates its database at the first
+start, so copy the volume of the ntfy service before you upgrade if you may want to
+go back.
+
 ### From chart 0.17.1 to 0.17.2
 
 Nothing to change. The images move to kevin-server 0.3.36. With `tasks.enabled`,
