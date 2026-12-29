@@ -24,6 +24,19 @@ if [ "$dated_prompts" -ne 5 ]; then
     exit 1
 fi
 
+# A new chart version alone must not restart the chat or the web search.
+config_checksums() {
+    helm template kevin "$1" --values "$chart_directory/ci/all-parts-values.yaml" | grep "checksum/config:"
+}
+next_chart=$(mktemp -d)
+trap 'rm -rf "$next_chart"' EXIT
+cp -R "$chart_directory/." "$next_chart"
+sed -i.old 's/^version: .*/version: 999.0.0/' "$next_chart/Chart.yaml"
+if [ "$(config_checksums "$chart_directory")" != "$(config_checksums "$next_chart")" ]; then
+    echo "A new chart version changes a checksum of the settings, so it restarts pods."
+    exit 1
+fi
+
 node tests/test_pictures.js
 node tests/test_chats.js
 node tests/test_render_config.js
