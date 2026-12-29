@@ -278,6 +278,9 @@ phone sends him new texts, only from the chats a person picks.
 - What other people wrote waits for the person's yes before it becomes a memory.
 - A message of more than 1000 letters counts as pasted: a fact in it waits for
   the person's yes.
+- With `tasks.enabled` he also finds what the person still has to do. In their own
+  words it goes to their list in Kevin Tasks at once. In somebody else's words it
+  waits for a yes in the Kevin app.
 - The switch is per person and per app: `GET` and `POST /api/switches` on
   `ingress.errandsHost`.
 
@@ -433,6 +436,13 @@ rest to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.17.1 to 0.17.2
+
+Nothing to change. The images move to kevin-server 0.3.36. With `tasks.enabled`,
+Kevin now also puts what a person still has to do on their list in Kevin Tasks, for
+everyone who has "Kevin's memory" on. See "What Kevin reads on his own". The
+questions about other people's messages need a Kevin app newer than 0.15.0.
 
 ### From chart 0.17.0 to 0.17.1
 
