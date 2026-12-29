@@ -95,7 +95,7 @@ upgrade, or your mail server sits on your home network, set
    | `RELAY_SECURITY_SECRET` | Only with `texts.security.people`: at least 32 random characters, not the same as the builder's |
 | `KEVINMAIL_STORE_KEY` | Kevin Email: the mail store's encryption key (see below) |
 | `KEVINMAIL_LIBRECHAT_EMAIL`, `KEVINMAIL_LIBRECHAT_PASSWORD` | Optional: Kevin's own LibreChat login for mail help |
-| `KEVINMAIL_GOOGLE_CLIENT_ID`, `KEVINMAIL_GOOGLE_CLIENT_SECRET` | Optional: Kevin Email's own client at Google, for "Sign in with Google". Set both or none (see below) |
+| `KEVINMAIL_GOOGLE_CLIENT_ID`, `KEVINMAIL_GOOGLE_CLIENT_SECRET` | Optional: Kevin Email's own client at Google, for "Log into Google". Set both or none (see below) |
 | `KEVINCAL_STORE_KEY` | Kevin Calendar: the calendar store's encryption key (see below) |
 | `KEVINCAL_LIBRECHAT_EMAIL`, `KEVINCAL_LIBRECHAT_PASSWORD` | Optional: Kevin's own LibreChat login for calendar help |
 | `KEVINTASKS_STORE_KEY` | Kevin Tasks: the store's encryption key (see below) |
@@ -332,7 +332,7 @@ to 0.14.0 on every phone before you turn this on. Everybody in `mail.users` gets
 
 Gmail works with an app password. To use Google's own sign-in in the Android
 app instead, make a client at Google as Kevin Email's README says under
-[Sign in with Google](https://github.com/kevin-the-llm/kevin-email#sign-in-with-google).
+[Log into Google](https://github.com/kevin-the-llm/kevin-email#log-into-google).
 Put its ID and secret in the Secret as `KEVINMAIL_GOOGLE_CLIENT_ID` and
 `KEVINMAIL_GOOGLE_CLIENT_SECRET`, and restart the mail service.
 
