@@ -442,8 +442,7 @@ another release without a new chart, set `kevinServer.version`.
 
 ### From chart 0.18.1 to 0.18.2
 
-Nothing to change. MongoDB moves from 8.0.20 to 8.0.40 and SearXNG from 2026.7.11 to
-2026.12.26. The new SearXNG has no `command` engine any more, for security reasons.
+Nothing to change. MongoDB moves from 8.0.20 to 8.0.40.
 
 ### From chart 0.17.3 to 0.18.0
 
