@@ -37,6 +37,16 @@ if [ "$(config_checksums "$chart_directory")" != "$(config_checksums "$next_char
     exit 1
 fi
 
+# New code for the pictures or the chats must restart LibreChat's pod, which reads it only at the start.
+for script_file in pictures.js chats.js; do
+    checksums_before=$(config_checksums "$next_chart")
+    echo "// changed" >> "$next_chart/files/$script_file"
+    if [ "$checksums_before" = "$(config_checksums "$next_chart")" ]; then
+        echo "A change in $script_file does not change a checksum, so the pod keeps the old code."
+        exit 1
+    fi
+done
+
 node tests/test_pictures.js
 node tests/test_chats.js
 node tests/test_render_config.js
