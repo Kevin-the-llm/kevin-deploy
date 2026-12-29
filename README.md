@@ -440,6 +440,13 @@ rest to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.18.2 to 0.18.3
+
+SearXNG moves from 2026.7.11 to 2026.12.26. With web search on, set
+`webSearch.contactUrl` to a web page or an address where people can reach you. The new
+SearXNG shows it to Wikipedia, Wikidata and OpenStreetMap, and leaves them out without it.
+Everything else stays the same.
+
 ### From chart 0.18.1 to 0.18.2
 
 Nothing to change. MongoDB moves from 8.0.20 to 8.0.40.

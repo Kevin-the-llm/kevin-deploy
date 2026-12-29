@@ -32,6 +32,10 @@ spec:
               value: {{ printf "http://%s:8080/" (include "kevin.serviceHost" $searxng) | quote }}
             - {name: SEARXNG_PORT, value: "8080"}
             - {name: SEARXNG_BIND_ADDRESS, value: "0.0.0.0"}
+            {{- if .Values.webSearch.contactUrl }}
+            - name: SEARXNG_CONTACT_URL
+              value: {{ .Values.webSearch.contactUrl | quote }}
+            {{- end }}
             - name: SEARXNG_SECRET
               valueFrom:
                 secretKeyRef: {name: {{ .Values.existingSecret }}, key: SEARXNG_SECRET}
