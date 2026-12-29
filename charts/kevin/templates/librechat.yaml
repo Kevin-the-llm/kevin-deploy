@@ -24,7 +24,7 @@ spec:
         {{- include "kevin.selector" $part | nindent 8 }}
       annotations:
         # LibreChat reads its config only at start: a changed config restarts it.
-        checksum/config: {{ include (print .Template.BasePath "/librechat-config.yaml") . | sha256sum }}
+        checksum/config: {{ include "kevin.configChecksum" (dict "root" . "file" "librechat-config.yaml") }}
         {{- with .Values.chat.promptVersion }}
         # The Secret's prompts are read only at start: a new value restarts it.
         kevin/prompt-version: {{ . | quote }}

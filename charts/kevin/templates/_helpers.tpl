@@ -238,3 +238,18 @@ Usage: include "kevin.googleEnv" (dict "root" . "prefix" "KEVINCAL") */}}
 {{- define "kevin.dnsLookups" -}}
 - ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
 {{- end -}}
+
+{{/*
+A checksum of the settings in all ConfigMaps of one template, so that a pod restarts when they
+change. Not of the whole file: the labels hold the chart version, which changes with every release.
+*/}}
+{{- define "kevin.configChecksum" -}}
+{{- $template := include (print .root.Template.BasePath "/" .file) .root -}}
+{{- $settings := list -}}
+{{- /* fromYaml reads only the first document. */ -}}
+{{- range $document := splitList "\n---\n" $template -}}
+{{- $configMap := fromYaml $document -}}
+{{- $settings = append $settings $configMap.data -}}
+{{- end -}}
+{{- $settings | toJson | sha256sum -}}
+{{- end -}}

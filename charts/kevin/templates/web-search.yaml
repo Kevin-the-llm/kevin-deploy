@@ -16,7 +16,7 @@ spec:
     metadata:
       annotations:
         # SearXNG reads its settings only at start: changed settings restart it.
-        checksum/config: {{ include (print .Template.BasePath "/searxng-config.yaml") . | sha256sum }}
+        checksum/config: {{ include "kevin.configChecksum" (dict "root" . "file" "searxng-config.yaml") }}
       labels:
         {{- include "kevin.selector" $searxng | nindent 8 }}
     spec:

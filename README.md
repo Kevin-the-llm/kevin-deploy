@@ -440,6 +440,11 @@ rest to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.18.3 to 0.18.4
+
+Nothing to change. From now on, a new chart version restarts LibreChat and SearXNG only
+when their settings or images change. This version restarts them one last time.
+
 ### From chart 0.18.2 to 0.18.3
 
 SearXNG moves from 2026.7.11 to 2026.12.26. With web search on, set
