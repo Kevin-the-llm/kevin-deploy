@@ -474,6 +474,9 @@ to the website.
   that is not in `10.0.0.0/8`.
 - **No login for the map itself.** The map tiles are public data and need no login.
   Searches and directions do. Keep the maps host at home or behind your VPN.
+- **Closed roads.** A small pod, `kevin-maps-traffic`, downloads closures, crashes and
+  roadwork from the Iowa DOT every five minutes. It asks for the whole state and never
+  sees a trip. Directions in Iowa then go around closed roads. It needs no key.
 - **Saved places.** People can save places like home and work once the Secret has
   `KEVINMAPS_STORE_KEY`. Make the key, and keep a copy offline, because places stored
   with a lost key cannot be read:
@@ -505,8 +508,9 @@ recent searches. To turn them on, add `KEVINMAPS_STORE_KEY` to your Secret. See
 restarts once, for its new `maps-helper` entry.
 
 Kevin Maps moves from 0.7.0 to MAPS_VERSION. It can also search along the route while you
-drive, for example for gas, food or a restroom. Restrooms and charging stations come with
-the next map build.
+drive, for example for gas, food or a restroom, and it goes around closed roads in Iowa.
+A new small pod, `kevin-maps-traffic`, asks the Iowa DOT for them. Restrooms and charging
+stations come with the next map build.
 
 ### From chart 0.18.5 to 0.19.0
 

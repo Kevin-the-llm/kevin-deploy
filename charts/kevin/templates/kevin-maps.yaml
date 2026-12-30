@@ -4,6 +4,7 @@
 {{- $routes := dict "root" . "part" "maps-routes" -}}
 {{- $build := dict "root" . "part" "maps-build" -}}
 {{- $store := dict "root" . "part" "maps-store" -}}
+{{- $traffic := dict "root" . "part" "maps-traffic" -}}
 # The maps are on this one volume. The build writes them, and the service and
 # the routes only read them. So all three pods run on the same node.
 {{ include "kevin.volumeClaim" (dict "root" . "part" "maps" "size" .Values.maps.storage) }}
@@ -48,6 +49,7 @@ spec:
             - {name: KEVINMAPS_MAP_FILE, value: /data/current/map.sqlite}
             - {name: KEVINMAPS_SEARCH_FILE, value: /data/current/search.sqlite}
             - {name: KEVINMAPS_ROUTES_URL, value: {{ printf "http://%s:8002" (include "kevin.serviceHost" $routes) | quote }}}
+            - {name: KEVINMAPS_TRAFFIC_URL, value: {{ printf "http://%s:8090" (include "kevin.serviceHost" $traffic) | quote }}}
             # Without it, the app can't save places. Everything else works.
             - name: KEVINMAPS_STORE_KEY
               valueFrom:
@@ -151,6 +153,58 @@ spec:
     {{- include "kevin.selector" $routes | nindent 4 }}
   ports:
     - {name: routes, port: 8002, targetPort: 8002}
+---
+# Downloads the state's road news on a schedule. It has internet access and never
+# sees a trip, so it is a pod of its own.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kevin.name" $traffic }}
+  labels:
+    {{- include "kevin.labels" $traffic | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "kevin.selector" $traffic | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "kevin.selector" $traffic | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- include "kevin.mapsPodSecurity" . | nindent 6 }}
+      containers:
+        - name: kevin-maps-traffic
+          image: {{ include "kevin.appImage" (dict "root" . "part" "kevin-maps" "version" .Values.maps.version) }}
+          imagePullPolicy: {{ .Values.kevinServer.pullPolicy }}
+          command: [python, -m, kevinmaps.traffic.fetcher]
+          ports:
+            - {containerPort: 8090, name: events}
+          securityContext:
+            {{- include "kevin.containerSecurity" . | nindent 12 }}
+          readinessProbe:
+            httpGet: {path: /, port: 8090}
+          livenessProbe:
+            httpGet: {path: /, port: 8090}
+            initialDelaySeconds: 60
+            periodSeconds: 60
+          resources:
+            requests: {cpu: 10m, memory: 48Mi}
+            limits: {memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kevin.name" $traffic }}
+  labels:
+    {{- include "kevin.labels" $traffic | nindent 4 }}
+spec:
+  selector:
+    {{- include "kevin.selector" $traffic | nindent 4 }}
+  ports:
+    - {name: events, port: 8090, targetPort: 8090}
 ---
 # Makes a new map from public data once a month. When a step fails, the old
 # map stays in use.
