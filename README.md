@@ -474,15 +474,16 @@ to the website.
   that is not in `10.0.0.0/8`.
 - **No login for the map itself.** The map tiles are public data and need no login.
   Searches and directions do. Keep the maps host at home or behind your VPN.
-- **Closed roads.** A small pod, `kevin-maps-traffic`, downloads closures, crashes and
-  roadwork from the Iowa DOT every five minutes. It asks for the whole state and never
-  sees a trip. Directions in Iowa then go around closed roads. It needs no key.
+- **Closed roads and traffic jams.** A small pod, `kevin-maps-traffic`, downloads closures,
+  crashes, roadwork, winter roads and the speeds at road sensors from the Iowa DOT every
+  five minutes. It asks for whole states and never sees a trip. Directions in Iowa and
+  Minnesota then go around closed roads. It needs no key.
 - **Saved places.** People can save places like home and work once the Secret has
   `KEVINMAPS_STORE_KEY`. Make the key, and keep a copy offline, because places stored
   with a lost key cannot be read:
 
   ```sh
-  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:MAPS_VERSION python -m kevinmaps.store.crypto
+  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.26.0 python -m kevinmaps.store.crypto
   ```
 
   Restart the maps service after you add it. Without the key, everything else works.
@@ -505,7 +506,7 @@ another release without a new chart, set `kevinServer.version`.
 
 ### From chart 0.20.1 to 0.21.0
 
-Nothing to change. Kevin Maps moves from 0.15.0 to MAPS_VERSION. It goes around a road that
+Nothing to change. Kevin Maps moves from 0.15.0 to 0.26.0. It goes around a road that
 closes during a trip, also in Minnesota, and tells about snow and ice in Iowa and five states
 around it. It shows traffic jams on Iowa's freeways, from the Iowa DOT's road sensors. On
 Android it opens addresses that you tap in other apps. With `homeAssistant.enabled`,
