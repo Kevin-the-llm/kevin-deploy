@@ -127,7 +127,8 @@ spec:
 {{- range list "home-guard" "kiwix-mcp" "web-guard" }}
 {{- $tool := dict "root" $ "part" . }}
 ---
-# A tool server: only the chat server may call it.
+# A tool server: only the chat server may call it. The errand runner may also
+# search the web, for Kevin Maps.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -144,6 +145,13 @@ spec:
         - podSelector:
             matchLabels:
               {{- include "kevin.selector" $chat | nindent 14 }}
+    {{- if and (eq . "web-guard") $.Values.maps.enabled }}
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $errands | nindent 14 }}
+      ports: [{port: 9210}]
+    {{- end }}
 {{- end }}
 {{- if .Values.kiwix.enabled }}
 {{- $kiwixMcp := dict "root" . "part" "kiwix-mcp" }}
@@ -699,7 +707,8 @@ spec:
 {{- $mapsTrafficOut := dict "root" . "part" "maps-traffic" }}
 ---
 # Kevin Maps sees where people go. It reaches the chat server, to check a
-# login, Valhalla and the road news. Never the internet, so no trip can leave the home.
+# login, Valhalla, the road news, Kevin Calendar and the errand runner. Never the
+# internet, so no trip can leave the home.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -728,6 +737,20 @@ spec:
             matchLabels:
               {{- include "kevin.selector" $mapsTrafficOut | nindent 14 }}
       ports: [{port: 8090}]
+    {{- if .Values.calendar.enabled }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" (dict "root" . "part" "calendar") | nindent 14 }}
+      ports: [{port: 8080}]
+    {{- end }}
+    {{- if or .Values.homeAssistant.enabled .Values.webSearch.enabled }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $errands | nindent 14 }}
+      ports: [{port: 9501}]
+    {{- end }}
 ---
 # The map build downloads public data. It sees no search and no trip.
 apiVersion: networking.k8s.io/v1

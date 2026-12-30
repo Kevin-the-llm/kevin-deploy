@@ -50,6 +50,17 @@ spec:
             - {name: KEVINMAPS_SEARCH_FILE, value: /data/current/search.sqlite}
             - {name: KEVINMAPS_ROUTES_URL, value: {{ printf "http://%s:8002" (include "kevin.serviceHost" $routes) | quote }}}
             - {name: KEVINMAPS_TRAFFIC_URL, value: {{ printf "http://%s:8090" (include "kevin.serviceHost" $traffic) | quote }}}
+            {{- if .Values.calendar.enabled }}
+            - {name: KEVINMAPS_CALENDAR_URL, value: {{ printf "http://%s:8080" (include "kevin.serviceHost" (dict "root" . "part" "calendar")) | quote }}}
+            {{- end }}
+            {{- if .Values.homeAssistant.enabled }}
+            # Home Assistant's speech program, through the errand runner.
+            - {name: KEVINMAPS_VOICE_URL, value: {{ printf "http://%s:9501" (include "kevin.serviceHost" (dict "root" . "part" "errand-runner")) | quote }}}
+            {{- end }}
+            {{- if .Values.webSearch.enabled }}
+            # For opening hours that the map lacks. The errand runner searches.
+            - {name: KEVINMAPS_WEB_URL, value: {{ printf "http://%s:9501" (include "kevin.serviceHost" (dict "root" . "part" "errand-runner")) | quote }}}
+            {{- end }}
             # Without it, the app can't save places. Everything else works.
             - name: KEVINMAPS_STORE_KEY
               valueFrom:

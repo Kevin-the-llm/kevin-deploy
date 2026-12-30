@@ -474,22 +474,27 @@ to the website.
   that is not in `10.0.0.0/8`.
 - **No login for the map itself.** The map tiles are public data and need no login.
   Searches and directions do. Keep the maps host at home or behind your VPN.
-- **Closed roads.** A small pod, `kevin-maps-traffic`, downloads closures, crashes and
-  roadwork from the Iowa DOT every five minutes. It asks for the whole state and never
-  sees a trip. Directions in Iowa then go around closed roads. It needs no key.
+- **Closed roads and traffic jams.** A small pod, `kevin-maps-traffic`, downloads closures,
+  crashes, roadwork, winter roads and the speeds at road sensors from the Iowa DOT every
+  five minutes. It asks for whole states and never sees a trip. Directions in Iowa and
+  Minnesota then go around closed roads. It needs no key.
 - **Saved places.** People can save places like home and work once the Secret has
   `KEVINMAPS_STORE_KEY`. Make the key, and keep a copy offline, because places stored
   with a lost key cannot be read:
 
   ```sh
-  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.15.0 python -m kevinmaps.store.crypto
+  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.26.0 python -m kevinmaps.store.crypto
   ```
 
   Restart the maps service after you add it. Without the key, everything else works.
 - **Ask Kevin.** Put a LibreChat login for the service in the Secret as
   `KEVINMAPS_LIBRECHAT_EMAIL` and `KEVINMAPS_LIBRECHAT_PASSWORD`. It can be the account that
   Kevin Calendar uses. It asks through the `maps-helper` entry, which has no tools, in
-  temporary chats. Kevin sees only the sentence, and no position.
+  temporary chats. Kevin sees only the sentence, and no position. With
+  `homeAssistant.enabled`, people can also say it on the phone. The sound goes to the same
+  speech program as in the Kevin app, and nobody keeps it. With `webSearch.enabled`, he can
+  look up opening hours that the map lacks. Only the name and town of the business go to the
+  search engines.
 - **Backup.** Saved places are in one small file, `/store/places.sqlite`, on the
   `maps-store` volume. Add that volume to your backup. The map's own volume needs none:
   a build makes it again.
@@ -498,6 +503,17 @@ to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.20.1 to 0.21.0
+
+Nothing to change. Kevin Maps moves from 0.15.0 to 0.26.0. It goes around a road that
+closes during a trip, also in Minnesota, and tells about snow and ice in Iowa and five states
+around it. It shows traffic jams on Iowa's freeways, from the Iowa DOT's road sensors. On
+Android it opens addresses that you tap in other apps. With `homeAssistant.enabled`,
+people can say a sentence to Kevin on the phone, also during a trip. With
+`calendar.enabled`, "take me to the dentist" finds the address in Kevin Calendar, and "when
+do I have to leave?" can set an alarm. Places show their opening hours after the next
+monthly map build. With `webSearch.enabled`, the app can look up those that the map lacks.
 
 ### From chart 0.20.0 to 0.20.1
 
