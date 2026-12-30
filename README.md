@@ -504,6 +504,17 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.21.0 to 0.21.1
+
+Kevin can look up what a person has on a day when they ask in the chat, from Kevin Calendar,
+their reminders and their memories. LibreChat reads Kevin's tools only when it starts, so
+restart it once after the upgrade:
+`kubectl -n kevin rollout restart deployment -l app.kubernetes.io/name=librechat`
+
+Kevin Calendar answers only for people who turned on Kevin's memory there. For people who
+turned on Kevin's memory for their texts, Kevin now also asks about small plans with other
+people, such as a dinner.
+
 ### From chart 0.20.1 to 0.21.0
 
 Nothing to change. Kevin Maps moves from 0.15.0 to 0.26.0. It goes around a road that
