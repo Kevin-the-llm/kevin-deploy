@@ -102,6 +102,7 @@ upgrade, or your mail server sits on your home network, set
 | `KEVINCAL_STORE_KEY` | Kevin Calendar: the calendar store's encryption key (see below) |
 | `KEVINCAL_LIBRECHAT_EMAIL`, `KEVINCAL_LIBRECHAT_PASSWORD` | Optional: Kevin's own LibreChat login for calendar help |
 | `KEVINTASKS_STORE_KEY` | Kevin Tasks: the store's encryption key (see below) |
+| `KEVINMAPS_STORE_KEY` | Optional: Kevin Maps' encryption key, for saved places (see below) |
 
 2. Write your values, for example `my-values.yaml`:
 
@@ -472,12 +473,33 @@ to the website.
   that is not in `10.0.0.0/8`.
 - **No login for the map itself.** The map tiles are public data and need no login.
   Searches and directions do. Keep the maps host at home or behind your VPN.
-- **Backup.** Nothing on the volume needs one: a build makes it again.
+- **Saved places.** People can save places like home and work once the Secret has
+  `KEVINMAPS_STORE_KEY`. Make the key, and keep a copy offline, because places stored
+  with a lost key cannot be read:
+
+  ```sh
+  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:MAPS_VERSION python -m kevinmaps.store.crypto
+  ```
+
+  Restart the maps service after you add it. Without the key, everything else works.
+- **Backup.** Saved places are in one small file, `/store/places.sqlite`, on the
+  `maps-store` volume. Add that volume to your backup. The map's own volume needs none:
+  a build makes it again.
 
 ## Upgrading
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.19.0 to 0.20.0
+
+With Kevin Maps on, there is a new small volume, `maps-store`, for saved places and
+recent searches. To turn them on, add `KEVINMAPS_STORE_KEY` to your Secret. See
+[Kevin Maps](#kevin-maps). Without it, nothing else changes.
+
+Kevin Maps moves from 0.7.0 to MAPS_VERSION. It can also search along the route while you
+drive, for example for gas, food or a restroom. Restrooms and charging stations come with
+the next map build.
 
 ### From chart 0.18.5 to 0.19.0
 

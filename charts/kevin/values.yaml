@@ -306,6 +306,8 @@ maps:
   buildMemory: 24Gi
   # Room for the map in use, the one before it and the next one in the making.
   storage: 100Gi
+  # Room for saved places and recent searches.
+  placesStorage: 1Gi
 
 # Kevin Texts' servers (the kevin-texts repo). Needs LibreChat too.
 texts:
