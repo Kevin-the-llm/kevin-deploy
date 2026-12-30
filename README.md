@@ -506,7 +506,9 @@ another release without a new chart, set `kevinServer.version`.
 ### From chart 0.20.1 to 0.21.0
 
 Nothing to change. Kevin Maps moves from 0.15.0 to MAPS_VERSION. It goes around a road that
-closes during a trip, and tells about snow and ice in Iowa. With `homeAssistant.enabled`,
+closes during a trip, also in Minnesota, and tells about snow and ice in Iowa and five states
+around it. It shows traffic jams on Iowa's freeways, from the Iowa DOT's road sensors. On
+Android it opens addresses that you tap in other apps. With `homeAssistant.enabled`,
 people can say a sentence to Kevin on the phone, also during a trip. With
 `calendar.enabled`, "take me to the dentist" finds the address in Kevin Calendar, and "when
 do I have to leave?" can set an alarm. Places show their opening hours after the next
