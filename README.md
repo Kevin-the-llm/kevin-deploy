@@ -491,7 +491,9 @@ to the website.
   Kevin Calendar uses. It asks through the `maps-helper` entry, which has no tools, in
   temporary chats. Kevin sees only the sentence, and no position. With
   `homeAssistant.enabled`, people can also say it on the phone. The sound goes to the same
-  speech program as in the Kevin app, and nobody keeps it.
+  speech program as in the Kevin app, and nobody keeps it. With `webSearch.enabled`, he can
+  look up opening hours that the map lacks. Only the name and town of the business go to the
+  search engines.
 - **Backup.** Saved places are in one small file, `/store/places.sqlite`, on the
   `maps-store` volume. Add that volume to your backup. The map's own volume needs none:
   a build makes it again.
@@ -506,7 +508,9 @@ another release without a new chart, set `kevinServer.version`.
 Nothing to change. Kevin Maps moves from 0.15.0 to MAPS_VERSION. It goes around a road that
 closes during a trip, and tells about snow and ice in Iowa. With `homeAssistant.enabled`,
 people can say a sentence to Kevin on the phone, also during a trip. With
-`calendar.enabled`, "take me to the dentist" finds the address in Kevin Calendar.
+`calendar.enabled`, "take me to the dentist" finds the address in Kevin Calendar, and "when
+do I have to leave?" can set an alarm. Places show their opening hours after the next
+monthly map build. With `webSearch.enabled`, the app can look up those that the map lacks.
 
 ### From chart 0.20.0 to 0.20.1
 
