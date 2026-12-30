@@ -315,6 +315,7 @@ spec:
 {{- if .Values.maps.enabled }}
 {{- $maps := dict "root" . "part" "maps" }}
 {{- $mapsRoutes := dict "root" . "part" "maps-routes" }}
+{{- $mapsTraffic := dict "root" . "part" "maps-traffic" }}
 ---
 # Kevin Maps: the app API is open, for the ingress.
 apiVersion: networking.k8s.io/v1
@@ -349,6 +350,25 @@ spec:
             matchLabels:
               {{- include "kevin.selector" $maps | nindent 14 }}
       ports: [{port: 8002}]
+---
+# The road news are for Kevin Maps alone.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $mapsTraffic }}
+  labels:
+    {{- include "kevin.labels" $mapsTraffic | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $mapsTraffic | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $maps | nindent 14 }}
+      ports: [{port: 8090}]
 {{- if .Values.maps.webApp }}
 {{- $mapsWeb := dict "root" . "part" "maps-web" }}
 ---
@@ -676,9 +696,10 @@ spec:
 {{- if .Values.maps.enabled }}
 {{- $mapsOut := dict "root" . "part" "maps" }}
 {{- $mapsBuildOut := dict "root" . "part" "maps-build" }}
+{{- $mapsTrafficOut := dict "root" . "part" "maps-traffic" }}
 ---
 # Kevin Maps sees where people go. It reaches the chat server, to check a
-# login, and Valhalla. Never the internet, so no trip can leave the home.
+# login, Valhalla and the road news. Never the internet, so no trip can leave the home.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -702,6 +723,11 @@ spec:
             matchLabels:
               {{- include "kevin.selector" (dict "root" . "part" "maps-routes") | nindent 14 }}
       ports: [{port: 8002}]
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $mapsTrafficOut | nindent 14 }}
+      ports: [{port: 8090}]
 ---
 # The map build downloads public data. It sees no search and no trip.
 apiVersion: networking.k8s.io/v1
@@ -714,6 +740,23 @@ spec:
   podSelector:
     matchLabels:
       {{- include "kevin.selector" $mapsBuildOut | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    {{- include "kevin.dnsLookups" . | nindent 4 }}
+    {{- include "kevin.publicAddresses" . | nindent 4 }}
+---
+# The road news come from the internet, for the whole state at fixed times. This
+# part sees no search and no trip either.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $mapsTrafficOut }}-egress
+  labels:
+    {{- include "kevin.labels" $mapsTrafficOut | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $mapsTrafficOut | nindent 6 }}
   policyTypes: [Egress]
   egress:
     {{- include "kevin.dnsLookups" . | nindent 4 }}

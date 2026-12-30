@@ -251,6 +251,19 @@ data:
             maxContextTokens: {{ .Values.chat.maxContextTokens }}
             reasoning_effort: 'none'
             promptPrefix: {{ $calendarPromptField }}
+{{- if .Values.maps.enabled }}
+        # For Ask Kevin in Kevin Maps, which only needs a form filled in. NO
+        # tools and no thinking here either. Never add a server to it.
+        - name: 'maps-helper'
+          label: 'Kevin for the map (no tools)'
+          preset:
+            endpoint: 'ollama'
+            model: {{ .Values.chat.model | quote }}
+            modelLabel: 'Kevin'
+            maxContextTokens: {{ .Values.chat.maxContextTokens }}
+            reasoning_effort: 'none'
+            promptPrefix: {{ .Files.Get "files/maps-prompt.txt" | trim | toJson }}
+{{- end }}
 {{- if .Values.chat.promptSecret }}
   locked-phone-prompt.txt: |
     {{- $lockedText | nindent 4 }}
