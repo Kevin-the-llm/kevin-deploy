@@ -84,6 +84,9 @@ spec:
             {{- if .Values.tasks.enabled }}
             - {name: KEVIN_TASKS_URL, value: {{ printf "https://%s" .Values.tasks.host | quote }}}
             {{- end }}
+            {{- if .Values.maps.enabled }}
+            - {name: KEVIN_MAPS_URL, value: {{ printf "https://%s" .Values.maps.host | quote }}}
+            {{- end }}
             {{- if .Values.texts.enabled }}
             - {name: KEVIN_LINKS_URL, value: {{ printf "https://%s" .Values.texts.linksHost | quote }}}
             - {name: KEVIN_SECURE_URL, value: {{ printf "https://%s" .Values.texts.relayHost | quote }}}

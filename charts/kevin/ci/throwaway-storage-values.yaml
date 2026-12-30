@@ -10,5 +10,7 @@ calendar:
   enabled: true
 tasks:
   enabled: true
+maps:
+  enabled: true
 texts:
   enabled: true
