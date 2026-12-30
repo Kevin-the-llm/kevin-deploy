@@ -482,14 +482,16 @@ to the website.
   with a lost key cannot be read:
 
   ```sh
-  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.15.0 python -m kevinmaps.store.crypto
+  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:MAPS_VERSION python -m kevinmaps.store.crypto
   ```
 
   Restart the maps service after you add it. Without the key, everything else works.
 - **Ask Kevin.** Put a LibreChat login for the service in the Secret as
   `KEVINMAPS_LIBRECHAT_EMAIL` and `KEVINMAPS_LIBRECHAT_PASSWORD`. It can be the account that
   Kevin Calendar uses. It asks through the `maps-helper` entry, which has no tools, in
-  temporary chats. Kevin sees only the sentence, and no position.
+  temporary chats. Kevin sees only the sentence, and no position. With
+  `homeAssistant.enabled`, people can also say it on the phone. The sound goes to the same
+  speech program as in the Kevin app, and nobody keeps it.
 - **Backup.** Saved places are in one small file, `/store/places.sqlite`, on the
   `maps-store` volume. Add that volume to your backup. The map's own volume needs none:
   a build makes it again.
@@ -498,6 +500,13 @@ to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.20.1 to 0.21.0
+
+Nothing to change. Kevin Maps moves from 0.15.0 to MAPS_VERSION. It goes around a road that
+closes during a trip, and tells about snow and ice in Iowa. With `homeAssistant.enabled`,
+people can say a sentence to Kevin on the phone, also during a trip. With
+`calendar.enabled`, "take me to the dentist" finds the address in Kevin Calendar.
 
 ### From chart 0.20.0 to 0.20.1
 
