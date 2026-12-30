@@ -52,6 +52,14 @@ spec:
             - name: KEVINMAPS_STORE_KEY
               valueFrom:
                 secretKeyRef: {name: {{ .Values.existingSecret }}, key: KEVINMAPS_STORE_KEY, optional: true}
+            # Kevin's own LibreChat login, for Ask Kevin. Without it all but
+            # Kevin works.
+            - name: KEVINMAPS_LIBRECHAT_EMAIL
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: KEVINMAPS_LIBRECHAT_EMAIL, optional: true}
+            - name: KEVINMAPS_LIBRECHAT_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: KEVINMAPS_LIBRECHAT_PASSWORD, optional: true}
           volumeMounts:
             - {name: data, mountPath: /data, readOnly: true}
             - {name: store, mountPath: /store}

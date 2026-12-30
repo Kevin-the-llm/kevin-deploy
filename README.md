@@ -103,6 +103,7 @@ upgrade, or your mail server sits on your home network, set
 | `KEVINCAL_LIBRECHAT_EMAIL`, `KEVINCAL_LIBRECHAT_PASSWORD` | Optional: Kevin's own LibreChat login for calendar help |
 | `KEVINTASKS_STORE_KEY` | Kevin Tasks: the store's encryption key (see below) |
 | `KEVINMAPS_STORE_KEY` | Optional: Kevin Maps' encryption key, for saved places (see below) |
+| `KEVINMAPS_LIBRECHAT_EMAIL`, `KEVINMAPS_LIBRECHAT_PASSWORD` | Optional: Kevin's own LibreChat login for Ask Kevin in Kevin Maps |
 
 2. Write your values, for example `my-values.yaml`:
 
@@ -482,6 +483,10 @@ to the website.
   ```
 
   Restart the maps service after you add it. Without the key, everything else works.
+- **Ask Kevin.** Put a LibreChat login for the service in the Secret as
+  `KEVINMAPS_LIBRECHAT_EMAIL` and `KEVINMAPS_LIBRECHAT_PASSWORD`. It can be the account that
+  Kevin Calendar uses. It asks through the `maps-helper` entry, which has no tools, in
+  temporary chats. Kevin sees only the sentence, and no position.
 - **Backup.** Saved places are in one small file, `/store/places.sqlite`, on the
   `maps-store` volume. Add that volume to your backup. The map's own volume needs none:
   a build makes it again.
@@ -495,7 +500,9 @@ another release without a new chart, set `kevinServer.version`.
 
 With Kevin Maps on, there is a new small volume, `maps-store`, for saved places and
 recent searches. To turn them on, add `KEVINMAPS_STORE_KEY` to your Secret. See
-[Kevin Maps](#kevin-maps). Without it, nothing else changes.
+[Kevin Maps](#kevin-maps). Ask Kevin needs `KEVINMAPS_LIBRECHAT_EMAIL` and
+`KEVINMAPS_LIBRECHAT_PASSWORD` there too. Everything else works without them. LibreChat
+restarts once, for its new `maps-helper` entry.
 
 Kevin Maps moves from 0.7.0 to MAPS_VERSION. It can also search along the route while you
 drive, for example for gas, food or a restroom. Restrooms and charging stations come with
