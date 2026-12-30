@@ -483,7 +483,7 @@ to the website.
   with a lost key cannot be read:
 
   ```sh
-  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.26.0 python -m kevinmaps.store.crypto
+  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.28.1 python -m kevinmaps.store.crypto
   ```
 
   Restart the maps service after you add it. Without the key, everything else works.
@@ -503,6 +503,14 @@ to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.21.1 to 0.21.2
+
+Nothing to change. Kevin Maps moves from 0.26.0 to 0.28.1. The arrival time during a trip
+counts traffic jams, and "gas" finds only gas stations. Kevin understands sentences like
+"I'm hungry". Towns can be found after the next map build, which runs once a month. To have
+them sooner, start a build yourself on a day without one:
+`kubectl -n kevin create job kevin-maps-towns --from=cronjob/kevin-maps-build`
 
 ### From chart 0.21.0 to 0.21.1
 
