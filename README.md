@@ -482,7 +482,7 @@ to the website.
   with a lost key cannot be read:
 
   ```sh
-  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:MAPS_VERSION python -m kevinmaps.store.crypto
+  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.15.0 python -m kevinmaps.store.crypto
   ```
 
   Restart the maps service after you add it. Without the key, everything else works.
@@ -507,7 +507,7 @@ recent searches. To turn them on, add `KEVINMAPS_STORE_KEY` to your Secret. See
 `KEVINMAPS_LIBRECHAT_PASSWORD` there too. Everything else works without them. LibreChat
 restarts once, for its new `maps-helper` entry.
 
-Kevin Maps moves from 0.7.0 to MAPS_VERSION. It can also search along the route while you
+Kevin Maps moves from 0.7.0 to 0.15.0. It can also search along the route while you
 drive, for example for gas, food or a restroom, and it goes around closed roads in Iowa.
 A new small pod, `kevin-maps-traffic`, asks the Iowa DOT for them. Restrooms and charging
 stations come with the next map build.
