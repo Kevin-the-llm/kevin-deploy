@@ -4,7 +4,7 @@
 {{- $routes := dict "root" . "part" "maps-routes" -}}
 {{- $build := dict "root" . "part" "maps-build" -}}
 # The maps are on this one volume. The build writes them, and the service and
-# the routes only read them. All three pods have to run on the same node.
+# the routes only read them. So all three pods run on the same node.
 {{ include "kevin.volumeClaim" (dict "root" . "part" "maps" "size" .Values.maps.storage) }}
 ---
 apiVersion: apps/v1
@@ -26,6 +26,7 @@ spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
       {{- include "kevin.mapsPodSecurity" . | nindent 6 }}
+      {{- include "kevin.mapsOnOneNode" . | nindent 6 }}
       containers:
         - name: kevin-maps
           image: {{ include "kevin.appImage" (dict "root" . "part" "kevin-maps" "version" .Values.maps.version) }}
@@ -93,6 +94,7 @@ spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
       {{- include "kevin.mapsPodSecurity" . | nindent 6 }}
+      {{- include "kevin.mapsOnOneNode" . | nindent 6 }}
       containers:
         - name: kevin-maps-routes
           image: {{ include "kevin.appImage" (dict "root" . "part" "kevin-maps-build" "version" .Values.maps.version) }}
@@ -161,6 +163,7 @@ spec:
           automountServiceAccountToken: false
           enableServiceLinks: false
           {{- include "kevin.mapsPodSecurity" . | nindent 10 }}
+          {{- include "kevin.mapsOnOneNode" . | nindent 10 }}
           containers:
             - name: kevin-maps-build
               image: {{ include "kevin.appImage" (dict "root" . "part" "kevin-maps-build" "version" .Values.maps.version) }}

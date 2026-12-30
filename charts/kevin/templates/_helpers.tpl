@@ -151,6 +151,22 @@ securityContext:
   seccompProfile: {type: RuntimeDefault}
 {{- end -}}
 
+{{/* Puts Kevin Maps' pods on one node, because they share one volume. A pod counts
+     as its own neighbor here, so the first one can start anywhere. */}}
+{{- define "kevin.mapsOnOneNode" -}}
+affinity:
+  podAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      - topologyKey: kubernetes.io/hostname
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/instance: {{ .Release.Name }}
+          matchExpressions:
+            - key: app.kubernetes.io/name
+              operator: In
+              values: [maps, maps-routes, maps-build]
+{{- end -}}
+
 {{/* The container-level security settings most parts share. */}}
 {{- define "kevin.containerSecurity" -}}
 allowPrivilegeEscalation: false
