@@ -251,6 +251,49 @@ spec:
                 port: {number: 8080}
           {{- end }}
 {{- end }}
+{{- if and .Values.ingress.enabled .Values.maps.enabled }}
+{{- $maps := dict "root" . "part" "maps" }}
+---
+# Kevin Maps has its own Ingress, like Kevin Email.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "kevin.name" $maps }}
+  labels:
+    {{- include "kevin.labels" $maps | nindent 4 }}
+  {{- with .Values.maps.ingressAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if .Values.ingress.className }}
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- end }}
+  {{- if .Values.ingress.tlsSecret }}
+  tls:
+    - hosts:
+        - {{ .Values.maps.host }}
+      secretName: {{ .Values.ingress.tlsSecret }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.maps.host }}
+      http:
+        paths:
+          - path: /v1/
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" $maps }}
+                port: {number: 8080}
+          {{- if .Values.maps.webApp }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" (dict "root" . "part" "maps-web") }}
+                port: {number: 8080}
+          {{- end }}
+{{- end }}
 {{- if and .Values.ingress.enabled .Values.texts.enabled }}
 {{- $relay := dict "root" . "part" "secure-relay" }}
 {{- $links := dict "root" . "part" "link-peek" }}

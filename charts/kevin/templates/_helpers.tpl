@@ -24,15 +24,15 @@ app.kubernetes.io/instance: {{ .root.Release.Name }}
 {{- printf "%s/%s:%s" .root.Values.kevinServer.registry .part $version -}}
 {{- end -}}
 
-{{/* An image from Kevin Email, Kevin Calendar, Kevin Tasks or Kevin Texts, at the version given. */}}
+{{/* An image from Kevin Email, Kevin Calendar, Kevin Tasks, Kevin Maps or Kevin Texts, at the version given. */}}
 {{- define "kevin.appImage" -}}
 {{- printf "%s/%s:%s" .root.Values.kevinServer.registry .part .version -}}
 {{- end -}}
 
-{{/* Kevin Email, Kevin Calendar, Kevin Tasks and Kevin Texts sign in with LibreChat logins. */}}
+{{/* Kevin Email, Kevin Calendar, Kevin Tasks, Kevin Maps and Kevin Texts sign in with LibreChat logins. */}}
 {{- define "kevin.appsNeedLibrechat" -}}
-{{- if and (or .Values.mail.enabled .Values.calendar.enabled .Values.tasks.enabled .Values.texts.enabled) (not (include "kevin.isLibrechat" .)) -}}
-{{- fail "mail, calendar, tasks and texts need chat.type librechat" -}}
+{{- if and (or .Values.mail.enabled .Values.calendar.enabled .Values.tasks.enabled .Values.maps.enabled .Values.texts.enabled) (not (include "kevin.isLibrechat" .)) -}}
+{{- fail "mail, calendar, tasks, maps and texts need chat.type librechat" -}}
 {{- end -}}
 {{- end -}}
 
@@ -139,6 +139,32 @@ runAsUser: 1000
 runAsGroup: 1000
 fsGroup: 1000
 seccompProfile: {type: RuntimeDefault}
+{{- end -}}
+
+{{/* Kevin Maps' pods all run as its images' own user, which owns the maps. */}}
+{{- define "kevin.mapsPodSecurity" -}}
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile: {type: RuntimeDefault}
+{{- end -}}
+
+{{/* Puts Kevin Maps' pods on one node, because they share one volume. A pod counts
+     as its own neighbor here, so the first one can start anywhere. */}}
+{{- define "kevin.mapsOnOneNode" -}}
+affinity:
+  podAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      - topologyKey: kubernetes.io/hostname
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/instance: {{ .Release.Name }}
+          matchExpressions:
+            - key: app.kubernetes.io/name
+              operator: In
+              values: [maps, maps-routes, maps-build]
 {{- end -}}
 
 {{/* The container-level security settings most parts share. */}}

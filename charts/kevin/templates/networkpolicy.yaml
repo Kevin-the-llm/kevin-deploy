@@ -312,6 +312,62 @@ spec:
     - ports: [{port: 8080}]
 {{- end }}
 {{- end }}
+{{- if .Values.maps.enabled }}
+{{- $maps := dict "root" . "part" "maps" }}
+{{- $mapsRoutes := dict "root" . "part" "maps-routes" }}
+---
+# Kevin Maps: the app API is open, for the ingress.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $maps }}
+  labels:
+    {{- include "kevin.labels" $maps | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $maps | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{port: 8080}]
+---
+# Valhalla has no login, so only Kevin Maps may ask it for directions.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $mapsRoutes }}
+  labels:
+    {{- include "kevin.labels" $mapsRoutes | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $mapsRoutes | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $maps | nindent 14 }}
+      ports: [{port: 8002}]
+{{- if .Values.maps.webApp }}
+{{- $mapsWeb := dict "root" . "part" "maps-web" }}
+---
+# Kevin Maps's web app: static files for the ingress.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $mapsWeb }}
+  labels:
+    {{- include "kevin.labels" $mapsWeb | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $mapsWeb | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{port: 8080}]
+{{- end }}
+{{- end }}
 {{- if .Values.texts.enabled }}
 {{- range list (list "secure-relay" 9800) (list "link-peek" 9910) }}
 {{- $texts := dict "root" $ "part" (index . 0) }}
@@ -532,6 +588,9 @@ spec:
 {{- if and .Values.texts.enabled .Values.texts.groupText.enabled }}
 {{- $quietParts = append $quietParts "group-text-mcp" }}
 {{- end }}
+{{- if .Values.maps.enabled }}
+{{- $quietParts = append $quietParts "maps-routes" }}
+{{- end }}
 {{- range $quietParts }}
 {{- $quiet := dict "root" $ "part" . }}
 ---
@@ -613,6 +672,52 @@ spec:
       ports: [{port: 11434}]
     {{- end }}
     {{- include "kevin.publicAddresses" $ | nindent 4 }}
+{{- end }}
+{{- if .Values.maps.enabled }}
+{{- $mapsOut := dict "root" . "part" "maps" }}
+{{- $mapsBuildOut := dict "root" . "part" "maps-build" }}
+---
+# Kevin Maps sees where people go. It reaches the chat server, to check a
+# login, and Valhalla. Never the internet, so no trip can leave the home.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $mapsOut }}-egress
+  labels:
+    {{- include "kevin.labels" $mapsOut | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $mapsOut | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    {{- include "kevin.dnsLookups" . | nindent 4 }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" $chat | nindent 14 }}
+      ports: [{port: {{ include "kevin.chatPort" . }}}]
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "kevin.selector" (dict "root" . "part" "maps-routes") | nindent 14 }}
+      ports: [{port: 8002}]
+---
+# The map build downloads public data. It sees no search and no trip.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $mapsBuildOut }}-egress
+  labels:
+    {{- include "kevin.labels" $mapsBuildOut | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $mapsBuildOut | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    {{- include "kevin.dnsLookups" . | nindent 4 }}
+    {{- include "kevin.publicAddresses" . | nindent 4 }}
 {{- end }}
 {{- if and .Values.inbox.enabled .Values.ollama.enabled }}
 {{- $inboxOut := dict "root" . "part" "inbox" }}

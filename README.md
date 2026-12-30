@@ -29,6 +29,7 @@ Optional, each turned on in your values:
 | Kevin Email | `mail.enabled` | The mail service for the [Kevin Email](https://github.com/kevin-the-llm/kevin-email) app |
 | Kevin Calendar | `calendar.enabled` | The calendar service and website for the [Kevin Calendar](https://github.com/kevin-the-llm/kevin-calendar) app |
 | Kevin Tasks | `tasks.enabled` | The service and website for [Kevin Tasks](https://github.com/kevin-the-llm/kevin-tasks), a to-do app |
+| Kevin Maps | `maps.enabled` | The map, search and directions for [Kevin Maps](https://github.com/kevin-the-llm/kevin-maps), all worked out at home, and its website |
 | Kevin Texts | `texts.enabled` | The secure chat relay and link previews for the [Kevin Texts](https://github.com/kevin-the-llm/kevin-texts) app |
 | Group text | `texts.groupText.enabled` | Lets Kevin search one SMS group text |
 
@@ -52,8 +53,10 @@ The chart closes Kevin's pods to each other (`networkPolicies.enabled`):
   release with no rule of its own accepts nothing
   (`networkPolicies.defaultDeny`).
 - Outbound (`networkPolicies.egress`): the database, memories, group text
-  and Kiwix reach nothing. Mail, the calendar, tasks, link previews and web search
-  reach the internet, but no address in your home network or cluster.
+  and Kiwix reach nothing. Mail, the calendar, tasks, link previews, the map build and
+  web search reach the internet, but no address in your home network or cluster.
+- Kevin Maps sees where people go, so it never reaches the internet. Only its monthly
+  map build does, and that sees no search and no trip.
 
 - Web search goes through `web-guard`, the only part that may call the search
   tool. It refuses an address Kevin wrote himself, so a web page cannot make
@@ -115,8 +118,8 @@ upgrade, or your mail server sits on your home network, set
 
    People type only `host` into the Kevin apps. The apps then read
    `https://<host>/.well-known/kevin`, which the chart serves, to learn
-   where the errands, ntfy, mail, calendar, tasks and link preview servers are. They never
-   guess a name, so each of those can be any host you own.
+   where the errands, ntfy, mail, calendar, tasks, maps and link preview servers are. They
+   never guess a name, so each of those can be any host you own.
 
    Make every account yourself (with Open WebUI: say yes only to people
    you know, and look at the email they typed). A person is known by the
@@ -149,7 +152,7 @@ Set `chat.type` to `librechat` (the default) or `openwebui`.
 
 | | LibreChat | Open WebUI |
 | --- | --- | --- |
-| Kevin, Kevin Texts, Kevin Email, Kevin Calendar and Kevin Tasks apps | Yes | No: the apps talk to LibreChat |
+| Kevin, Kevin Texts, Kevin Email, Kevin Calendar, Kevin Tasks and Kevin Maps apps | Yes | No: the apps talk to LibreChat |
 | Kevin's tools on the web page | On in every chat | Turn on per chat with the tools button |
 | Editing a picture you sent | Yes | No: making new pictures works |
 | Accounts | Made by hand | The first sign-up is the admin, who approves the rest |
@@ -435,10 +438,55 @@ rest to the website.
 - **Sign-in limits.** Set `tasks.ingressNetwork` to your cluster's pod network when
   that is not in `10.0.0.0/8`.
 
+## Kevin Maps
+
+The map app needs LibreChat too. For example:
+
+```yaml
+maps:
+  enabled: true
+  host: maps.example.com
+  users: [jane.doe@example.com, sam.doe@example.com]
+```
+
+The website is on the maps host. The ingress sends `/v1/` to the service and the rest
+to the website.
+
+- **The first map.** The app is empty until the first build is done. Start it yourself,
+  or wait for the 22nd of the month. With the release name `kevin`:
+
+  ```sh
+  kubectl create job first-map --from=cronjob/kevin-maps-build
+  ```
+
+  It downloads several gigabytes of public data for Iowa and its six neighbors, and takes
+  about half an hour. Then the directions start by themselves.
+- **Each month.** `maps.buildSchedule` says when a new map is made. It is tried before
+  it is used: known searches and known trips have to work. If anything fails, the old
+  map stays in use.
+- **Room.** The build may use 24 GiB of memory (`maps.buildMemory`), the directions 4 GiB.
+  The volume (`maps.storage`) holds the map in use, the one before it and the next one in
+  the making. The service, the directions and the build share it, so the chart
+  puts them on the same node.
+- **Sign-in limits.** Set `maps.ingressNetwork` to your cluster's pod network when
+  that is not in `10.0.0.0/8`.
+- **No login for the map itself.** The map tiles are public data and need no login.
+  Searches and directions do. Keep the maps host at home or behind your VPN.
+- **Backup.** Nothing on the volume needs one: a build makes it again.
+
 ## Upgrading
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.18.5 to 0.19.0
+
+Nothing to change. Kevin Maps is a new part of the chart, and it stays off until you set
+`maps.enabled`. See [Kevin Maps](#kevin-maps) before you do: it needs 100 GiB of disk and
+up to 24 GiB of memory while it builds a map.
+
+kevin-server moves from 0.3.36 to 0.3.41. It gets the dates of "today", weekdays and short
+months right, and tells the apps where Kevin Maps is.
 
 ### From chart 0.18.4 to 0.18.5
 

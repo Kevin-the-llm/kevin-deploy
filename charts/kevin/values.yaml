@@ -44,7 +44,7 @@ kevinServer:
   pullPolicy: IfNotPresent
 
 # The chat server: "librechat" or "openwebui". The Kevin apps (Kevin,
-# Kevin Texts, Kevin Email, Kevin Calendar, Kevin Tasks) talk to LibreChat, so with Open WebUI only the
+# Kevin Texts, Kevin Email, Kevin Calendar, Kevin Tasks, Kevin Maps) talk to LibreChat, so with Open WebUI only the
 # web page and the errand API are there.
 chat:
   type: librechat
@@ -284,6 +284,29 @@ tasks:
   habiticaClient: ""
   storage: 2Gi
 
+# Kevin Maps (the kevin-maps repo): a map, search and directions that no company
+# sees. Needs LibreChat too. Its images have their own releases.
+maps:
+  enabled: false
+  version: "0.7.0"
+  # The web app at https://maps.example.com.
+  webApp: true
+  # The phones reach it here. The app finds it at /.well-known/kevin.
+  host: maps.example.com
+  ingressAnnotations: {}
+  # Where the ingress's calls come from: your cluster's pod network. If it is
+  # wrong, the whole household shares one limit of sign-in tries.
+  ingressNetwork: 10.0.0.0/8
+  # Whole email addresses of the people who may use the app.
+  users: []
+  # When a new map is made: at 2 at night on the 22nd, in your time zone. The
+  # places come out in the middle of the month.
+  buildSchedule: "0 2 22 * *"
+  buildThreads: 4
+  buildMemory: 24Gi
+  # Room for the map in use, the one before it and the next one in the making.
+  storage: 100Gi
+
 # Kevin Texts' servers (the kevin-texts repo). Needs LibreChat too.
 texts:
   enabled: false
@@ -334,9 +357,10 @@ networkPolicies:
   # A pod of this release that has no rule of its own accepts no calls.
   defaultDeny: true
   # Outbound limits: the database, memories, group text and Kiwix reach
-  # nothing, and mail, calendar, tasks, link previews and web search reach the internet
-  # but no address at home or in the cluster. Turn this off if mail or search stops
-  # working on your cluster, or if your mail server is on your home network.
+  # nothing. Mail, calendar, tasks, link previews, the map build and web search reach
+  # the internet but no address at home or in the cluster. Kevin Maps itself, which
+  # sees where people go, never reaches the internet. Turn this off if mail or search
+  # stops working on your cluster, or if your mail server is on your home network.
   egress: true
   # Who may scrape Kevin Email's, Kevin Calendar's and Kevin Tasks' metrics port (9100),
   # as NetworkPolicy `from` entries. Empty keeps the port closed. For Prometheus in `monitoring`:
