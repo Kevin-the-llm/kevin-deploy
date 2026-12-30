@@ -440,6 +440,12 @@ rest to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.18.4 to 0.18.5
+
+Nothing to change. Kevin Tasks moves to 0.13.0, where Kevin's other services can read
+tasks without a date and add to a list by its title. If you set `tasks.version`
+yourself, that needs 0.13.0 or newer.
+
 ### From chart 0.18.3 to 0.18.4
 
 Nothing to change. From now on, a new chart version restarts LibreChat and SearXNG only
