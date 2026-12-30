@@ -499,6 +499,10 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.20.0 to 0.20.1
+
+Nothing to change. ntfy moves from 2.39.0 to 2.41.0, with security fixes.
+
 ### From chart 0.19.0 to 0.20.0
 
 With Kevin Maps on, there is a new small volume, `maps-store`, for saved places and
