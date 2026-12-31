@@ -108,6 +108,8 @@ data:
         type: streamable-http
         url: {{ printf "http://%s:9500/mcp" (include "kevin.serviceHost" (dict "root" . "part" "errand-runner")) | quote }}
         timeout: 30000
+        # Here and not only in Kevin's prompt, which a home can replace.
+        serverInstructions: {{ .Files.Get "files/errands-instructions.txt" | trim | quote }}
         headers:
           X-User-Email: '{{"{{"}}LIBRECHAT_USER_EMAIL{{"}}"}}'
           X-MCP-Secret: '${MCP_SHARED_SECRET}'
