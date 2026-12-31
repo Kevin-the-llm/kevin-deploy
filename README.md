@@ -483,7 +483,7 @@ to the website.
   with a lost key cannot be read:
 
   ```sh
-  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.30.0 python -m kevinmaps.store.crypto
+  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.31.0 python -m kevinmaps.store.crypto
   ```
 
   Restart the maps service after you add it. Sharing a trip or a place needs the key too,
@@ -504,6 +504,13 @@ to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.21.4 to 0.22.0
+
+Nothing to change. With Kevin Maps on, Kevin answers questions about an address or a
+business from the map, for each person in `maps.users`. The Kevin app shows a card with
+the map and the route. kevin-server moves from 0.3.46 to 0.3.47, and Kevin Maps from 0.30.0
+to 0.31.0. LibreChat restarts once, for its new settings.
 
 ### From chart 0.21.3 to 0.21.4
 

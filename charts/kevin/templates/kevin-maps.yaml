@@ -61,6 +61,10 @@ spec:
             # For opening hours that the map lacks. The errand runner searches.
             - {name: KEVINMAPS_WEB_URL, value: {{ printf "http://%s:9501" (include "kevin.serviceHost" (dict "root" . "part" "errand-runner")) | quote }}}
             {{- end }}
+            # Proves the errand runner's questions about a place.
+            - name: KEVINMAPS_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: MCP_TRUSTED_SECRET}
             # Without it, the app can't save places. Everything else works.
             - name: KEVINMAPS_STORE_KEY
               valueFrom:
