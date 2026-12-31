@@ -288,7 +288,7 @@ tasks:
 # sees. Needs LibreChat too. Its images have their own releases.
 maps:
   enabled: false
-  version: "0.28.1"
+  version: "0.30.0"
   # The web app at https://maps.example.com.
   webApp: true
   # The phones reach it here. The app finds it at /.well-known/kevin.

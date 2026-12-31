@@ -483,10 +483,11 @@ to the website.
   with a lost key cannot be read:
 
   ```sh
-  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.28.1 python -m kevinmaps.store.crypto
+  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.30.0 python -m kevinmaps.store.crypto
   ```
 
-  Restart the maps service after you add it. Without the key, everything else works.
+  Restart the maps service after you add it. Sharing a trip or a place needs the key too,
+  for the names. Without it, everything else works.
 - **Ask Kevin.** Put a LibreChat login for the service in the Secret as
   `KEVINMAPS_LIBRECHAT_EMAIL` and `KEVINMAPS_LIBRECHAT_PASSWORD`. It can be the account that
   Kevin Calendar uses. It asks through the `maps-helper` entry, which has no tools, in
@@ -503,6 +504,13 @@ to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.21.2 to 0.21.3
+
+Nothing to change. Kevin Maps moves from 0.28.1 to 0.30.0. People in the household can show
+each other where they are, on a trip or for a while. The server keeps only the newest place of
+each person, and only in memory, so a restart forgets it until the next report. The names need
+`KEVINMAPS_STORE_KEY`, as the saved places do. The app needs 0.30.0 too.
 
 ### From chart 0.21.1 to 0.21.2
 
