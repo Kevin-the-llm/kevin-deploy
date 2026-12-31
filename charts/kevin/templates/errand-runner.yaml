@@ -87,6 +87,11 @@ spec:
             {{- if .Values.maps.enabled }}
             - {name: KEVIN_MAPS_URL, value: {{ printf "https://%s" .Values.maps.host | quote }}}
             {{- end }}
+            {{- if .Values.maps.enabled }}
+            # Kevin looks up addresses and businesses there.
+            - name: MAPS_URL
+              value: {{ printf "http://%s:8080" (include "kevin.serviceHost" (dict "root" . "part" "maps")) | quote }}
+            {{- end }}
             {{- if and .Values.maps.enabled .Values.webSearch.enabled }}
             # Kevin Maps asks here for opening hours, because it has no internet.
             - {name: WEB_GUARD_URL, value: {{ printf "http://%s:9210/mcp" (include "kevin.serviceHost" (dict "root" . "part" "web-guard")) | quote }}}
