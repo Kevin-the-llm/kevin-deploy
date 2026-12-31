@@ -505,6 +505,12 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.21.3 to 0.21.4
+
+Nothing to change. Kevin says "I" when he looks at or changes the calendar, to-dos,
+reminders and email, and no longer talks as if another app does it. kevin-server moves from
+0.3.45 to 0.3.46. LibreChat restarts once, for its new settings.
+
 ### From chart 0.21.2 to 0.21.3
 
 Nothing to change. Kevin Maps moves from 0.28.1 to 0.30.0. People in the household can show
