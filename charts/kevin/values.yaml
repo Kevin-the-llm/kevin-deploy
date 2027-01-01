@@ -297,7 +297,7 @@ tasks:
 # sees. Needs LibreChat too. Its images have their own releases.
 maps:
   enabled: false
-  version: "0.38.0"
+  version: "0.39.0"
   # The web app at https://maps.example.com.
   webApp: true
   # The phones reach it here. The app finds it at /.well-known/kevin.
@@ -316,7 +316,11 @@ maps:
   buildSchedule: "0 2 22 * *"
   buildThreads: 4
   buildMemory: 24Gi
-  # Room for the map in use, the one before it and the next one in the making.
+  # When to look for newer photos from above, here each Sunday at 3 at night.
+  # They are for Iowa only and take 14 GB. Empty = no photos.
+  satelliteSchedule: "0 3 * * 0"
+  # Room for the map in use, the one before it, the next one in the making and
+  # the photos.
   storage: 100Gi
   # Room for saved places and recent searches.
   placesStorage: 1Gi

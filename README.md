@@ -57,7 +57,7 @@ The chart closes Kevin's pods to each other (`networkPolicies.enabled`):
   web search reach the internet, but no address in your home network or cluster.
   Kevin Email and Kevin Calendar also reach each other, for invitations.
 - Kevin Maps sees where people go, so it never reaches the internet. Only its monthly
-  map build does, and that sees no search and no trip.
+  map build and the download of its photos do, and they see no search and no trip.
 
 - Web search goes through `web-guard`, the only part that may call the search
   tool. It refuses an address Kevin wrote himself, so a web page cannot make
@@ -484,9 +484,18 @@ to the website.
 - **Each month.** `maps.buildSchedule` says when a new map is made. It is tried before
   it is used: known searches and known trips have to work. If anything fails, the old
   map stays in use.
+- **Photos from above.** `maps.satelliteSchedule` says when to look for newer photos of Iowa.
+  The first download takes about 31 hours and 14 GB. When it is cut off, the next run goes
+  on from there. The app shows its button for them when all are there. To start now:
+
+  ```sh
+  kubectl create job first-photos --from=cronjob/kevin-maps-satellite
+  ```
+
+  Set it to `""` for no photos.
 - **Room.** The build may use 24 GiB of memory (`maps.buildMemory`), the directions 4 GiB.
-  The volume (`maps.storage`) holds the map in use, the one before it and the next one in
-  the making. The service, the directions and the build share it, so the chart
+  The volume (`maps.storage`) holds the map in use, the one before it, the next one in
+  the making and the photos. The service, the directions and the build share it, so the chart
   puts them on the same node.
 - **Sign-in limits.** Set `maps.ingressNetwork` to your cluster's pod network when
   that is not in `10.0.0.0/8`.
@@ -501,7 +510,7 @@ to the website.
   with a lost key cannot be read:
 
   ```sh
-  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.38.0 python -m kevinmaps.store.crypto
+  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.39.0 python -m kevinmaps.store.crypto
   ```
 
   Restart the maps service after you add it. Sharing a trip or a place needs the key too,
@@ -522,6 +531,16 @@ to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.29.1 to 0.30.0
+
+Kevin Maps moves from 0.38.0 to 0.39.0. It can show photos of Iowa from above, and a new job,
+`kevin-maps-satellite`, downloads them. They need 14 GB on the maps volume and about 31
+hours, the first time. For no photos, set `maps.satelliteSchedule` to `""`.
+
+On a drive, Kevin Maps shows the speed limit. For the limit on most roads in Iowa, and for the
+address of a spot on the map, make a new map, or wait for the next one:
+`kubectl -n kevin create job kevin-maps-limits --from=cronjob/kevin-maps-build`
 
 ### From chart 0.29.0 to 0.29.1
 
