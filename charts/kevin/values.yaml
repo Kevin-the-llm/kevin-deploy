@@ -262,7 +262,7 @@ calendar:
 # have their own releases.
 tasks:
   enabled: false
-  version: "0.13.0"
+  version: "0.16.0"
   # The web app at https://tasks.example.com.
   webApp: true
   # The phones reach it here. The app finds it at /.well-known/kevin.

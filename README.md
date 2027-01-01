@@ -505,6 +505,12 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.22.1 to 0.22.2
+
+Nothing to change. Kevin Tasks moves from 0.13.0 to 0.16.0. Its import from Google now
+points out finished tasks that look like repeating ones, so people can set them up again.
+Whoever imported before can import once more to see them, and nothing comes in twice.
+
 ### From chart 0.22.0 to 0.22.1
 
 With Kevin Tasks on, first update Kevin Tasks to 0.16.0 and the Kevin app to 0.23.0 on
