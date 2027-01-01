@@ -506,6 +506,16 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.23.0 to 0.23.1
+
+Nothing to change. Kevin Calendar moves from 0.27.0 to 0.30.0. It adds tasks from Kevin
+Tasks, a trash for deleted events, birthdays, your own colours and more time zones. Update
+the server before you make birthdays: an older one keeps them as plain yearly events. 0.27.0
+can't open the store after this, so going back needs a backup from before.
+
+With Kevin Calendar's web app on, Kevin Email now gets its address. A newer Kevin Email
+uses it to offer "Add to calendar" on mail with a flight or a table.
+
 ### From chart 0.22.2 to 0.22.3
 
 Nothing to change. Files that people send to Kevin, like PDFs, are deleted after
