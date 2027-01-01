@@ -506,6 +506,13 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.23.1 to 0.23.2
+
+Nothing to change. Kevin Tasks moves from 0.16.0 to 0.18.0. With Kevin Calendar on, people
+can now finish, move and reopen their tasks from the calendar. Tasks can have tags, and lists
+can be dragged into another order. Going back to 0.16.0 loses a task's tags when somebody
+changes that task.
+
 ### From chart 0.23.0 to 0.23.1
 
 Nothing to change. Kevin Calendar moves from 0.27.0 to 0.30.0. It adds tasks from Kevin
