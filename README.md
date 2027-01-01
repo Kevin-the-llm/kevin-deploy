@@ -505,6 +505,11 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.22.2 to 0.22.3
+
+Nothing to change. Files that people send to Kevin, like PDFs, are deleted after
+`librechat.keepPictureDays` too, as pictures already were. The chat restarts once.
+
 ### From chart 0.22.1 to 0.22.2
 
 Nothing to change. Kevin Tasks moves from 0.13.0 to 0.16.0. Its import from Google now
