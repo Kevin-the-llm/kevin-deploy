@@ -54,6 +54,13 @@ spec:
             {{- if .Values.inbox.enabled }}
             {{- include "kevin.inboxEnv" (dict "root" . "prefix" "KEVINMAIL") | nindent 12 }}
             {{- end }}
+            {{- if .Values.calendar.enabled }}
+            # Invitations in mail go there, and so do the answers to them.
+            - {name: KEVINMAIL_CALENDAR_URL, value: {{ include "kevin.calendarUrl" . | quote }}}
+            - name: KEVINMAIL_CALENDAR_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: MCP_TRUSTED_SECRET}
+            {{- end }}
             - name: KEVINMAIL_STORE_KEY
               valueFrom:
                 secretKeyRef: {name: {{ .Values.existingSecret }}, key: KEVINMAIL_STORE_KEY}

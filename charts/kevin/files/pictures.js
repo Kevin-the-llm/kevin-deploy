@@ -6,8 +6,8 @@
 //    a caller with the shared secret, and only from the caller's own chat.
 // 2. It gives the web guard the links a person wrote in a chat, so Kevin can
 //    open a pasted link but not one he made up. Only links, never messages.
-// 3. Once a day it deletes the pictures people sent, and every picture in a
-//    chat that had one sent in it, when they are older than KEEP_DAYS.
+// 3. Once a day it deletes the pictures and other files people sent, and every
+//    picture in a chat that had one sent in it, when they are older than KEEP_DAYS.
 // 4. With INBOX_URL set, it starts chats.js, which sends what people write to
 //    Kevin to the inbox.
 //
@@ -22,6 +22,7 @@ const { MongoClient, ObjectId } = require('/app/node_modules/mongodb');
 
 const PORT = Number(process.env.PICTURES_PORT || 9800);
 const ROOT = process.env.PICTURES_ROOT || '/app/client/public';
+const UPLOADS = process.env.UPLOADS_ROOT || '/app/uploads';
 const KEEP_DAYS = Number(process.env.KEEP_DAYS || 30);
 const SECRET = process.env.MCP_SHARED_SECRET || '';
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -44,18 +45,25 @@ function sameSecret(sent) {
 const isPicture = (f) => f && typeof f.type === 'string' && f.type.startsWith('image/')
   && typeof f.filepath === 'string';
 
+// The files of a person in one folder: where LibreChat says they are, and where
+// they are on disk.
+const FOLDERS = [
+  { address: '/images/', disk: path.join(ROOT, 'images') },
+  { address: '/uploads/', disk: UPLOADS },
+];
+
 // A path on disk for a file record, or null. Only files under the person's
-// own folder: /images/<their user id>/<name>.
+// own folder: /images/<their user id>/<name>, or the same under /uploads/.
 function onDisk(filepath, user) {
   // A user id is a Mongo ObjectId: refuse anything else, so neither part of
-  // the path below can climb out of ROOT/images.
+  // the path below can climb out of the folder.
   if (!/^[0-9a-f]{24}$/.test(user)) return null;
-  const prefix = '/images/' + user + '/';
-  if (!filepath.startsWith(prefix)) return null;
-  const name = filepath.slice(prefix.length);
+  const folder = FOLDERS.find(({ address }) => filepath.startsWith(address + user + '/'));
+  if (!folder) return null;
+  const name = filepath.slice((folder.address + user + '/').length);
   if (!name || name.includes('/') || name.includes('..')) return null;
   // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal
-  return path.join(ROOT, 'images', user, name);
+  return path.join(folder.disk, user, name);
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -197,9 +205,11 @@ async function clean() {
   const add = (f, user) => {
     if (isPicture(f) && f.file_id) old.push({ file_id: f.file_id, filepath: f.filepath, user });
   };
-  // Pictures people sent. Also ones uploaded but never sent.
+  // Pictures and other files people sent. Also ones uploaded but never sent.
   for await (const f of db.collection('files').find(
-    { context: 'message_attachment', createdAt: { $lt: cutoff } })) add(f, f.user);
+    { context: 'message_attachment', createdAt: { $lt: cutoff } })) {
+    if (typeof f.filepath === 'string') old.push({ file_id: f.file_id, filepath: f.filepath, user: f.user });
+  }
   // Every picture, sent or made, in a chat where someone sent a picture.
   const chats = await db.collection('messages').distinct('conversationId',
     { isCreatedByUser: true, 'files.0': { $exists: true } });
@@ -209,7 +219,7 @@ async function clean() {
     for (const f of m.attachments || []) add(f, m.user);
   }
   const gone = await forget(old);
-  log('clean-up: ' + old.length + ' old pictures, ' + gone + ' files removed');
+  log('clean-up: ' + old.length + ' old files, ' + gone + ' removed');
 }
 
 async function main() {
