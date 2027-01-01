@@ -240,6 +240,16 @@ Usage: include "kevin.googleEnv" (dict "root" . "prefix" "KEVINCAL") */}}
 {{- printf "http://%s:8080" (include "kevin.serviceHost" (dict "root" . "part" "tasks")) -}}
 {{- end -}}
 
+{{/* Where Kevin Email reaches Kevin Calendar. */}}
+{{- define "kevin.calendarUrl" -}}
+{{- printf "http://%s:8080" (include "kevin.serviceHost" (dict "root" . "part" "calendar")) -}}
+{{- end -}}
+
+{{/* Where Kevin Calendar reaches Kevin Email. */}}
+{{- define "kevin.mailUrl" -}}
+{{- printf "http://%s:8080" (include "kevin.serviceHost" (dict "root" . "part" "mail")) -}}
+{{- end -}}
+
 {{/* Outbound rule: any address on the internet, none inside a home or cluster. */}}
 {{- define "kevin.publicAddresses" -}}
 - to:
