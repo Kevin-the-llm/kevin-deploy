@@ -505,6 +505,14 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.22.0 to 0.22.1
+
+With Kevin Tasks on, first update Kevin Tasks to 0.16.0 and the Kevin app to 0.23.0 on
+each phone. "Remind me at 5" then makes a task with a time, and Kevin Tasks rings for it in
+place of the Kevin app. With older apps a reminder for the next hour can be missed. Somebody
+who never opened Kevin Tasks still gets the reminder in the Kevin app, and reminders that are
+already set ring there too. kevin-server moves from 0.3.47 to 0.3.48.
+
 ### From chart 0.21.4 to 0.22.0
 
 Nothing to change. With Kevin Maps on, Kevin answers questions about an address or a
