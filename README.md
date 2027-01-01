@@ -506,6 +506,16 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.24.1 to 0.25.0
+
+Nothing to change. Owners can ask Kevin for a routine, like "every Sunday at 5, give me a
+look at the week". He then sends the result to their phone. For a routine he sees only that
+person's plans, to-dos, reminders and memories, the household's, and the weather, and he can't
+change or send anything else. Stop one in the chat, or under "Kevin watches" in the app.
+
+kevin-server moves from 0.3.52 to 0.3.60. With Kevin Tasks on, "remind me every Friday at 5"
+now makes a reminder that repeats.
+
 ### From chart 0.24.0 to 0.24.1
 
 Nothing to change. Kevin Tasks moves from 0.16.0 to 0.18.0. With Kevin Calendar on, people
