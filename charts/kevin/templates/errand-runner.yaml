@@ -63,6 +63,9 @@ spec:
             {{- if and .Values.mail.enabled .Values.mail.kevinCanAct }}
             - {name: MAIL_ACTION_PEOPLE, value: {{ join "," .Values.mail.users | quote }}}
             {{- end }}
+            {{- if and .Values.mail.enabled .Values.mail.askInChat }}
+            - {name: MAIL_ASK_PEOPLE, value: {{ join "," .Values.mail.users | quote }}}
+            {{- end }}
             - {name: QUIET_FROM, value: {{ .Values.errandRunner.quietFrom | quote }}}
             - {name: QUIET_TO, value: {{ .Values.errandRunner.quietTo | quote }}}
             - {name: OWN_STORE_INDEX, value: {{ .Values.errandRunner.ownStoreIndex | quote }}}

@@ -107,7 +107,12 @@ data:
       errands:
         type: streamable-http
         url: {{ printf "http://%s:9500/mcp" (include "kevin.serviceHost" (dict "root" . "part" "errand-runner")) | quote }}
+        {{- if and .Values.mail.enabled .Values.mail.askInChat }}
+        # Kevin reads several emails for one answer.
+        timeout: 130000
+        {{- else }}
         timeout: 30000
+        {{- end }}
         # Here and not only in Kevin's prompt, which a home can replace.
         serverInstructions: {{ .Files.Get "files/errands-instructions.txt" | trim | quote }}
         headers:
