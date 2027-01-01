@@ -218,6 +218,10 @@ mail:
   # chat. Nothing is sent before they tap Send in the Kevin app. Needs Kevin Email
   # 0.17.1, and the Kevin app 0.14.0 on their phones: an older one shows nothing.
   kevinCanAct: false
+  # true lets the people in `users` ask Kevin in a chat what their email says. The
+  # chat gets a short answer and links, never the emails. That chat also searches
+  # the web, so read "Kevin Email and Kevin Texts" in the README first.
+  askInChat: false
   # Your VPN's client networks, so Settings can say how a phone connected.
   vpnNets: "10.13.13.0/24"
   # On when another program of yours takes turns with Ollama on the graphics
