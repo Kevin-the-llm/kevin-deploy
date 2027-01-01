@@ -336,6 +336,13 @@ change it. Only their tap on Send sends it, with their own login. It needs Kevin
 0.17.1 or newer, because an older one could send an email twice. Update the Kevin app
 to 0.14.0 on every phone before you turn this on. Everybody in `mail.users` gets it.
 
+With `mail.askInChat: true`, people can ask Kevin in a chat what their email says, like
+"when does the plumber come?". The Kevin without tools reads the emails. The chat gets his
+short answer, with links to the emails it came from. Mail marked as spam or phishing is
+never used. The chat's Kevin also searches the web, and a web page could try to trick him
+into asking about your email and putting the answer in a search. That is why this is off
+until you turn it on. In Kevin Email itself, asking your inbox always works, without this.
+
 Gmail works with an app password. To use Google's own sign-in in the Android
 app instead, make a client at Google as Kevin Email's README says under
 [Log into Google](https://github.com/kevin-the-llm/kevin-email#log-into-google).
@@ -508,12 +515,20 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
-### From chart 0.24.1 to 0.25.0
+### From chart 0.25.0 to 0.26.0
 
 Nothing to change. With Kevin Email and Kevin Tasks on, an open email has the button
 "Add to Kevin Tasks", and the task links back to the email. Phones need Kevin Email 0.22.0
 for the button, and Kevin Tasks 0.18.0 to open the email in the app. With an older Kevin
 Tasks the link opens in the browser.
+
+### From chart 0.24.1 to 0.25.0
+
+Nothing to change. With Kevin Email on, `mail.askInChat: true` lets people ask Kevin in a
+chat what their email says. It is off until you turn it on, and [Kevin Email and Kevin Texts](#kevin-email-and-kevin-texts)
+says what to think about first. kevin-server moves from 0.3.52 to 0.3.58. With Kevin Tasks
+on, "remind me every Friday at 5" now makes a reminder that repeats. Kevin also keeps the
+debug logs that people send from Kevin Texts.
 
 ### From chart 0.24.0 to 0.24.1
 
