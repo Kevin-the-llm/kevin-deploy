@@ -175,8 +175,8 @@ spec:
                 port: {number: 8080}
           {{- end }}
 ---
-# A path under /feeds/ is the secret address of a calendar. It has an Ingress of
-# its own, so its annotations can keep those paths out of the ingress's log.
+# A path under /feeds/ is the secret address of a calendar, and one under /dav/ can
+# say something about an event. Their own Ingress keeps them out of the ingress's log.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -202,6 +202,18 @@ spec:
       http:
         paths:
           - path: /feeds/
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" $calendar }}
+                port: {number: 8080}
+          - path: /dav/
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "kevin.name" $calendar }}
+                port: {number: 8080}
+          - path: /.well-known/caldav
             pathType: Prefix
             backend:
               service:
