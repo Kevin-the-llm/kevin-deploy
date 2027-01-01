@@ -70,6 +70,9 @@ spec:
             - {name: QUIET_TO, value: {{ .Values.errandRunner.quietTo | quote }}}
             - {name: OWN_STORE_INDEX, value: {{ .Values.errandRunner.ownStoreIndex | quote }}}
             - {name: OLLAMA_URL, value: {{ include "kevin.ollamaUrl" . | quote }}}
+            # Writes what a routine found ("every Sunday, a look at the week"). Always
+            # the chat's own model: another one could push it off the graphics card.
+            - {name: ROUTINE_MODEL, value: {{ .Values.chat.model | quote }}}
             {{- if and (include "kevin.isLibrechat" .) .Values.chat.skipThinkingWhenEasy }}
             # Always the chat's own model: another one could push it off the
             # graphics card.
