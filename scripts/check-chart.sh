@@ -48,5 +48,6 @@ for script_file in pictures.js chats.js; do
 done
 
 node tests/test_pictures.js
+node tests/test_clean_up.js
 node tests/test_chats.js
 node tests/test_render_config.js

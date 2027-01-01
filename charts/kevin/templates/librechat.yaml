@@ -108,7 +108,7 @@ spec:
             requests: {cpu: 100m, memory: 512Mi}
             limits: {memory: 2Gi}
         # Hands the picture tool the picture a person sent in this chat, and
-        # deletes sent pictures after keepPictureDays (files/pictures.js).
+        # deletes sent pictures and files after keepPictureDays (files/pictures.js).
         - name: pictures
           image: {{ .Values.librechat.image }}
           command: ["node", "/pictures/pictures.js"]
@@ -130,6 +130,7 @@ spec:
             - {name: pictures-code, mountPath: /pictures, readOnly: true}
             - {name: tmp, mountPath: /tmp}
             - {name: data, mountPath: /app/client/public/images, subPath: images}
+            - {name: data, mountPath: /app/uploads, subPath: uploads}
           readinessProbe:
             httpGet: {path: /health, port: 9800}
             periodSeconds: 30

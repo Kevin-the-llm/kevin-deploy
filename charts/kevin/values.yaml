@@ -75,7 +75,7 @@ chat:
 librechat:
   image: librechat/librechat:v0.8.9@sha256:4a3967a47031c1fdba8302a6a341be7671101e40b617f7934ba25aac69fcea2b
   storage: 5Gi
-  # How long a sent picture is kept before the helper deletes it.
+  # How long a sent picture or file is kept before the helper deletes it.
   keepPictureDays: 30
   # A login lasts this many days. The Kevin app signs out when it ends.
   loginDays: 90
