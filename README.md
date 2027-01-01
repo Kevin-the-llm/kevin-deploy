@@ -433,6 +433,8 @@ rest to the website.
 - **Kevin and the calendar.** With `tasks.enabled`, "add milk to my to-do list" and the
   morning summary use Kevin Tasks in place of the Home Assistant list. Kevin Calendar
   shows each person's own tasks between their events.
+- **Tasks from an email.** With `mail.enabled` too, an open email in Kevin Email has an
+  "Add to Kevin Tasks" button, and the task links back to the email.
 - **Habitica.** Set `tasks.habiticaClient` to `<your Habitica user ID>-KevinTasks`. Each
   person can then log in with their own Habitica username and password in the app's
   settings. The server keeps the API token it gets, not the password. A repeating task
@@ -512,6 +514,13 @@ to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.25.0 to 0.26.0
+
+Nothing to change. With Kevin Email and Kevin Tasks on, an open email has the button
+"Add to Kevin Tasks", and the task links back to the email. Phones need Kevin Email 0.22.0
+for the button, and Kevin Tasks 0.18.0 to open the email in the app. With an older Kevin
+Tasks the link opens in the browser.
 
 ### From chart 0.24.1 to 0.25.0
 
