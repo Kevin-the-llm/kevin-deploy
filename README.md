@@ -386,8 +386,8 @@ events fit. Update the Kevin app to 0.13.0 on every phone before you turn this o
 Everybody in `calendar.users` gets it, and Kevin then no longer puts their events in
 Home Assistant's calendar.
 
-The website is on the calendar host. The ingress sends `/v1/` and `/feeds/` to
-the service and the rest to the website.
+The website is on the calendar host. The ingress sends `/v1/`, `/feeds/`, `/dav/` and
+`/.well-known/caldav` to the service and the rest to the website.
 
 - **Importing files** needs a body size of 14 MB. The default annotation sets
   that for ingress-nginx. For another controller, set
@@ -395,6 +395,8 @@ the service and the rest to the website.
 - **Secret addresses.** Anyone who has a path under `/feeds/` can read that
   calendar. The default annotation keeps those paths out of ingress-nginx's log.
   For another controller, set `calendar.feedsIngressAnnotations`.
+- **Other calendar apps.** They sync over CalDAV at `/dav/`, with a password that
+  each person makes in the calendar's settings. It needs Kevin Calendar 0.29.0 or newer.
 - **Sign-in limits.** Set `calendar.ingressNetwork` to your cluster's pod network
   when that is not in `10.0.0.0/8`.
 - **Calendars from hosts at home.** Name the hosts in `calendar.homeHosts` and set

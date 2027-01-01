@@ -239,7 +239,8 @@ calendar:
   # annotation when it is not ingress-nginx.
   ingressAnnotations:
     nginx.ingress.kubernetes.io/proxy-body-size: 14m
-  # A path under /feeds/ is a secret, so it must not get into the ingress's log.
+  # A path under /feeds/ is a secret, and other calendar apps name events under /dav/.
+  # Neither must get into the ingress's log.
   feedsIngressAnnotations:
     nginx.ingress.kubernetes.io/enable-access-log: "false"
   # Where the ingress's calls come from: your cluster's pod network. If it is
