@@ -27,6 +27,7 @@ mail:
   waitForSharedGpu: true
   users: [owner-one@example.com]
   kevinCanAct: true
+  askInChat: true
 calendar:
   enabled: true
   users: [owner-one@example.com]

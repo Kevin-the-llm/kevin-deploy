@@ -336,6 +336,13 @@ change it. Only their tap on Send sends it, with their own login. It needs Kevin
 0.17.1 or newer, because an older one could send an email twice. Update the Kevin app
 to 0.14.0 on every phone before you turn this on. Everybody in `mail.users` gets it.
 
+With `mail.askInChat: true`, people can ask Kevin in a chat what their email says, like
+"when does the plumber come?". The Kevin without tools reads the emails. The chat gets his
+short answer, with links to the emails it came from. Mail marked as spam or phishing is
+never used. The chat's Kevin also searches the web, and a web page could try to trick him
+into asking about your email and putting the answer in a search. That is why this is off
+until you turn it on. In Kevin Email itself, asking your inbox always works, without this.
+
 Gmail works with an app password. To use Google's own sign-in in the Android
 app instead, make a client at Google as Kevin Email's README says under
 [Log into Google](https://github.com/kevin-the-llm/kevin-email#log-into-google).
@@ -506,15 +513,21 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
-### From chart 0.24.1 to 0.25.0
+### From chart 0.25.0 to 0.27.0
 
 Nothing to change. Owners can ask Kevin for a routine, like "every Sunday at 5, give me a
 look at the week". He then sends the result to their phone. For a routine he sees only that
 person's plans, to-dos, reminders and memories, the household's, and the weather, and he can't
 change or send anything else. Stop one in the chat, or under "Kevin watches" in the app.
+kevin-server moves from 0.3.58 to 0.3.60.
 
-kevin-server moves from 0.3.52 to 0.3.60. With Kevin Tasks on, "remind me every Friday at 5"
-now makes a reminder that repeats.
+### From chart 0.24.1 to 0.25.0
+
+Nothing to change. With Kevin Email on, `mail.askInChat: true` lets people ask Kevin in a
+chat what their email says. It is off until you turn it on, and [Kevin Email and Kevin Texts](#kevin-email-and-kevin-texts)
+says what to think about first. kevin-server moves from 0.3.52 to 0.3.58. With Kevin Tasks
+on, "remind me every Friday at 5" now makes a reminder that repeats. Kevin also keeps the
+debug logs that people send from Kevin Texts.
 
 ### From chart 0.24.0 to 0.24.1
 
