@@ -204,7 +204,7 @@ webSearch:
 # app signs in with a LibreChat login. Its images have their own releases.
 mail:
   enabled: false
-  version: "0.17.1"
+  version: "0.22.0"
   # The web app at https://mail.example.com, for reading mail on a computer.
   webApp: true
   # The phones reach it here.

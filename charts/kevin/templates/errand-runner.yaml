@@ -55,6 +55,11 @@ spec:
             # "Add milk to my to-do list" then goes to Kevin Tasks, not to Home Assistant.
             - {name: TASKS_URL, value: {{ include "kevin.tasksUrl" . | quote }}}
             {{- end }}
+            {{- if .Values.mail.enabled }}
+            # The email that needs each person, for their morning summary.
+            - name: MAIL_URL
+              value: {{ printf "http://%s:8080" (include "kevin.serviceHost" (dict "root" . "part" "mail")) | quote }}
+            {{- end }}
             {{- if and .Values.mail.enabled .Values.mail.kevinCanAct }}
             - {name: MAIL_ACTION_PEOPLE, value: {{ join "," .Values.mail.users | quote }}}
             {{- end }}

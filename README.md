@@ -506,12 +506,22 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
-### From chart 0.23.1 to 0.23.2
+### From chart 0.24.0 to 0.24.1
 
 Nothing to change. Kevin Tasks moves from 0.16.0 to 0.18.0. With Kevin Calendar on, people
 can now also move and reopen their tasks from the calendar. Tasks can have tags, and lists
 can be dragged into another order. Going back to 0.16.0 loses a task's tags when somebody
 changes that task.
+
+### From chart 0.23.1 to 0.24.0
+
+Nothing to change. With Kevin Email on, the morning summary ends with the email that needs
+each person: a count, up to three names and a few of Kevin's words. These lines can show on
+a locked phone, as plans and reminders already do. They follow the **Daily briefing** switch
+in Kevin Email, which is on unless a person turned it off. Kevin Email moves from 0.17.1 to
+0.22.0, whose server also makes that briefing. kevin-server moves from 0.3.48 to 0.3.52,
+where the server finds the date of "next Tuesday" for reminders. Kevin Email 0.17.1 can't open
+the mail store after this, so going back needs a backup from before.
 
 ### From chart 0.23.0 to 0.23.1
 

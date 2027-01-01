@@ -54,6 +54,10 @@ spec:
             {{- if .Values.inbox.enabled }}
             {{- include "kevin.inboxEnv" (dict "root" . "prefix" "KEVINMAIL") | nindent 12 }}
             {{- end }}
+            # Lets the morning summary ask which mail needs a person.
+            - name: KEVINMAIL_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: MCP_TRUSTED_SECRET}
             {{- if .Values.calendar.enabled }}
             # Invitations in mail go there, and so do the answers to them.
             - {name: KEVINMAIL_CALENDAR_URL, value: {{ include "kevin.calendarUrl" . | quote }}}
