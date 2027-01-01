@@ -506,6 +506,15 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.23.1 to 0.24.0
+
+Nothing to change. With Kevin Email on, the morning summary ends with the email that needs
+each person: a count, up to three names and a few of Kevin's words. These lines can show on
+a locked phone, as plans and reminders already do. They follow the **Daily briefing** switch
+in Kevin Email, which is on unless a person turned it off. Kevin Email moves from 0.17.1 to
+0.22.0, whose server also makes that briefing. kevin-server moves from 0.3.48 to 0.3.52,
+where the server finds the date of "next Tuesday" for reminders.
+
 ### From chart 0.23.0 to 0.23.1
 
 Nothing to change. Kevin Calendar moves from 0.27.0 to 0.30.0. It adds tasks from Kevin
