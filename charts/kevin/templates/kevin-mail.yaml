@@ -43,6 +43,10 @@ spec:
             - {name: KEVINMAIL_CHAT_URL, value: {{ include "kevin.chatUrl" . | quote }}}
             - {name: KEVINMAIL_LIBRECHAT_URL, value: {{ include "kevin.chatUrl" . | quote }}}
             - {name: KEVINMAIL_OWNERS, value: {{ join "," .Values.mail.users | quote }}}
+            {{- if and .Values.calendar.enabled .Values.calendar.webApp }}
+            # Mail with a flight, stay, table or ticket offers "Add to calendar".
+            - {name: KEVINMAIL_CALENDAR_WEB_URL, value: {{ printf "https://%s" .Values.calendar.host | quote }}}
+            {{- end }}
             - {name: KEVINMAIL_VPN_NETS, value: {{ .Values.mail.vpnNets | quote }}}
             {{- if .Values.mail.waitForSharedGpu }}
             - {name: KEVINMAIL_OLLAMA_URL, value: {{ include "kevin.ollamaUrl" . | quote }}}
