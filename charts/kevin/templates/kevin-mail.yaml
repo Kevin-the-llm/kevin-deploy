@@ -58,6 +58,13 @@ spec:
             # A task made from an email links back to it here.
             - {name: KEVINMAIL_WEBSITE, value: {{ printf "https://%s" .Values.mail.host | quote }}}
             {{- end }}
+            {{- if .Values.calendar.enabled }}
+            # Invitations in mail go there, and so do the answers to them.
+            - {name: KEVINMAIL_CALENDAR_URL, value: {{ include "kevin.calendarUrl" . | quote }}}
+            - name: KEVINMAIL_CALENDAR_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret }}, key: MCP_TRUSTED_SECRET}
+            {{- end }}
             - name: KEVINMAIL_STORE_KEY
               valueFrom:
                 secretKeyRef: {name: {{ .Values.existingSecret }}, key: KEVINMAIL_STORE_KEY}

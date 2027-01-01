@@ -55,6 +55,7 @@ The chart closes Kevin's pods to each other (`networkPolicies.enabled`):
 - Outbound (`networkPolicies.egress`): the database, memories, group text
   and Kiwix reach nothing. Mail, the calendar, tasks, link previews, the map build and
   web search reach the internet, but no address in your home network or cluster.
+  Kevin Email and Kevin Calendar also reach each other, for invitations.
 - Kevin Maps sees where people go, so it never reaches the internet. Only its monthly
   map build does, and that sees no search and no trip.
 
@@ -506,6 +507,11 @@ to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.22.2 to 0.22.3
+
+Nothing to change. Files that people send to Kevin, like PDFs, are deleted after
+`librechat.keepPictureDays` too, as pictures already were. The chat restarts once.
 
 ### From chart 0.22.1 to 0.22.2
 
