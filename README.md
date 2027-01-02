@@ -532,6 +532,13 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.30.3 to 0.31.0
+
+LibreChat moves from 0.8.9 to 0.9.0, which fixes two known security flaws. If you use
+friendlier nudges, set `chat.nudgeAgentId` to the `NUDGE_AGENT_ID` from your Secret, or they
+go back to plain wording. Back up MongoDB and LibreChat's volume first. The chat is away for
+about a minute, and 0.8.9 still works on the updated data.
+
 ### From chart 0.30.2 to 0.30.3
 
 Nothing to change. Kevin Maps moves from 0.39.0 to 0.39.1. The monthly map build and the

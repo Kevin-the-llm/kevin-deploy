@@ -59,7 +59,7 @@ chat:
   skipThinkingWhenEasy: true
   # LibreChat only: the same agent ID as NUDGE_AGENT_ID in the Secret.
   # LibreChat 0.9.0 refuses an agent that its config doesn't name. Empty =
-  # nudges keep plain wording from LibreChat 0.9.0 on.
+  # nudges keep plain wording.
   nudgeAgentId: ""
   # Kevin's own words about who he is. The chart's default lives in
   # files/kevin-prompt.txt; put your own text here to replace it.
@@ -77,7 +77,7 @@ chat:
   promptVersion: ""
 
 librechat:
-  image: librechat/librechat:v0.8.9@sha256:4a3967a47031c1fdba8302a6a341be7671101e40b617f7934ba25aac69fcea2b
+  image: librechat/librechat:v0.9.0@sha256:dbaab12c2c7708d8cf0e30c8ee93d151d795f53af85cc86477296edb993f88f6
   storage: 5Gi
   # How long a sent picture or file is kept before the helper deletes it.
   keepPictureDays: 30
