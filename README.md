@@ -495,8 +495,8 @@ to the website.
   Set it to `""` for no photos.
 - **Room.** The build may use 24 GiB of memory (`maps.buildMemory`), the directions 4 GiB.
   The volume (`maps.storage`) holds the map in use, the one before it, the next one in
-  the making and the photos. The service, the directions and the build share it, so the chart
-  puts them on the same node.
+  the making and the photos. The service, the directions, the build and the photo job share it,
+  so the chart puts them on the same node.
 - **Sign-in limits.** Set `maps.ingressNetwork` to your cluster's pod network when
   that is not in `10.0.0.0/8`.
 - **No login for the map itself.** The map tiles are public data and need no login.

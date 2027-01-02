@@ -5,8 +5,9 @@
 {{- $build := dict "root" . "part" "maps-build" -}}
 {{- $store := dict "root" . "part" "maps-store" -}}
 {{- $traffic := dict "root" . "part" "maps-traffic" -}}
-# The maps are on this one volume. The build writes them, and the service and
-# the routes only read them. So all three pods run on the same node.
+# The maps and the photos are on this one volume. The build and the photo job
+# write them, and the service and the routes only read them. So all four pods
+# run on the same node.
 {{ include "kevin.volumeClaim" (dict "root" . "part" "maps" "size" .Values.maps.storage) }}
 ---
 # Saved places and recent searches. They are on a volume of their own, so that

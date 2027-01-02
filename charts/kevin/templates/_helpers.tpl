@@ -164,7 +164,7 @@ affinity:
           matchExpressions:
             - key: app.kubernetes.io/name
               operator: In
-              values: [maps, maps-routes, maps-build]
+              values: [maps, maps-routes, maps-build, maps-satellite]
 {{- end -}}
 
 {{/* The container-level security settings most parts share. */}}
