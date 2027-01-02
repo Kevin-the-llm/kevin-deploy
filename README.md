@@ -532,6 +532,14 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.30.1 to 0.30.2
+
+Nothing to change. The images move to kevin-server 0.3.64. When Kevin finds something in a
+text, the Kevin app opens Kevin Texts at that exact text. Older apps open the chat.
+
+`inbox.db` gets one more column. Before you go back to an older image, run there:
+`ALTER TABLE items DROP COLUMN text_ids`
+
 ### From chart 0.30.0 to 0.30.1
 
 Nothing to change. Kevin Calendar moves from 0.34.0 to 0.37.0. People can print the days on
