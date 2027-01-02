@@ -465,6 +465,10 @@ maps:
   users: [jane.doe@example.com, sam.doe@example.com]
 ```
 
+With `everyLogin: true` instead of `users`, everyone with a login at LibreChat may use it.
+Then a new person in the household needs nothing but the login you make for them. A login
+that several people share, like one for a screen on the wall, gets in too.
+
 The website is on the maps host. The ingress sends `/v1/` to the service and the rest
 to the website.
 
@@ -497,7 +501,7 @@ to the website.
   with a lost key cannot be read:
 
   ```sh
-  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.31.0 python -m kevinmaps.store.crypto
+  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.38.0 python -m kevinmaps.store.crypto
   ```
 
   Restart the maps service after you add it. Sharing a trip or a place needs the key too,
@@ -518,6 +522,13 @@ to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.28.1 to 0.29.0
+
+Nothing to change. With the new `maps.everyLogin: true`, a new person can use Kevin Maps as
+soon as you made their login, without an entry in `maps.users`. Kevin Maps moves from 0.31.0
+to 0.38.0. In the list of people to share with, a name now goes after 30 days without use.
+Right after the update the list is empty. Each person is back once they open the app.
 
 ### From chart 0.28.0 to 0.28.1
 

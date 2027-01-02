@@ -297,7 +297,7 @@ tasks:
 # sees. Needs LibreChat too. Its images have their own releases.
 maps:
   enabled: false
-  version: "0.31.0"
+  version: "0.38.0"
   # The web app at https://maps.example.com.
   webApp: true
   # The phones reach it here. The app finds it at /.well-known/kevin.
@@ -308,6 +308,9 @@ maps:
   ingressNetwork: 10.0.0.0/8
   # Whole email addresses of the people who may use the app.
   users: []
+  # true: everyone with a login at LibreChat may use it, and "users" is ignored.
+  # This chart turns sign-up off, so you make each of those logins yourself.
+  everyLogin: false
   # When a new map is made: at 2 at night on the 22nd, in your time zone. The
   # places come out in the middle of the month.
   buildSchedule: "0 2 22 * *"

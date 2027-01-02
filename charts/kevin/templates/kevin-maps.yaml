@@ -46,6 +46,7 @@ spec:
             - {name: TZ, value: {{ .Values.timeZone | quote }}}
             - {name: KEVINMAPS_CHAT_URL, value: {{ include "kevin.chatUrl" . | quote }}}
             - {name: KEVINMAPS_OWNERS, value: {{ join "," .Values.maps.users | quote }}}
+            - {name: KEVINMAPS_EVERY_LOGIN, value: {{ .Values.maps.everyLogin | quote }}}
             - {name: KEVINMAPS_MAP_FILE, value: /data/current/map.sqlite}
             - {name: KEVINMAPS_SEARCH_FILE, value: /data/current/search.sqlite}
             - {name: KEVINMAPS_ROUTES_URL, value: {{ printf "http://%s:8002" (include "kevin.serviceHost" $routes) | quote }}}
