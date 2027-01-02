@@ -202,7 +202,7 @@ webSearch:
   # Without one, Wikipedia, Wikidata and OpenStreetMap give no results.
   contactUrl: ""
   searxngImage: searxng/searxng:2026.12.26-b034a411c@sha256:216ae17db1caa62c0c18cb1c9484d5752238b697464fc6fe3d4151ba0aef0866
-  mcpImage: isokoliuk/mcp-searxng:2.15.0@sha256:9f56c367369f23de8261293f6443c1b1cd00f62d6c7254ba8a3d3dc4cc82d815
+  mcpImage: isokoliuk/mcp-searxng:2.15.1@sha256:f4e8ecc32991cc4e0dd80e064369cc25d5f0ada12eea41535eb464bab684fec0
 
 # Kevin Email's mail service (the kevin-email repo). Needs LibreChat: the
 # app signs in with a LibreChat login. Its images have their own releases.
