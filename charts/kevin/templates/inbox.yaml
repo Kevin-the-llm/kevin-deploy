@@ -45,6 +45,13 @@ spec:
               value: {{ printf "http://%s:9400" (include "kevin.serviceHost" (dict "root" . "part" "memory-mcp")) | quote }}
             - name: ERRANDS_URL
               value: {{ printf "http://%s:9501" (include "kevin.serviceHost" (dict "root" . "part" "errand-runner")) | quote }}
+            # For the links to the email or event that Kevin read.
+            {{- if .Values.mail.enabled }}
+            - {name: KEVIN_MAIL_URL, value: {{ printf "https://%s" .Values.mail.host | quote }}}
+            {{- end }}
+            {{- if .Values.calendar.enabled }}
+            - {name: KEVIN_CALENDAR_URL, value: {{ printf "https://%s" .Values.calendar.host | quote }}}
+            {{- end }}
             {{- include "kevin.trustedSecretEnv" . | nindent 12 }}
           volumeMounts:
             - {name: data, mountPath: /data}

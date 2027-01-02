@@ -523,6 +523,11 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.29.0 to 0.29.1
+
+Nothing to change. The images move to kevin-server 0.3.62. Kevin says where he found
+a reminder, and the Kevin app opens the email, event or text it is from.
+
 ### From chart 0.28.1 to 0.29.0
 
 Nothing to change. With the new `maps.everyLogin: true`, a new person can use Kevin Maps as
