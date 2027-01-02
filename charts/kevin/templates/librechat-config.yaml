@@ -271,6 +271,15 @@ data:
             reasoning_effort: 'none'
             promptPrefix: {{ .Files.Get "files/maps-prompt.txt" | trim | toJson }}
 {{- end }}
+{{- with .Values.chat.nudgeAgentId }}
+        # For the errand runner, which has this agent word its nudges. From
+        # 0.9.0 on, LibreChat refuses an agent that has no entry here.
+        - name: 'nudge-helper'
+          label: 'Kevin for nudges (no tools)'
+          preset:
+            endpoint: 'agents'
+            agent_id: {{ . | quote }}
+{{- end }}
 {{- if .Values.chat.promptSecret }}
   locked-phone-prompt.txt: |
     {{- $lockedText | nindent 4 }}
