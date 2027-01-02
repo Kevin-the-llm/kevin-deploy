@@ -784,6 +784,25 @@ spec:
   egress:
     {{- include "kevin.dnsLookups" . | nindent 4 }}
     {{- include "kevin.publicAddresses" . | nindent 4 }}
+{{- if .Values.maps.satelliteSchedule }}
+{{- $mapsSatelliteOut := dict "root" . "part" "maps-satellite" }}
+---
+# The photos from above are public too. This asks for all of Iowa, before anybody looks.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kevin.name" $mapsSatelliteOut }}-egress
+  labels:
+    {{- include "kevin.labels" $mapsSatelliteOut | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "kevin.selector" $mapsSatelliteOut | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    {{- include "kevin.dnsLookups" . | nindent 4 }}
+    {{- include "kevin.publicAddresses" . | nindent 4 }}
+{{- end }}
 ---
 # The road news come from the internet, for the whole state at fixed times. This
 # part sees no search and no trip either.

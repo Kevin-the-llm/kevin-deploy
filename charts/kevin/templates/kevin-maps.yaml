@@ -5,8 +5,9 @@
 {{- $build := dict "root" . "part" "maps-build" -}}
 {{- $store := dict "root" . "part" "maps-store" -}}
 {{- $traffic := dict "root" . "part" "maps-traffic" -}}
-# The maps are on this one volume. The build writes them, and the service and
-# the routes only read them. So all three pods run on the same node.
+# The maps and the photos are on this one volume. The build and the photo job
+# write them, and the service and the routes only read them. So all four pods
+# run on the same node.
 {{ include "kevin.volumeClaim" (dict "root" . "part" "maps" "size" .Values.maps.storage) }}
 ---
 # Saved places and recent searches. They are on a volume of their own, so that
@@ -274,4 +275,59 @@ spec:
               {{- include "kevin.dataVolume" $part | nindent 14 }}
             - name: tmp
               emptyDir: {sizeLimit: 4Gi}
+{{- if .Values.maps.satelliteSchedule }}
+{{- $satellite := dict "root" . "part" "maps-satellite" }}
+---
+# Downloads photos of Iowa from above, until it has all of the newest. A run that
+# is cut off loses nothing: the next one goes on from there.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "kevin.name" $satellite }}
+  labels:
+    {{- include "kevin.labels" $satellite | nindent 4 }}
+spec:
+  schedule: {{ .Values.maps.satelliteSchedule | quote }}
+  timeZone: {{ .Values.timeZone | quote }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 86400
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    metadata:
+      labels:
+        {{- include "kevin.labels" $satellite | nindent 8 }}
+    spec:
+      backoffLimit: 3
+      # Three days. All the photos take about 31 hours.
+      activeDeadlineSeconds: 259200
+      template:
+        metadata:
+          labels:
+            {{- include "kevin.selector" $satellite | nindent 12 }}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          {{- include "kevin.mapsPodSecurity" . | nindent 10 }}
+          {{- include "kevin.mapsOnOneNode" . | nindent 10 }}
+          containers:
+            - name: kevin-maps-satellite
+              image: {{ include "kevin.appImage" (dict "root" . "part" "kevin-maps-build" "version" .Values.maps.version) }}
+              imagePullPolicy: {{ .Values.kevinServer.pullPolicy }}
+              command: [python, -m, mapbuild.satellite]
+              securityContext:
+                {{- include "kevin.containerSecurity" . | nindent 16 }}
+              volumeMounts:
+                - {name: data, mountPath: /data}
+                - {name: tmp, mountPath: /tmp}
+              resources:
+                requests: {cpu: 100m, memory: 256Mi}
+                limits: {memory: 1Gi}
+          volumes:
+            - name: data
+              {{- include "kevin.dataVolume" $part | nindent 14 }}
+            - name: tmp
+              emptyDir: {sizeLimit: 512Mi}
+{{- end }}
 {{- end }}
