@@ -396,8 +396,8 @@ events fit. Update the Kevin app to 0.13.0 on every phone before you turn this o
 Everybody in `calendar.users` gets it, and Kevin then no longer puts their events in
 Home Assistant's calendar.
 
-The website is on the calendar host. The ingress sends `/v1/` and `/feeds/` to
-the service and the rest to the website.
+The website is on the calendar host. The ingress sends `/v1/`, `/feeds/`, `/dav/` and
+`/.well-known/caldav` to the service and the rest to the website.
 
 - **Importing files** needs a body size of 14 MB. The default annotation sets
   that for ingress-nginx. For another controller, set
@@ -405,6 +405,8 @@ the service and the rest to the website.
 - **Secret addresses.** Anyone who has a path under `/feeds/` can read that
   calendar. The default annotation keeps those paths out of ingress-nginx's log.
   For another controller, set `calendar.feedsIngressAnnotations`.
+- **Other calendar apps.** They sync over CalDAV at `/dav/`, with a password that
+  each person makes in the calendar's settings. It needs Kevin Calendar 0.34.0 or newer.
 - **Sign-in limits.** Set `calendar.ingressNetwork` to your cluster's pod network
   when that is not in `10.0.0.0/8`.
 - **Calendars from hosts at home.** Name the hosts in `calendar.homeHosts` and set
@@ -517,10 +519,19 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
-### From chart 0.27.0 to 0.27.1
+### From chart 0.28.0 to 0.28.1
 
 If you set `NUDGE_AGENT_ID` in your Secret, set `chat.nudgeAgentId` to the same id
 before you move to LibreChat 0.9.0. Otherwise there is nothing to change.
+
+### From chart 0.27.0 to 0.28.0
+
+If you don't use the chart's ingress for Kevin Calendar, also send `/dav/` and
+`/.well-known/caldav` to the calendar service. Otherwise nothing to change. Kevin Calendar
+moves from 0.30.0 to 0.34.0. People can invite guests, attach files and sync with other
+calendar apps. Kevin Email moves from 0.22.0 to 0.23.0. It offers "Add to calendar" on mail
+with a flight, stay, table or ticket, and points out sent mail that nobody answered. The
+older versions can't open either store after this, so going back needs a backup from before.
 
 ### From chart 0.26.0 to 0.27.0
 

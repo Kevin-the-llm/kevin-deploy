@@ -208,7 +208,7 @@ webSearch:
 # app signs in with a LibreChat login. Its images have their own releases.
 mail:
   enabled: false
-  version: "0.22.0"
+  version: "0.23.0"
   # The web app at https://mail.example.com, for reading mail on a computer.
   webApp: true
   # The phones reach it here.
@@ -238,7 +238,7 @@ mail:
 # their own releases.
 calendar:
   enabled: false
-  version: "0.30.0"
+  version: "0.34.0"
   # The web app at https://calendar.example.com.
   webApp: true
   # The phones reach it here. The app finds it at /.well-known/kevin.
@@ -247,7 +247,8 @@ calendar:
   # annotation when it is not ingress-nginx.
   ingressAnnotations:
     nginx.ingress.kubernetes.io/proxy-body-size: 14m
-  # A path under /feeds/ is a secret, so it must not get into the ingress's log.
+  # A path under /feeds/ is a secret, and other calendar apps name events under /dav/.
+  # Neither must get into the ingress's log.
   feedsIngressAnnotations:
     nginx.ingress.kubernetes.io/enable-access-log: "false"
   # Where the ingress's calls come from: your cluster's pod network. If it is
