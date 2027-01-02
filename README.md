@@ -532,6 +532,13 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.30.0 to 0.30.1
+
+Nothing to change. Kevin Calendar moves from 0.34.0 to 0.37.0. People can print the days on
+the screen, format descriptions and add a video call to an event. The first start goes through
+every event once for the search. Older versions can't open the calendar's store after this,
+so going back needs a backup from before.
+
 ### From chart 0.29.1 to 0.30.0
 
 Kevin Maps moves from 0.38.0 to 0.39.0. It can show photos of Iowa from above, and a new job,
