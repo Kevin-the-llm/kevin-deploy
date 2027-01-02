@@ -57,6 +57,10 @@ chat:
   # much faster. The same model sorts each ask into easy or hard. False = he
   # always thinks. Needs a Kevin app that asks for it.
   skipThinkingWhenEasy: true
+  # LibreChat only: the same agent ID as NUDGE_AGENT_ID in the Secret.
+  # LibreChat 0.9.0 refuses an agent that its config doesn't name. Empty =
+  # nudges keep plain wording from LibreChat 0.9.0 on.
+  nudgeAgentId: ""
   # Kevin's own words about who he is. The chart's default lives in
   # files/kevin-prompt.txt; put your own text here to replace it.
   prompt: ""

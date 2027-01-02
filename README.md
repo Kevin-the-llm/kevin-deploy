@@ -261,7 +261,9 @@ The app subscribes to the same topic with the same login.
 Nudges work with plain wording. For friendlier sentences, the errand runner
 can ask the chat server to reword them: a LibreChat agent with no tools, or
 an Open WebUI model with no tools. Put its id and an API key in the Secret as
-`NUDGE_AGENT_ID` and `NUDGE_API_KEY`. The chart does not make it yet.
+`NUDGE_AGENT_ID` and `NUDGE_API_KEY`. The chart does not make it yet. With
+LibreChat, put the same id in `chat.nudgeAgentId` too: LibreChat 0.9.0 and newer
+refuse an agent that their config doesn't name, and nudges go back to plain wording.
 
 ## What Kevin reads on his own
 
@@ -516,6 +518,11 @@ to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.28.0 to 0.28.1
+
+If you set `NUDGE_AGENT_ID` in your Secret, set `chat.nudgeAgentId` to the same id
+before you move to LibreChat 0.9.0. Otherwise there is nothing to change.
 
 ### From chart 0.27.0 to 0.28.0
 
