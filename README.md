@@ -510,7 +510,7 @@ to the website.
   with a lost key cannot be read:
 
   ```sh
-  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.39.1 python -m kevinmaps.store.crypto
+  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.39.2 python -m kevinmaps.store.crypto
   ```
 
   Restart the maps service after you add it. Sharing a trip or a place needs the key too,
@@ -531,6 +531,12 @@ to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.31.0 to 0.31.1
+
+Nothing to change. Kevin Maps moves from 0.39.1 to 0.39.2. The job for the photos from above
+waits while their server is down, for up to three days. Before, it gave up within minutes. A job that
+still runs keeps the old way: delete it and start a new one, which keeps the photos that are there.
 
 ### From chart 0.30.3 to 0.31.0
 
