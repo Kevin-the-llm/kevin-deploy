@@ -485,7 +485,7 @@ to the website.
   it is used: known searches and known trips have to work. If anything fails, the old
   map stays in use.
 - **Photos from above.** `maps.satelliteSchedule` says when to look for newer photos of Iowa.
-  The first download takes about 31 hours and 14 GB. When it is cut off, the next run goes
+  The first download takes one or two days and 14 GB. When it is cut off, the next run goes
   on from there. The app shows its button for them when all are there. To start now:
 
   ```sh
@@ -510,7 +510,7 @@ to the website.
   with a lost key cannot be read:
 
   ```sh
-  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.39.0 python -m kevinmaps.store.crypto
+  docker run --rm ghcr.io/kevin-the-llm/kevin-maps:0.39.1 python -m kevinmaps.store.crypto
   ```
 
   Restart the maps service after you add it. Sharing a trip or a place needs the key too,
@@ -531,6 +531,13 @@ to the website.
 
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
+
+### From chart 0.30.2 to 0.30.3
+
+Nothing to change. Kevin Maps moves from 0.39.0 to 0.39.1. The monthly map build and the
+photo job go on when a connection breaks. If a photo job of 0.39.0 still runs, delete it and
+start a new one. It keeps the photos that are there:
+`kubectl -n kevin create job kevin-maps-photos --from=cronjob/kevin-maps-satellite`
 
 ### From chart 0.30.1 to 0.30.2
 

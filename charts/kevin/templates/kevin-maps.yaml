@@ -299,7 +299,7 @@ spec:
         {{- include "kevin.labels" $satellite | nindent 8 }}
     spec:
       backoffLimit: 3
-      # Three days. All the photos take about 31 hours.
+      # Three days. All the photos take one or two days.
       activeDeadlineSeconds: 259200
       template:
         metadata:
