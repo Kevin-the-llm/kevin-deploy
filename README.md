@@ -519,6 +519,11 @@ to the website.
 Each chart version runs one kevin-server release, its `appVersion`. To try
 another release without a new chart, set `kevinServer.version`.
 
+### From chart 0.28.1 to 0.28.2
+
+Nothing to change. The images move to kevin-server 0.3.62. Kevin says where he found
+a reminder, and the Kevin app opens the email, event or text it is from.
+
 ### From chart 0.28.0 to 0.28.1
 
 If you set `NUDGE_AGENT_ID` in your Secret, set `chat.nudgeAgentId` to the same id
